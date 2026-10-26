@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e:procesos": "node e2e/procesos.mjs",
     "cpnu:falso": "tsx tests/servidor-cpnu-falso.ts",
-    "e2e:detalle": "node e2e/detalle.mjs"
+    "e2e:detalle": "node e2e/detalle.mjs",
+    "e2e:robot": "node e2e/robot.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
