@@ -45,6 +45,11 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
       - **Redirect URLs** → **Add URL** → `https://walaw-xxxx.vercel.app/**` (con tu dirección y los dos asteriscos) → **Save**.
    2. Supabase → **Authentication** → **Sign In / Providers** → **Email** → apaga **Confirm email** → **Save**.
       Por qué: el correo gratuito de Supabase solo envía ~2 correos por hora; con la confirmación prendida, los bufetes de la demo se quedarían esperando. Cuando conectemos Resend se puede volver a prender.
+8. **Decidir los precios** (decisión de negocio, sin prisa antes de la demo) — puse precios SUGERIDOS en `src/lib/planes.ts`:
+   Básico (100 procesos) $149.000/mes · Profesional (500) $349.000/mes · Firma (2.000) $749.000/mes · anual = 10 meses (2 gratis).
+   Dime los tuyos ("Básico 120.000…") y los cambio en un minuto. Están pensados para cubrir los ~US$50/mes de servidores con el primer cliente.
+9. **(Opcional) Recibir aviso de cada solicitud de demo por correo** — en Vercel agrega `CORREO_AVISOS_WALAW` = tu correo (requiere Resend).
+   Mientras tanto, las solicitudes se ven en Supabase → *Table Editor* → `solicitudes_demo`.
 
 ## Tabla de features
 
@@ -63,6 +68,6 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Resumen semanal | hecha (falta Resend) | `feature/resumen-semanal` | Lunes, en el mismo cierre del robot: abogado → sus procesos con movimiento (si no hubo, no se le envía); admin → resumen del bufete (totales, nuevas, quietos +30 días, no consultados, sin responsable, movimiento por abogado). `npm run e2e:resumen` (9 pruebas). |
 | Dashboard | hecha | `feature/dashboard` | Inicio: procesos vigilados, cambios hoy y en 7 días, sin movimiento +30 días, no consultados; gráfica de actuaciones por semana (12 semanas, tooltip con mouse y teclado, vista de tabla); últimos cambios; procesos por responsable y por fuente (enlazan a la lista filtrada). Sin scroll horizontal en celular. `npm run e2e:dashboard` (13 pruebas). |
 | Reportes | hecha | `feature/reportes` | Página Reportes: Excel de procesos (con/sin archivados), actuaciones por rango de fechas (todas o solo las mías), informe de registro (resumen + detalle por abogado); fechas como fecha real de Excel, filtros y encabezado. Acciones masivas en la lista: seleccionar todos, asignar/quitar responsable, archivar/reactivar, eliminar (admin, con confirmación); vista de archivados. `npm run e2e:reportes` (15 pruebas). |
-| Landing y planes | en curso | `feature/landing-y-planes` | |
+| Landing y planes | hecha | `feature/landing-y-planes` | Página pública (propuesta de valor, cómo funciona, beneficios, honestidad con la fuente, preguntas frecuentes), formulario *Solicitar demo* (guarda en la base, anti-spam, aviso opcional por correo), página `/planes` con mensual/anual (precios en `src/lib/planes.ts`, pendientes de Oscar). Banner de días de prueba en la app. La app instalada abre en `/app`. `npm run e2e:landing` (10 pruebas). |
 | QA final | pendiente | `feature/qa-final` | |
 | Release v1.0.0 | pendiente | `release/v1.0.0` | Solo cuando Oscar lo pida. |
