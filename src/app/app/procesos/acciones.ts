@@ -118,3 +118,67 @@ export async function consultarAhora(form: FormData) {
   revalidatePath(`/app/procesos/${id}`);
   revalidatePath("/app/procesos");
 }
+
+// ---------------------------------------------------------------------
+// Detalle del proceso
+// ---------------------------------------------------------------------
+
+export async function guardarDatosProceso(form: FormData) {
+  await obtenerSesion();
+  const id = String(form.get("id"));
+  const alias = String(form.get("alias") ?? "").trim().slice(0, 120) || null;
+  const responsable = String(form.get("responsable") ?? "") || null;
+  const supabase = await createClient();
+  await supabase.from("procesos").update({ alias, responsable_id: responsable }).eq("id", id);
+  revalidatePath(`/app/procesos/${id}`);
+  revalidatePath("/app/procesos");
+}
+
+export async function agregarNota(form: FormData) {
+  await obtenerSesion();
+  const id = String(form.get("id"));
+  const texto = String(form.get("texto") ?? "").trim().slice(0, 4000);
+  if (!texto) return;
+  const supabase = await createClient();
+  await supabase.from("notas").insert({ proceso_id: id, texto });
+  revalidatePath(`/app/procesos/${id}`);
+}
+
+export async function borrarNota(form: FormData) {
+  await obtenerSesion();
+  const supabase = await createClient();
+  await supabase.from("notas").delete().eq("id", String(form.get("nota")));
+  revalidatePath(`/app/procesos/${String(form.get("id"))}`);
+}
+
+export async function archivarProceso(form: FormData) {
+  await obtenerSesion();
+  const id = String(form.get("id"));
+  const archivar = form.get("archivar") === "1";
+  const supabase = await createClient();
+  await supabase.from("procesos").update({ archivado: archivar }).eq("id", id);
+  revalidatePath("/app/procesos");
+  revalidatePath(`/app/procesos/${id}`);
+}
+
+export async function eliminarProceso(form: FormData) {
+  const { perfil } = await obtenerSesion();
+  if (perfil.rol !== "admin") return;
+  const supabase = await createClient();
+  await supabase.from("procesos").delete().eq("id", String(form.get("id")));
+  revalidatePath("/app/procesos");
+  redirect("/app/procesos");
+}
+
+/** Al abrir un proceso, sus avisos para esta persona quedan como leídos. */
+export async function marcarAvisosLeidos(procesoId: string) {
+  const { perfil } = await obtenerSesion();
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("notificaciones")
+    .update({ leida: true }, { count: "exact" })
+    .eq("proceso_id", procesoId)
+    .eq("usuario_id", perfil.id)
+    .eq("leida", false);
+  if (count) revalidatePath("/app", "layout");
+}
