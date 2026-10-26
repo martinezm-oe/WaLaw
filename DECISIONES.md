@@ -156,3 +156,8 @@ subidos = cientos de avisos falsos a las 8 a. m.).
 Vercel Hobby solo permite un cron al día, así que el lunes el cierre del robot envía también el resumen
 semanal. Los abogados solo lo reciben si tuvieron movimiento (nada de correos vacíos); los admin
 siempre, porque les sirve para supervisar (procesos quietos, no consultados, sin responsable).
+
+## D33 · Gráficas sin librería — 2026-10-26
+Las gráficas del tablero son HTML simple (una sola serie, un solo color de la marca): cargan rápido en
+celular, se ven bien en modo oscuro, tienen tooltip con mouse y teclado y una vista de tabla para
+accesibilidad. Una librería de gráficas habría agregado ~100 KB por dos gráficas sencillas.
