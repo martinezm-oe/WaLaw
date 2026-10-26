@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, FolderOpen, Home, Settings, Users } from "lucide-react";
+import { Bell, FileSpreadsheet, FolderOpen, Home, Settings, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,6 +11,7 @@ export const SECCIONES = [
   { href: "/app/procesos", etiqueta: "Procesos", icono: FolderOpen },
   { href: "/app/notificaciones", etiqueta: "Avisos", icono: Bell },
   { href: "/app/equipo", etiqueta: "Equipo", icono: Users },
+  { href: "/app/reportes", etiqueta: "Reportes", icono: FileSpreadsheet, soloEscritorio: true },
   { href: "/app/ajustes", etiqueta: "Ajustes", icono: Settings },
 ] as const;
 
@@ -58,7 +59,7 @@ export function MenuInferior({ noLeidas }: { noLeidas: number }) {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="grid grid-cols-5">
-        {SECCIONES.map(({ href, etiqueta, icono: Icono }) => (
+        {SECCIONES.filter((s) => !("soloEscritorio" in s)).map(({ href, etiqueta, icono: Icono }) => (
           <li key={href}>
             <Link
               href={href}

@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { salir } from "@/app/(auth)/acciones";
 import { Encabezado } from "@/components/app/encabezado";
@@ -45,6 +46,9 @@ export default async function AjustesPage() {
           </Card>
         )}
 
+        <Button variant="outline" asChild className="md:hidden">
+          <Link href="/app/reportes">Reportes en Excel</Link>
+        </Button>
         <form action={salir} className="md:hidden">
           <Button variant="outline" className="w-full">
             <LogOut aria-hidden /> Salir
