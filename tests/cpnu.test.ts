@@ -1,0 +1,119 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { crearConectorCpnu, limpiar } from "@/lib/fuentes/cpnu";
+import { asignarHashes } from "@/lib/fuentes/hash";
+import { normalizarRadicado } from "@/lib/fuentes";
+
+import { actuacionesDeEjemplo, iniciarCpnuFalso, type EstadoFalso } from "./cpnu-falso";
+
+const RADICADO = "05001310300820190045000";
+const estado: EstadoFalso = { procesos: {}, llamadas: [] };
+let servidor: Awaited<ReturnType<typeof iniciarCpnuFalso>>;
+const conector = () => crearConectorCpnu({ pausaMs: 0, esperaBaseMs: 10, timeoutMs: 2000 }, servidor.base);
+
+beforeAll(async () => {
+  servidor = await iniciarCpnuFalso(estado);
+});
+afterAll(() => servidor.cerrar());
+beforeEach(() => {
+  estado.procesos = {
+    [RADICADO]: { idProceso: 105045811, despacho: "JUZGADO 008 CIVIL DEL CIRCUITO DE MEDELLÍN", actuaciones: actuacionesDeEjemplo(95) },
+  };
+  estado.llamadas = [];
+  estado.forzarStatus = undefined;
+  estado.fallosRestantes = undefined;
+});
+
+describe("conector CPNU", () => {
+  it("carga completa: datos limpios y todas las actuaciones (3 páginas)", async () => {
+    const r = await conector().consultarProceso(RADICADO, { completa: true });
+    expect(r.estado).toBe("ok");
+    if (r.estado !== "ok") return;
+    expect(r.datos.despacho).toBe("JUZGADO 008 CIVIL DEL CIRCUITO DE MEDELLÍN");
+    expect(r.datos.clase).toBe("PROCESOS VERBALES");
+    expect(r.datos.partes).not.toMatch(/[\r\n\t]/);
+    expect(r.datos.fechaUltimaActuacion).toBe("2026-07-22");
+    expect(r.actuaciones).toHaveLength(95);
+    expect(r.actuaciones![0].fecha).toBe("2026-07-22");
+    expect(new Set(r.actuaciones!.map((a) => a.hash)).size).toBe(95);
+    // 1 búsqueda + detalle + 3 páginas
+    expect(r.llamadas).toBe(5);
+  });
+
+  it("consulta diaria: solo la primera página", async () => {
+    const r = await conector().consultarProceso(RADICADO, { fechaUltimaConocida: "2026-01-01" });
+    expect(r.estado === "ok" && r.actuaciones?.length).toBe(40);
+    expect(estado.llamadas.filter((l) => l.includes("Actuaciones"))).toHaveLength(1);
+  });
+
+  it("sin cambios: una sola llamada y no descarga actuaciones", async () => {
+    const r = await conector().consultarProceso(RADICADO, { fechaUltimaConocida: "2026-07-22" });
+    expect(r.estado).toBe("ok");
+    expect(r.estado === "ok" && r.actuaciones).toBeNull();
+    expect(r.llamadas).toBe(1);
+  });
+
+  it("las huellas no cambian cuando llegan actuaciones nuevas", async () => {
+    const antes = await conector().consultarProceso(RADICADO, { completa: true });
+    estado.procesos[RADICADO].actuaciones.unshift({ fechaActuacion: "2026-07-25", actuacion: "Auto Admite", anotacion: "nueva" });
+    const despues = await conector().consultarProceso(RADICADO, { completa: true });
+    if (antes.estado !== "ok" || despues.estado !== "ok") throw new Error("debería ser ok");
+    const hashesAntes = new Set(antes.actuaciones!.map((a) => a.hash));
+    const nuevas = despues.actuaciones!.filter((a) => !hashesAntes.has(a.hash));
+    expect(nuevas).toHaveLength(1);
+    expect(nuevas[0].actuacion).toBe("Auto Admite");
+  });
+
+  it("radicado que no existe → no_encontrado (200 vacío y 404)", async () => {
+    expect((await conector().consultarProceso("11001310300120990000100")).estado).toBe("no_encontrado");
+    expect((await conector().consultarProceso("0".repeat(23))).estado).toBe("no_encontrado");
+  });
+
+  it("Rama caída (502): reintenta 3 veces y devuelve error, sin inventar datos", async () => {
+    estado.forzarStatus = 502;
+    const r = await conector().consultarProceso(RADICADO);
+    expect(r.estado).toBe("error");
+    expect(r.llamadas).toBe(3);
+    expect(r.estado === "error" && r.error).toMatch(/502/);
+  });
+
+  it("se recupera si la Rama falla una vez y luego responde", async () => {
+    estado.forzarStatus = 503;
+    estado.fallosRestantes = 1;
+    const r = await conector().consultarProceso(RADICADO, { completa: true });
+    expect(r.estado).toBe("ok");
+  });
+
+  it("proceso privado: no pide detalle ni actuaciones", async () => {
+    estado.procesos[RADICADO].esPrivado = true;
+    const r = await conector().consultarProceso(RADICADO, { completa: true });
+    expect(r.estado === "ok" && r.datos.esPrivado).toBe(true);
+    expect(r.estado === "ok" && r.actuaciones).toEqual([]);
+    expect(r.llamadas).toBe(1);
+  });
+
+  it("no se queda colgado si la fuente no responde", async () => {
+    const lento = crearConectorCpnu({ timeoutMs: 200, reintentos: 0 }, "http://10.255.255.1:9");
+    const r = await lento.consultarProceso(RADICADO);
+    expect(r.estado).toBe("error");
+  });
+});
+
+describe("utilidades", () => {
+  it("normaliza radicados con espacios o guiones", () => {
+    expect(normalizarRadicado("05001-31-03-008-2019-00450-00")).toBe(RADICADO);
+    expect(normalizarRadicado(" 05001 31 03 008 2019 00450 00 ")).toBe(RADICADO);
+    expect(normalizarRadicado("2019-00450")).toBeNull();
+  });
+
+  it("limpia textos con saltos de línea y espacios", () => {
+    expect(limpiar("  URBACON LTDA \r\n\t\t (Emplazado) ")).toBe("URBACON LTDA (Emplazado)");
+    expect(limpiar("   ")).toBeNull();
+  });
+
+  it("dos actuaciones idénticas el mismo día tienen huellas distintas", () => {
+    const a = { fecha: "2026-07-21", actuacion: "Memorial", anotacion: "x", fechaRegistro: "2026-07-21" };
+    const [h1, h2] = asignarHashes("cpnu", [a, { ...a }]);
+    expect(h1.hash).not.toBe(h2.hash);
+  });
+});

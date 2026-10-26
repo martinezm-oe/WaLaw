@@ -83,3 +83,16 @@ Limitación conocida: un correo pertenece a un solo bufete.
 El correo incluido en Supabase gratis envía muy pocos correos por hora. Para que la demo no se trabe,
 se recomienda apagar "Confirm email". La app soporta ambos casos (si está prendido, muestra
 "revisa tu correo").
+
+## D18 · Huella por contenido, no por id de la Rama — 2026-10-26
+CPNU da un id a cada actuación, pero puede cambiar si el juzgado migra de sistema (vimos procesos
+"MIGRADO"). Si usáramos el id, una migración haría que el robot avisara 300 actuaciones "nuevas" que no lo
+son. Por eso la huella se calcula con el contenido (fecha, tipo, anotación, fecha de registro).
+
+## D19 · Un radicado = un proceso en Walaw — 2026-10-26
+CPNU puede devolver varias entradas para el mismo radicado (primera y segunda instancia). Walaw las une:
+muestra los datos del despacho con la actuación más reciente y todas las actuaciones juntas.
+
+## D20 · Pruebas sin depender de la Rama Judicial — 2026-10-26
+Como la Rama se cae seguido, las pruebas usan un CPNU falso con la misma estructura de respuestas que
+vimos en la real. Así una caída de la Rama nunca rompe el desarrollo.

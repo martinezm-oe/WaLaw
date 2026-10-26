@@ -1,0 +1,158 @@
+/**
+ * Conector CPNU — Consulta de Procesos Nacional Unificada (Rama Judicial).
+ * Endpoints y campos verificados en el spike del 26-oct-2026 (docs/fuentes/cpnu.md).
+ *
+ * Un radicado puede tener varias entradas en CPNU (una por instancia/despacho).
+ * Walaw las une: datos generales de la entrada con la actuación más reciente y
+ * todas las actuaciones de todas las entradas.
+ */
+import { asignarHashes } from "./hash";
+import { crearClienteJson, ErrorFuente, type OpcionesHttp } from "./http";
+import type { ActuacionFuente, Conector, DatosProceso, OpcionesConsulta, ResultadoConsulta } from "./tipos";
+
+export const CPNU_BASE = "https://consultaprocesos.ramajudicial.gov.co:448/api/v2";
+const MAX_PAGINAS = 15; // 15 × 40 = 600 actuaciones en la carga inicial
+
+type Paginacion = { cantidadPaginas?: number | null };
+
+type CpnuEntrada = {
+  idProceso: number;
+  llaveProceso: string;
+  fechaProceso?: string | null;
+  fechaUltimaActuacion?: string | null;
+  despacho?: string | null;
+  departamento?: string | null;
+  sujetosProcesales?: string | null;
+  esPrivado?: boolean | null;
+};
+
+type CpnuDetalle = {
+  despacho?: string | null;
+  ponente?: string | null;
+  tipoProceso?: string | null;
+  claseProceso?: string | null;
+  subclaseProceso?: string | null;
+  esPrivado?: boolean | null;
+};
+
+type CpnuActuacion = {
+  idRegActuacion?: number | null;
+  fechaActuacion?: string | null;
+  actuacion?: string | null;
+  anotacion?: string | null;
+  fechaInicial?: string | null;
+  fechaFinal?: string | null;
+  fechaRegistro?: string | null;
+  conDocumentos?: boolean | null;
+};
+
+/** Quita espacios, saltos de línea y tabulaciones sobrantes. */
+export function limpiar(s: string | null | undefined): string | null {
+  const t = s?.replace(/\s+/g, " ").trim();
+  return t ? t : null;
+}
+
+const soloFecha = (s: string | null | undefined) => (s ? s.slice(0, 10) : null);
+
+export function crearConectorCpnu(http: OpcionesHttp = {}, base = CPNU_BASE): Conector {
+  return {
+    fuente: "cpnu",
+    async consultarProceso(radicado: string, opciones: OpcionesConsulta = {}): Promise<ResultadoConsulta> {
+      const inicio = Date.now();
+      const cliente = crearClienteJson(base, http);
+      const fin = () => ({ llamadas: cliente.llamadas(), duracionMs: Date.now() - inicio });
+
+      try {
+        let entradas: CpnuEntrada[];
+        try {
+          const r = await cliente.get<{ procesos?: CpnuEntrada[] }>(
+            `/Procesos/Consulta/NumeroRadicacion?numero=${radicado}&SoloActivos=false&pagina=1`
+          );
+          entradas = (r.procesos ?? []).filter((p) => p.llaveProceso === radicado);
+        } catch (err) {
+          // CPNU responde 404 cuando el radicado no existe
+          if (err instanceof ErrorFuente && err.status === 404) entradas = [];
+          else throw err;
+        }
+        if (entradas.length === 0) return { estado: "no_encontrado", ...fin() };
+
+        // La entrada "principal" es la que tiene la actuación más reciente
+        const ordenadas = [...entradas].sort((a, b) =>
+          (b.fechaUltimaActuacion ?? "").localeCompare(a.fechaUltimaActuacion ?? "")
+        );
+        const principal = ordenadas[0];
+        const fechaUltima = soloFecha(principal.fechaUltimaActuacion);
+        const esPrivado = entradas.every((e) => e.esPrivado);
+
+        const datosBase: DatosProceso = {
+          idProcesoFuente: principal.idProceso,
+          despacho: limpiar(principal.despacho),
+          departamento: limpiar(principal.departamento),
+          ponente: null,
+          tipo: null,
+          clase: null,
+          subclase: null,
+          partes: limpiar(principal.sujetosProcesales),
+          esPrivado,
+          fechaUltimaActuacion: fechaUltima,
+        };
+
+        // Sin cambios desde la última vez: no gastar más llamadas
+        if (!opciones.completa && opciones.fechaUltimaConocida && fechaUltima === opciones.fechaUltimaConocida) {
+          return { estado: "ok", datos: datosBase, actuaciones: null, ...fin() };
+        }
+        // Proceso privado: CPNU no muestra detalle ni actuaciones
+        if (esPrivado) return { estado: "ok", datos: datosBase, actuaciones: [], ...fin() };
+
+        const detalle = await cliente.get<CpnuDetalle>(`/Proceso/Detalle/${principal.idProceso}`);
+        const datos: DatosProceso = {
+          ...datosBase,
+          despacho: limpiar(detalle.despacho) ?? datosBase.despacho,
+          ponente: limpiar(detalle.ponente),
+          tipo: limpiar(detalle.tipoProceso),
+          clase: limpiar(detalle.claseProceso),
+          subclase: limpiar(detalle.subclaseProceso),
+        };
+
+        const crudas: CpnuActuacion[] = [];
+        for (const entrada of ordenadas.filter((e) => !e.esPrivado)) {
+          const maxPaginas = opciones.completa ? MAX_PAGINAS : 1;
+          for (let pagina = 1; pagina <= maxPaginas; pagina++) {
+            const r = await cliente.get<{ actuaciones?: CpnuActuacion[]; paginacion?: Paginacion }>(
+              `/Proceso/Actuaciones/${entrada.idProceso}?pagina=${pagina}`
+            );
+            crudas.push(...(r.actuaciones ?? []));
+            if (pagina >= (r.paginacion?.cantidadPaginas ?? 1)) break;
+          }
+        }
+
+        const actuaciones: ActuacionFuente[] = asignarHashes(
+          "cpnu",
+          crudas
+            .map((a) => ({
+              fecha: soloFecha(a.fechaActuacion),
+              actuacion: limpiar(a.actuacion) ?? "(sin descripción)",
+              anotacion: limpiar(a.anotacion),
+              fechaInicioTermino: soloFecha(a.fechaInicial),
+              fechaFinTermino: soloFecha(a.fechaFinal),
+              fechaRegistro: soloFecha(a.fechaRegistro),
+              conDocumentos: Boolean(a.conDocumentos),
+              idFuente: a.idRegActuacion ?? null,
+            }))
+            // De la más nueva a la más vieja, como las muestra la Rama
+            .sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""))
+        );
+
+        return { estado: "ok", datos, actuaciones, ...fin() };
+      } catch (err) {
+        const mensaje =
+          err instanceof ErrorFuente
+            ? `${err.message}${err.status && err.status >= 500 ? " (la Rama Judicial está caída o saturada)" : ""}`
+            : err instanceof Error
+              ? err.message
+              : String(err);
+        return { estado: "error", error: mensaje, ...fin() };
+      }
+    },
+  };
+}
