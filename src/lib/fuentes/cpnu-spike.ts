@@ -200,10 +200,17 @@ export async function consultarRadicadoCpnu(radicado: string): Promise<Resultado
   const inicio = Date.now();
   const llamadas: LlamadaLog[] = [];
 
-  const busqueda = await getJson<CpnuBusqueda>(
-    `/Procesos/Consulta/NumeroRadicacion?numero=${radicado}&SoloActivos=false&pagina=1`,
-    llamadas
-  );
+  let busqueda: CpnuBusqueda;
+  try {
+    busqueda = await getJson<CpnuBusqueda>(
+      `/Procesos/Consulta/NumeroRadicacion?numero=${radicado}&SoloActivos=false&pagina=1`,
+      llamadas
+    );
+  } catch (err) {
+    // CPNU responde 404 cuando el radicado no existe (visto en la sonda del 2026-10-26).
+    if (err instanceof CpnuError && err.status === 404) busqueda = { procesos: [] };
+    else throw err;
+  }
 
   const procesos: ProcesoLimpio[] = [];
   for (const p of busqueda.procesos ?? []) {
