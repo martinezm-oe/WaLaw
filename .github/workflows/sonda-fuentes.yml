@@ -64,14 +64,14 @@ jobs:
           if [ -z "$R" ]; then
             # Fuente de radicados reales: "estados" (notificaciones públicas) publicados en PDF
             # por los juzgados en el portal de la Rama Judicial. No se inventa ningún número.
-            pip install -q pypdf
+            python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pypdf
             : > /tmp/candidatos.txt
             for PDF in \
               "https://portalhistorico.ramajudicial.gov.co/documents/16819069/155452455/05+SEPTIEMBRE+2023.pdf/e66cf5f9-cd84-42b8-9fc3-56252583ad4e" \
               "https://portalhistorico.ramajudicial.gov.co/documents/16819069/157942836/09+OCTUBRE+2023.pdf/4fe965ea-589e-4b99-be4d-172a8ee6f9e7" \
               "https://portalhistorico.ramajudicial.gov.co/documents/16819069/165024526/01ENTRADA20240111+0.pdf/84d1be0f-d506-4f27-be94-554478b0d195" ; do
               curl -sSL -m 60 -A "$UA" "$PDF" -o /tmp/estado.pdf -w "PDF HTTP %{http_code} %{size_download}B\n" || continue
-              python3 -c "import pypdf,sys; print('\\n'.join((p.extract_text() or '') for p in pypdf.PdfReader('/tmp/estado.pdf').pages))" > /tmp/estado.txt 2>/dev/null || continue
+              /tmp/v/bin/python -c "import pypdf,sys; print('\\n'.join((p.extract_text() or '') for p in pypdf.PdfReader('/tmp/estado.pdf').pages))" > /tmp/estado.txt 2>/dev/null || continue
               grep -oE '[0-9]{5}[- .]?[0-9]{2}[- .]?[0-9]{2}[- .]?[0-9]{3}[- .]?[0-9]{4}[- .]?[0-9]{5}[- .]?[0-9]{2}' /tmp/estado.txt \
                 | tr -d ' .-' | grep -E '^[0-9]{23}$' >> /tmp/candidatos.txt || true
             done
