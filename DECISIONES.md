@@ -29,3 +29,23 @@ actuación vieja creyendo que es la actual. Sin internet se muestra una página 
 ## D6 · Paleta azul marino sobria — 2026-10-26
 Sector legal: colores sobrios (azul marino + blanco + grises), ícono propio con una "W" simple.
 No se copia marca de ningún competidor.
+
+## D7 · Probar las fuentes desde GitHub Actions — 2026-10-26
+El entorno de nube donde programo no puede salir a internet libremente, y Vercel aún no está conectado.
+Para saber si la Rama Judicial responde "desde fuera de Colombia" usé GitHub Actions (servidores de
+Microsoft en EE. UU.), que es lo más parecido a Vercel. Quedó como una "sonda" reutilizable:
+GitHub → Actions → "Sonda de fuentes judiciales" → Run workflow (se le puede pasar un radicado).
+
+## D8 · Radicados reales sin inventarlos — 2026-10-26
+Para probar no se inventó ningún radicado: se tomaron de documentos públicos del portal de la Rama
+Judicial (estados en PDF y un escrito publicado). Si no aparecen en CPNU, se reporta "no encontrado".
+
+## D9 · CPNU primero, SAMAI después — 2026-10-26
+CPNU tiene API en JSON y no bloquea robots identificados. SAMAI bloquea robots identificados (403) y es
+una página ASP.NET más frágil. Recomendación: la demo arranca solo con CPNU; SAMAI espera la decisión de
+Oscar (ver `docs/fuentes/samai.md`).
+
+## D10 · El robot asume que la fuente falla seguido — 2026-10-26
+En 17 minutos de pruebas CPNU respondió bien, con 502, con 503 y sin responder (40 s). Por eso el
+conector reintenta con espera creciente (1 s, 2 s), trata 404 como "no encontrado" y, si aun así falla,
+deja el proceso como "no consultado" para el siguiente intento. Nunca se rellena con datos inventados.

@@ -1,0 +1,146 @@
+# Sonda de fuentes judiciales.
+# Prueba desde un servidor de GitHub (EE. UU., fuera de Colombia, como Vercel) si las fuentes
+# oficiales responden. Se puede correr a mano: Actions → "Sonda de fuentes judiciales" → Run workflow.
+name: Sonda de fuentes judiciales
+
+on:
+  workflow_dispatch:
+    inputs:
+      radicado:
+        description: "Radicado de 23 dígitos (opcional; si se deja vacío se busca uno público)"
+        required: false
+  push:
+    branches: ["feature/spike-cpnu"]
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UA: "WalawBot/0.1 (+vigilancia de procesos; sonda)"
+      CPNU: "https://consultaprocesos.ramajudicial.gov.co:448/api/v2"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ubicación del servidor
+        run: curl -sS -m 10 https://ipinfo.io/json || true
+
+      - name: Conectividad básica (DNS, TLS, HTTP)
+        run: |
+          for u in \
+            "https://consultaprocesos.ramajudicial.gov.co/" \
+            "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=00000000000000000000000&SoloActivos=false&pagina=1" \
+            "https://samai.consejodeestado.gov.co/" \
+            "https://samai.consejodeestado.gov.co/Vistas/Casos/procesos.aspx" \
+            "https://www.consejodeestado.gov.co/" ; do
+            echo "=== $u"
+            curl -sS -m 40 -A "$UA" -o /tmp/body -w "HTTP %{http_code} | ip %{remote_ip} | dns %{time_namelookup}s | tls %{time_appconnect}s | total %{time_total}s\n" "$u" || echo "FALLÓ (código curl $?)"
+            head -c 400 /tmp/body 2>/dev/null; echo; echo
+          done
+
+      - name: SAMAI — ¿bloqueo por país o por robot?
+        run: |
+          CHROME="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          for u in \
+            "https://samai.consejodeestado.gov.co/" \
+            "https://samai.consejodeestado.gov.co/Vistas/Casos/procesos.aspx" \
+            "https://samaicore.consejodeestado.gov.co/" \
+            "https://relatoria.consejodeestado.gov.co:8081/" ; do
+            echo "=== $u (User-Agent de navegador)"
+            curl -sS -m 30 -A "$CHROME" -H "Accept: text/html" -H "Accept-Language: es-CO,es;q=0.9" \
+              -D /tmp/h -o /tmp/body -w "HTTP %{http_code} | total %{time_total}s\n" "$u" || echo "FALLÓ (código curl $?)"
+            grep -iE "^(server|location):" /tmp/h || true
+            head -c 300 /tmp/body; echo; echo
+          done
+
+      - name: Buscar un radicado público real (si no se dio uno)
+        id: radicado
+        continue-on-error: true
+        run: |
+          R="${{ github.event.inputs.radicado }}"
+          if [ -z "$R" ]; then
+            # Fuente de radicados reales: "estados" (notificaciones públicas) publicados en PDF
+            # por los juzgados en el portal de la Rama Judicial. No se inventa ningún número.
+            python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pypdf
+            # Primer candidato: radicado que aparece en un documento público del portal de la Rama
+            # (Juzgado 8 Civil del Circuito de Medellín, proceso 2019-00450).
+            echo "05001310300820190045000" > /tmp/semilla.txt
+            : > /tmp/candidatos.txt
+            for PDF in \
+              "https://portalhistorico.ramajudicial.gov.co/documents/16819069/155452455/05+SEPTIEMBRE+2023.pdf/e66cf5f9-cd84-42b8-9fc3-56252583ad4e" \
+              "https://portalhistorico.ramajudicial.gov.co/documents/16819069/157942836/09+OCTUBRE+2023.pdf/4fe965ea-589e-4b99-be4d-172a8ee6f9e7" \
+              "https://portalhistorico.ramajudicial.gov.co/documents/16819069/165024526/01ENTRADA20240111+0.pdf/84d1be0f-d506-4f27-be94-554478b0d195" ; do
+              curl -sSL -m 60 -A "$UA" "$PDF" -o /tmp/estado.pdf -w "PDF HTTP %{http_code} %{size_download}B\n" || continue
+              /tmp/v/bin/python -c "import pypdf,sys; print('\\n'.join((p.extract_text() or '') for p in pypdf.PdfReader('/tmp/estado.pdf').pages))" > /tmp/estado.txt 2>/dev/null || continue
+              grep -oE '[0-9]{5}[- .]?[0-9]{2}[- .]?[0-9]{2}[- .]?[0-9]{3}[- .]?[0-9]{4}[- .]?[0-9]{5}[- .]?[0-9]{2}' /tmp/estado.txt \
+                | tr -d ' .-' | grep -E '^[0-9]{23}$' >> /tmp/candidatos.txt || true
+            done
+            # Un candidato por despacho (los 12 primeros dígitos) para no repetir juzgado.
+            { cat /tmp/semilla.txt; sort -u /tmp/candidatos.txt | awk '!seen[substr($0,1,12)]++'; } | head -8 > /tmp/c8.txt
+            echo "Candidatos encontrados en PDFs: $(sort -u /tmp/candidatos.txt | wc -l)"
+            while read -r C; do
+              # Hasta 3 intentos con espera creciente: CPNU a veces responde 502/503 o se demora.
+              for INTENTO in 1 2 3; do
+                CODE=$(curl -sS -m 30 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$C&SoloActivos=false&pagina=1" -o /tmp/num.json -w "%{http_code}" || echo 000)
+                case "$CODE" in 5*|000) echo "    intento $INTENTO: HTTP $CODE, reintento"; sleep $((INTENTO * 10));; *) break;; esac
+              done
+              echo "--- $C -> HTTP $CODE $(head -c 200 /tmp/num.json)"
+              if [ "$CODE" = "200" ] && [ "$(jq '[.procesos[]? | select(.esPrivado != true)] | length' /tmp/num.json 2>/dev/null)" -gt 0 ]; then R=$C; break; fi
+              sleep 3
+            done < /tmp/c8.txt
+          fi
+          # Si CPNU no confirmó ninguno, igual probamos la ruta con la semilla para ver cómo
+          # se comporta Walaw cuando la fuente falla (debe responder "no_consultado", sin inventar).
+          R="${R:-05001310300820190045000}"
+          echo "Radicado a probar: $R"
+          echo "valor=$R" >> "$GITHUB_OUTPUT"
+
+      - name: Respuestas crudas de CPNU (para documentar campos)
+        if: steps.radicado.outputs.valor != ''
+        continue-on-error: true
+        run: |
+          R="${{ steps.radicado.outputs.valor }}"
+          curl -sS -m 60 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1" -o /tmp/num.json
+          echo "--- NumeroRadicacion"; jq '.' /tmp/num.json | head -60
+          ID=$(jq -r '.procesos[0].idProceso // empty' /tmp/num.json)
+          [ -z "$ID" ] && exit 0
+          echo "--- Detalle/$ID"; curl -sS -m 60 -A "$UA" "$CPNU/Proceso/Detalle/$ID" | jq '.' | head -60
+          sleep 1
+          echo "--- Sujetos/$ID"; curl -sS -m 60 -A "$UA" "$CPNU/Proceso/Sujetos/$ID?pagina=1" | jq '{paginacion, sujetos: .sujetos[0:2]}'
+          sleep 1
+          echo "--- Actuaciones/$ID"; curl -sS -m 60 -A "$UA" "$CPNU/Proceso/Actuaciones/$ID?pagina=1" | jq '{paginacion, actuaciones: .actuaciones[0:2]}'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Construir la app
+        run: npm ci && npm run build
+
+      - name: Probar la ruta /api/spike/cpnu
+        if: steps.radicado.outputs.valor != ''
+        continue-on-error: true
+        run: |
+          npm start -- -p 3000 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:3000 && break; sleep 1; done
+          curl -sS -m 120 "http://localhost:3000/api/spike/cpnu?radicado=${{ steps.radicado.outputs.valor }}" -o /tmp/spike.json -w "HTTP %{http_code} total %{time_total}s\n"
+          echo "--- Resumen"
+          jq '{ok, encontrado, duracionMs, error, detalle, llamadas: (.llamadas | length),
+               procesos: [.procesos[]? | {radicado, despacho, clase, tipo, ubicacion, fechaRadicacion, fechaUltimaActuacion,
+                 partes: (.partes | length), totalActuaciones, ultimas: (.actuaciones[0:3])}]}' /tmp/spike.json || cat /tmp/spike.json
+          echo "--- Campos crudos de la primera actuación y tiempos por llamada"
+          jq '.llamadas' /tmp/spike.json || true
+
+      - name: Guardar respuesta completa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: respuesta-spike
+          path: |
+            /tmp/spike.json
+            /tmp/busqueda.json
+          if-no-files-found: ignore
