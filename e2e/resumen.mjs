@@ -40,7 +40,7 @@ const carla = await crearUsuario(`carla.sem.${t}@prueba.co`, { nombre: "Carla Se
 
 const ahora = new Date().toISOString();
 const hace60 = new Date(Date.now() - 60 * 86_400_000).toISOString().slice(0, 10);
-const [p1, p2, p3] = await rest("procesos", {
+const [p1] = await rest("procesos", {
   method: "POST",
   body: JSON.stringify([
     { organizacion_id: org, radicado: "11001310300320260000100", alias: "Ejecutivo Carla", responsable_id: carla.id, ultima_consulta: ahora, estado_consulta: "ok", intentos_fallidos: 0, fecha_ultima_actuacion: ahora.slice(0, 10) },

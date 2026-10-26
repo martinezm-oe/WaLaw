@@ -61,7 +61,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Robot diario | hecha | `feature/robot-diario` | Vercel Cron 4:00 a. m. COT, eslabones encadenados (límite 60 s), reserva de procesos, reintentos hasta 7:15 a. m., cierre único del día, no consulta archivados ni bufetes vencidos. Pantalla *Procesos no consultados*. 6 pruebas SQL + 17 de punta a punta (`npm run e2e:robot`) incluyendo caídas de la Rama. Ver `docs/robot.md`. |
 | Notificaciones | hecha (falta Resend) | `feature/notificaciones` | Bandeja de avisos agrupada por día (sin leer, marcar todas), contador en el menú, correo diario único por abogado con sus procesos que cambiaron (si no hubo cambios no se envía), respeta la preferencia de Ajustes, nunca reenvía. `npm run e2e:notificaciones` (15 pruebas) con Resend falso. Corrigió: la primera consulta del robot generaba avisos falsos. |
 | Resumen semanal | hecha (falta Resend) | `feature/resumen-semanal` | Lunes, en el mismo cierre del robot: abogado → sus procesos con movimiento (si no hubo, no se le envía); admin → resumen del bufete (totales, nuevas, quietos +30 días, no consultados, sin responsable, movimiento por abogado). `npm run e2e:resumen` (9 pruebas). |
-| Dashboard | pendiente | `feature/dashboard` | |
+| Dashboard | en curso | `feature/dashboard` | |
 | Reportes | pendiente | `feature/reportes` | |
 | Landing y planes | pendiente | `feature/landing-y-planes` | |
 | QA final | pendiente | `feature/qa-final` | |
