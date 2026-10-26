@@ -10,9 +10,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    1. Entra a https://supabase.com → *Sign in with GitHub*.
    2. *New project* → nombre `walaw`, región **São Paulo (sa-east-1)**, inventa una contraseña de base de datos y guárdala.
    3. Cuando termine de crear: *Project Settings → API*. Copia **Project URL**, **anon public** y **service_role**.
-   4. sb_publishable_K9NKIqbWJFikQWK5FgMZJg_lfoQ1v5s - Publishable key
-   5. sb_secret_ARP9UncRl1N3haLrLkgu3g_71I2u3U7 - Secret keys
-   6. Pégalas en Vercel (paso 2.4), no en el chat ni en GitHub.
+   4. Pégalas en Vercel (paso 2.4), no en el chat ni en GitHub.
 2. **Conectar el repo a Vercel** (≈5 min) — EN CURSO (26-oct): proyecto creado, rama de producción = `develop`, framework = Next.js. Falta la prueba del punto 2.5.
    1. Entra a https://vercel.com → *Sign in with GitHub*.
    2. *Add New → Project* → elige `WaLaw` → *Import* (no cambies nada) → *Deploy*.
