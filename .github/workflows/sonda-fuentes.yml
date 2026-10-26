@@ -100,6 +100,7 @@ jobs:
 
       - name: Respuestas crudas de CPNU (para documentar campos)
         if: steps.radicado.outputs.valor != ''
+        continue-on-error: true
         run: |
           R="${{ steps.radicado.outputs.valor }}"
           curl -sS -m 60 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1" -o /tmp/num.json
@@ -122,6 +123,7 @@ jobs:
 
       - name: Probar la ruta /api/spike/cpnu
         if: steps.radicado.outputs.valor != ''
+        continue-on-error: true
         run: |
           npm start -- -p 3000 > /tmp/server.log 2>&1 &
           for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:3000 && break; sleep 1; done
