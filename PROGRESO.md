@@ -25,8 +25,8 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Feature | Estado | Rama | Notas |
 |---|---|---|---|
 | Rama `develop` | hecha | `develop` | Creada desde `main`. |
-| Setup del proyecto | en curso | `feature/setup` | Next.js 15 + TS + Tailwind 4 + shadcn/ui + Supabase + PWA. |
-| Spike CPNU / SAMAI | pendiente | `feature/spike-cpnu` | |
+| Setup del proyecto | hecha | `feature/setup` | Next.js 15 + TS + Tailwind 4 + shadcn/ui + Supabase (clientes listos, sin llaves) + PWA. Lint y build OK. |
+| Spike CPNU / SAMAI | en curso | `feature/spike-cpnu` | |
 | Esquema BD (migraciones) | pendiente | `feature/db-schema` | Se puede escribir sin llaves; aplicarlo requiere Supabase. |
 | Autenticación | pendiente | `feature/auth` | |
 | Registro de procesos | pendiente | `feature/registro-procesos` | |
