@@ -16,8 +16,8 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    2. *Add New → Project* → elige `WaLaw` → *Import* (no cambies nada) → *Deploy*.
    3. *Settings → Git → Production Branch*: escribe `develop` y guarda (así la URL pública muestra la última versión mientras construimos; `main` queda para versiones finales).
    4. *Settings → Environment Variables*: agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (del paso 1.3) y `CRON_SECRET` (cualquier frase larga inventada, p. ej. 40 letras al azar).
-   5. Cuando termine, abre `https://<tu-proyecto>.vercel.app/api/spike/cpnu?radicado=<un radicado real tuyo>` y dime si ves datos o un error. **Esta es la prueba que decide si el robot puede vivir en Vercel** (ver `docs/fuentes/cpnu.md`).
-3. **Darme un radicado real** de la jurisdicción ordinaria (23 dígitos) y uno de lo contencioso administrativo (SAMAI). No invento radicados: necesito uno que exista.
+   5. Cuando termine, abre `https://<tu-proyecto>.vercel.app/api/spike/cpnu?radicado=05001310300820190045000` y dime si ves datos (`"ok": true`) o un error. **Esta es la prueba que decide si el robot puede vivir en Vercel** (ver `docs/fuentes/cpnu.md`).
+3. **Darme 2–3 radicados reales de tus procesos** (opcional para hoy; los necesito para la demo del día 7) y uno de lo contencioso administrativo si decides incluir SAMAI.
 4. **Resend** (≈5 min) — bloquea `feature/notificaciones` (día 5). https://resend.com → *API Keys → Create* → pégala en Vercel como `RESEND_API_KEY`.
 5. **Decidir sobre SAMAI** (1 min, decisión de negocio) — SAMAI bloquea a los robots que se identifican como tales. Elige una:
    - a) Escribir al Consejo de Estado (`cetic@consejodeestado.gov.co`) pidiendo autorización para consultar con un robot. Lo más limpio.
@@ -31,7 +31,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 |---|---|---|---|
 | Rama `develop` | hecha | `develop` | Creada desde `main`. |
 | Setup del proyecto | hecha | `feature/setup` | Next.js 15 + TS + Tailwind 4 + shadcn/ui + Supabase (clientes listos, sin llaves) + PWA. Lint y build OK. |
-| Spike CPNU / SAMAI | hecha (con pendientes) | `feature/spike-cpnu` | CPNU responde desde EE. UU. (sin bloqueo por país) pero es inestable (502/503/timeouts). Falta ver actuaciones reales: requiere un radicado de Oscar y probar desde Vercel. SAMAI bloquea robots: decisión de Oscar (pendiente 5). Ver `docs/fuentes/`. |
+| Spike CPNU / SAMAI | hecha | `feature/spike-cpnu` | CPNU funciona desde EE. UU.: proceso real completo (309 actuaciones, 7,7 s). Riesgo: la fuente se cae a ratos (502/503). SAMAI bloquea robots: decisión de Oscar (pendiente 5). Falta confirmar desde Vercel (pendiente 2.5). Ver `docs/fuentes/`. |
 | Esquema BD (migraciones) | pendiente | `feature/db-schema` | Se puede escribir sin llaves; aplicarlo requiere Supabase. |
 | Autenticación | pendiente | `feature/auth` | |
 | Registro de procesos | pendiente | `feature/registro-procesos` | |
