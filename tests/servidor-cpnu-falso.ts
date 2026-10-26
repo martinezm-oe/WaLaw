@@ -22,6 +22,31 @@ iniciarCpnuFalso(estado).then(({ base }) => {
   // Reenvía el puerto fijo 4448 al servidor falso (que usa un puerto aleatorio)
   http
     .createServer((req, res) => {
+      // Control para pruebas: simular que el juzgado publica una actuación nueva
+      //   POST /__agregar?radicado=...&actuacion=...&fecha=AAAA-MM-DD
+      if (req.method === "POST" && req.url?.startsWith("/__agregar")) {
+        const u = new URL(req.url, "http://x");
+        const p = estado.procesos[u.searchParams.get("radicado") ?? ""];
+        if (!p) {
+          res.writeHead(404).end();
+          return;
+        }
+        p.actuaciones.unshift({
+          fechaActuacion: u.searchParams.get("fecha") ?? new Date().toISOString().slice(0, 10),
+          actuacion: u.searchParams.get("actuacion") ?? "Auto Admite",
+          anotacion: u.searchParams.get("anotacion") ?? "actuación de prueba",
+        });
+        res.writeHead(200).end("ok");
+        return;
+      }
+      // Control: simular caída de la Rama (POST /__caida?status=502&veces=3)
+      if (req.method === "POST" && req.url?.startsWith("/__caida")) {
+        const u = new URL(req.url, "http://x");
+        estado.forzarStatus = Number(u.searchParams.get("status") ?? 502) || undefined;
+        estado.fallosRestantes = Number(u.searchParams.get("veces") ?? 3);
+        res.writeHead(200).end("ok");
+        return;
+      }
       const destino = new URL(req.url ?? "/", base);
       http.get(destino, (r) => {
         res.writeHead(r.statusCode ?? 500, r.headers);
