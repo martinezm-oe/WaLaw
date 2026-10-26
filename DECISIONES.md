@@ -173,3 +173,9 @@ La app ya hablaba de "tú" (formularios, avisos). La página pública mezclaba "
 ## D36 · Formulario de demo sin cuenta y sin lectura pública — 2026-10-26
 Cualquiera puede dejar sus datos (política de inserción para visitantes), pero nadie puede leerlos desde la
 app: se ven en Supabase. Un campo trampa invisible frena a los robots de spam sin molestar con captchas.
+
+## D37 · Sin pantalla de carga global en la app — 2026-10-26
+Agregué un esqueleto de carga (`loading.tsx`) para toda la app y la prueba completa de regresión
+descubrió que rompía "Registrar proceso": el servidor guardaba el proceso pero el navegador se quedaba
+en "Registrando…" (interacción de Next.js 15 entre la pantalla de carga y las redirecciones de
+formularios). Se quitó. Las pantallas cargan rápido igual; los botones muestran su propio "…cargando".
