@@ -65,6 +65,9 @@ jobs:
             # Fuente de radicados reales: "estados" (notificaciones públicas) publicados en PDF
             # por los juzgados en el portal de la Rama Judicial. No se inventa ningún número.
             python3 -m venv /tmp/v && /tmp/v/bin/pip install -q pypdf
+            # Primer candidato: radicado que aparece en un documento público del portal de la Rama
+            # (Juzgado 8 Civil del Circuito de Medellín, proceso 2019-00450).
+            echo "05001310300820190045000" > /tmp/semilla.txt
             : > /tmp/candidatos.txt
             for PDF in \
               "https://portalhistorico.ramajudicial.gov.co/documents/16819069/155452455/05+SEPTIEMBRE+2023.pdf/e66cf5f9-cd84-42b8-9fc3-56252583ad4e" \
@@ -75,7 +78,8 @@ jobs:
               grep -oE '[0-9]{5}[- .]?[0-9]{2}[- .]?[0-9]{2}[- .]?[0-9]{3}[- .]?[0-9]{4}[- .]?[0-9]{5}[- .]?[0-9]{2}' /tmp/estado.txt \
                 | tr -d ' .-' | grep -E '^[0-9]{23}$' >> /tmp/candidatos.txt || true
             done
-            sort -u /tmp/candidatos.txt | head -8 > /tmp/c8.txt
+            # Un candidato por despacho (los 12 primeros dígitos) para no repetir juzgado.
+            { cat /tmp/semilla.txt; sort -u /tmp/candidatos.txt | awk '!seen[substr($0,1,12)]++'; } | head -8 > /tmp/c8.txt
             echo "Candidatos encontrados en PDFs: $(sort -u /tmp/candidatos.txt | wc -l)"
             while read -r C; do
               CODE=$(curl -sS -m 60 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$C&SoloActivos=false&pagina=1" -o /tmp/num.json -w "%{http_code}" || echo 000)
