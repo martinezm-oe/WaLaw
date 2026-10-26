@@ -54,7 +54,8 @@ export function limpiar(s: string | null | undefined): string | null {
 
 const soloFecha = (s: string | null | undefined) => (s ? s.slice(0, 10) : null);
 
-export function crearConectorCpnu(http: OpcionesHttp = {}, base = CPNU_BASE): Conector {
+// CPNU_BASE_URL solo se usa en desarrollo/pruebas para apuntar a un CPNU falso
+export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CPNU_BASE_URL || CPNU_BASE): Conector {
   return {
     fuente: "cpnu",
     async consultarProceso(radicado: string, opciones: OpcionesConsulta = {}): Promise<ResultadoConsulta> {

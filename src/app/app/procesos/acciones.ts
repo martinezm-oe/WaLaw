@@ -1,0 +1,120 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import type { Fuente, Proceso } from "@/lib/db/tipos";
+import { leerProcesosDeExcel, type ErrorFila } from "@/lib/excel";
+import { normalizarRadicado } from "@/lib/fuentes";
+import { obtenerSesion } from "@/lib/sesion";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { actualizarProceso } from "@/lib/vigilancia";
+
+export type EstadoRegistro = { error?: string } | null;
+
+/** Registra un proceso y hace de una vez la primera consulta a la fuente. */
+export async function registrarProceso(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
+  await obtenerSesion();
+  const radicado = normalizarRadicado(String(form.get("radicado") ?? ""));
+  if (!radicado) return { error: "El radicado debe tener exactamente 23 dígitos." };
+  const fuente: Fuente = form.get("fuente") === "samai" ? "samai" : "cpnu";
+  const alias = String(form.get("alias") ?? "").trim().slice(0, 120) || null;
+  const responsable = String(form.get("responsable") ?? "") || null;
+
+  const supabase = await createClient();
+  const { data: proceso, error } = await supabase
+    .from("procesos")
+    .insert({ radicado, fuente, alias, responsable_id: responsable })
+    .select("*")
+    .single();
+
+  if (error) {
+    if (error.code === "23505") return { error: "Ese proceso ya está registrado en tu bufete." };
+    return { error: "No se pudo registrar el proceso. Intenta de nuevo." };
+  }
+
+  // Primera consulta inmediata. Si la Rama está caída, el proceso queda "no consultado"
+  // y el robot lo reintenta: el registro no se pierde.
+  try {
+    await actualizarProceso(createAdminClient(), proceso as Proceso, { completa: true });
+  } catch {
+    // Se registra igual; el detalle mostrará el estado
+  }
+
+  revalidatePath("/app/procesos");
+  redirect(`/app/procesos/${proceso.id}?nuevo=1`);
+}
+
+export type EstadoCarga = {
+  error?: string;
+  creados?: number;
+  omitidos?: ErrorFila[];
+} | null;
+
+/** Carga masiva desde la plantilla de Excel. Los procesos quedan "pendientes" de su primera consulta. */
+export async function cargarExcel(_: EstadoCarga, form: FormData): Promise<EstadoCarga> {
+  await obtenerSesion();
+  const archivo = form.get("archivo");
+  if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige el archivo de Excel." };
+  if (archivo.size > 5 * 1024 * 1024) return { error: "El archivo pesa más de 5 MB." };
+  if (!archivo.name.toLowerCase().endsWith(".xlsx")) return { error: "El archivo debe ser .xlsx (Excel)." };
+
+  const { filas, errores } = await leerProcesosDeExcel(await archivo.arrayBuffer());
+  if (filas.length === 0) {
+    return { error: errores[0]?.fila === 0 ? errores[0].motivo : "No se encontraron procesos válidos.", omitidos: errores };
+  }
+
+  const supabase = await createClient();
+  const [{ data: usuarios }, { data: existentes }] = await Promise.all([
+    supabase.from("usuarios").select("id, email"),
+    supabase.from("procesos").select("radicado, fuente"),
+  ]);
+  const porCorreo = new Map((usuarios ?? []).map((u) => [String(u.email).toLowerCase(), u.id as string]));
+  const yaEstan = new Set((existentes ?? []).map((p) => `${p.radicado}|${p.fuente}`));
+
+  const omitidos = [...errores];
+  const nuevos = [];
+  for (const f of filas) {
+    if (yaEstan.has(`${f.radicado}|${f.fuente}`)) {
+      omitidos.push({ fila: f.fila, valor: f.radicado, motivo: "Ya estaba registrado." });
+      continue;
+    }
+    let responsable_id: string | null = null;
+    if (f.responsableEmail) {
+      responsable_id = porCorreo.get(f.responsableEmail) ?? null;
+      if (!responsable_id) {
+        omitidos.push({
+          fila: f.fila,
+          valor: f.responsableEmail,
+          motivo: "Ese correo no es de tu equipo: el proceso se registró sin responsable.",
+        });
+      }
+    }
+    nuevos.push({ radicado: f.radicado, fuente: f.fuente, alias: f.alias, responsable_id });
+  }
+
+  let creados = 0;
+  for (let i = 0; i < nuevos.length; i += 200) {
+    const { data, error } = await supabase.from("procesos").insert(nuevos.slice(i, i + 200)).select("id");
+    if (error) return { error: "Hubo un problema guardando los procesos. Intenta de nuevo.", creados, omitidos };
+    creados += data?.length ?? 0;
+  }
+
+  revalidatePath("/app/procesos");
+  return { creados, omitidos: omitidos.sort((a, b) => a.fila - b.fila) };
+}
+
+/** Consulta ahora mismo un proceso (botón "Consultar ahora"). */
+export async function consultarAhora(form: FormData) {
+  await obtenerSesion();
+  const id = String(form.get("id"));
+  const supabase = await createClient();
+  // Leer con la sesión del usuario: RLS garantiza que sea de su bufete
+  const { data: proceso } = await supabase.from("procesos").select("*").eq("id", id).single();
+  if (!proceso) return;
+  const completa = proceso.estado_consulta === "pendiente" || proceso.fecha_ultima_actuacion === null;
+  await actualizarProceso(createAdminClient(), proceso as Proceso, { completa });
+  revalidatePath(`/app/procesos/${id}`);
+  revalidatePath("/app/procesos");
+}
