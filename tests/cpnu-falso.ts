@@ -1,0 +1,151 @@
+/**
+ * Servidor CPNU FALSO para pruebas: imita la estructura real de las respuestas
+ * (verificada el 26-oct-2026, ver docs/fuentes/cpnu.md) con datos de ejemplo.
+ * Así las pruebas nunca dependen de que la Rama Judicial esté arriba.
+ */
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+
+export type ActuacionFalsa = {
+  fechaActuacion: string;
+  actuacion: string;
+  anotacion?: string;
+  fechaRegistro?: string;
+  conDocumentos?: boolean;
+};
+
+export type EstadoFalso = {
+  /** radicado → datos del proceso */
+  procesos: Record<
+    string,
+    {
+      idProceso: number;
+      despacho: string;
+      esPrivado?: boolean;
+      actuaciones: ActuacionFalsa[]; // de la más nueva a la más vieja
+    }
+  >;
+  /** Si se define, todas las respuestas devuelven este código (ej. 502) */
+  forzarStatus?: number;
+  /** Cuántas veces responder con forzarStatus antes de recuperarse */
+  fallosRestantes?: number;
+  llamadas: string[];
+};
+
+const POR_PAGINA = 40;
+
+export async function iniciarCpnuFalso(estado: EstadoFalso) {
+  const servidor = http.createServer((req, res) => {
+    const url = new URL(req.url ?? "/", "http://x");
+    estado.llamadas.push(url.pathname + url.search);
+    const json = (status: number, body: unknown) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(body));
+    };
+
+    if (estado.forzarStatus && (estado.fallosRestantes ?? Infinity) > 0) {
+      if (estado.fallosRestantes !== undefined) estado.fallosRestantes--;
+      res.writeHead(estado.forzarStatus, { "Content-Type": "text/html" });
+      res.end("<html><head><title>502 Bad Gateway</title></head></html>");
+      return;
+    }
+
+    const buscarPorId = (id: number) => Object.entries(estado.procesos).find(([, p]) => p.idProceso === id);
+
+    if (url.pathname === "/Procesos/Consulta/NumeroRadicacion") {
+      const numero = url.searchParams.get("numero") ?? "";
+      if (/^0+$/.test(numero)) return json(404, { StatusCode: 404, Message: "Error de prueba." });
+      const p = estado.procesos[numero];
+      return json(200, {
+        tipoConsulta: "NumeroRadicacion",
+        procesos: p
+          ? [
+              {
+                idProceso: p.idProceso,
+                idConexion: 320,
+                llaveProceso: numero,
+                fechaProceso: null,
+                fechaUltimaActuacion: p.actuaciones[0] ? `${p.actuaciones[0].fechaActuacion}T00:00:00` : null,
+                despacho: p.despacho + " ",
+                departamento: "ANTIOQUIA",
+                sujetosProcesales: "Demandante/accionante: DEMANDANTE DE PRUEBA | Demandado/indiciado/causante: EMPRESA DE PRUEBA S.A.S. \r\n\t\t\t\t\t (Emplazado)",
+                esPrivado: Boolean(p.esPrivado),
+                cantFilas: -1,
+              },
+            ]
+          : [],
+        parametros: { numero },
+        paginacion: { cantidadRegistros: p ? 1 : 0, registrosPagina: 20, cantidadPaginas: 1, pagina: 1, paginas: null },
+      });
+    }
+
+    const detalle = url.pathname.match(/^\/Proceso\/Detalle\/(\d+)$/);
+    if (detalle) {
+      const e = buscarPorId(Number(detalle[1]));
+      if (!e) return json(404, { StatusCode: 404 });
+      return json(200, {
+        idRegProceso: 1,
+        llaveProceso: e[0],
+        esPrivado: false,
+        fechaProceso: null,
+        codDespachoCompleto: "050013103008",
+        despacho: e[1].despacho + " ",
+        ponente: "juez de prueba",
+        tipoProceso: "Codigo General del Proceso CC",
+        claseProceso: "PROCESOS VERBALES",
+        subclaseProceso: "DECLARACIÓN DE PERTENENCIA",
+        recurso: null,
+        ubicacion: "Software: Justicia XXI Web",
+      });
+    }
+
+    const act = url.pathname.match(/^\/Proceso\/Actuaciones\/(\d+)$/);
+    if (act) {
+      const e = buscarPorId(Number(act[1]));
+      if (!e) return json(404, { StatusCode: 404 });
+      const pagina = Number(url.searchParams.get("pagina") ?? 1);
+      const todas = e[1].actuaciones;
+      const trozo = todas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+      return json(200, {
+        paginacion: {
+          cantidadRegistros: todas.length,
+          registrosPagina: POR_PAGINA,
+          cantidadPaginas: Math.max(1, Math.ceil(todas.length / POR_PAGINA)),
+          pagina,
+          paginas: null,
+        },
+        actuaciones: trozo.map((a, i) => ({
+          idRegActuacion: 1000 + todas.length - ((pagina - 1) * POR_PAGINA + i),
+          llaveProceso: e[0],
+          consActuacion: 1,
+          fechaActuacion: `${a.fechaActuacion}T00:00:00`,
+          actuacion: a.actuacion,
+          anotacion: a.anotacion ?? "",
+          fechaInicial: null,
+          fechaFinal: null,
+          fechaRegistro: `${a.fechaRegistro ?? a.fechaActuacion}T00:00:00`,
+          codRegla: "00                              ",
+          conDocumentos: Boolean(a.conDocumentos),
+          cant: todas.length,
+        })),
+      });
+    }
+
+    json(404, { StatusCode: 404 });
+  });
+
+  await new Promise<void>((r) => servidor.listen(0, "127.0.0.1", r));
+  const { port } = servidor.address() as AddressInfo;
+  return { base: `http://127.0.0.1:${port}`, cerrar: () => new Promise<void>((r) => servidor.close(() => r())) };
+}
+
+/** Genera N actuaciones de ejemplo, de la más nueva a la más vieja. */
+export function actuacionesDeEjemplo(n: number, desde = "2026-07-22"): ActuacionFalsa[] {
+  const base = new Date(desde + "T12:00:00Z").getTime();
+  return Array.from({ length: n }, (_, i) => ({
+    fechaActuacion: new Date(base - i * 86_400_000).toISOString().slice(0, 10),
+    actuacion: i % 3 === 0 ? "Fijacion Estado" : i % 3 === 1 ? "Auto Decide" : "Memorial Al Despacho",
+    anotacion: `anotación de prueba ${n - i}`,
+    conDocumentos: i % 2 === 0,
+  }));
+}
