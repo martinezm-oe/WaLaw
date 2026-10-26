@@ -96,3 +96,19 @@ muestra los datos del despacho con la actuación más reciente y todas las actua
 ## D20 · Pruebas sin depender de la Rama Judicial — 2026-10-26
 Como la Rama se cae seguido, las pruebas usan un CPNU falso con la misma estructura de respuestas que
 vimos en la real. Así una caída de la Rama nunca rompe el desarrollo.
+
+## D21 · ExcelJS en vez de SheetJS (xlsx) — 2026-10-26 ⚠️ cambio al stack, Oscar puede vetarlo
+CLAUDE.md pide `xlsx` (SheetJS). La versión de SheetJS en npm (0.18.5) está desactualizada y tiene una
+falla de seguridad conocida al LEER archivos subidos por usuarios; la versión corregida solo se publica en
+su propio servidor, que no está disponible desde el entorno donde programo (no podría probarla).
+Se usó **ExcelJS** (npm, mantenida, sin esa falla). Todo el manejo de Excel está en `src/lib/excel.ts`:
+volver a SheetJS sería cambiar un solo archivo.
+
+## D22 · Carga masiva: primero guardar, luego consultar de a poco — 2026-10-26
+Consultar 200 procesos de una vez superaría el tiempo máximo de Vercel (60 s). Los procesos se guardan
+al instante como "pendientes" y la pantalla los consulta de 3 en 3 mostrando el avance. Si el abogado
+cierra la página, el robot de la madrugada termina el trabajo.
+
+## D23 · Radicados que Excel daña — 2026-10-26
+Excel convierte los 23 dígitos en número y los redondea (1,10013E+22). Walaw lo detecta y explica cómo
+arreglarlo, en vez de registrar un radicado equivocado. La plantilla ya trae la columna en formato Texto.
