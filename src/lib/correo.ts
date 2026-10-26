@@ -13,21 +13,51 @@ export function correoConfigurado() {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
+// Solo pruebas: permite apuntar a un Resend falso
+const RESEND_URL = process.env.RESEND_API_URL ?? "https://api.resend.com";
+
+function aResend(correo: Correo) {
+  return {
+    from: REMITENTE,
+    to: Array.isArray(correo.para) ? correo.para : [correo.para],
+    subject: correo.asunto,
+    html: correo.html,
+    text: correo.texto,
+  };
+}
+
+/** Envía hasta 100 correos en una sola llamada (API "batch" de Resend). */
+export async function enviarCorreosEnLote(correos: Correo[]): Promise<{ enviados: number; error?: string }> {
+  const llave = process.env.RESEND_API_KEY;
+  if (!llave) return { enviados: 0, error: "Correo no configurado (falta RESEND_API_KEY)" };
+  let enviados = 0;
+  for (let i = 0; i < correos.length; i += 100) {
+    const lote = correos.slice(i, i + 100);
+    try {
+      const res = await fetch(`${RESEND_URL}/emails/batch`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${llave}`, "Content-Type": "application/json" },
+        body: JSON.stringify(lote.map(aResend)),
+        signal: AbortSignal.timeout(20_000),
+      });
+      if (!res.ok) return { enviados, error: `Resend respondió ${res.status}: ${(await res.text()).slice(0, 200)}` };
+      enviados += lote.length;
+    } catch (err) {
+      return { enviados, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+  return { enviados };
+}
+
 export async function enviarCorreo(correo: Correo): Promise<{ enviado: boolean; error?: string }> {
   const llave = process.env.RESEND_API_KEY;
   if (!llave) return { enviado: false, error: "Correo no configurado (falta RESEND_API_KEY)" };
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch(`${RESEND_URL}/emails`, {
       method: "POST",
       headers: { Authorization: `Bearer ${llave}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from: REMITENTE,
-        to: Array.isArray(correo.para) ? correo.para : [correo.para],
-        subject: correo.asunto,
-        html: correo.html,
-        text: correo.texto,
-      }),
+      body: JSON.stringify(aResend(correo)),
       signal: AbortSignal.timeout(15_000),
     });
     if (!res.ok) return { enviado: false, error: `Resend respondió ${res.status}: ${(await res.text()).slice(0, 200)}` };

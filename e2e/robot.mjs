@@ -76,6 +76,8 @@ esperar(eslabones.length >= 2, `trabajó en ${eslabones.length} eslabones encade
 esperar(total === 20, `cada proceso se consultó exactamente una vez (total ${total})`);
 const log = await rest(`consultas_log?organizacion_id=eq.${org}&select=id`);
 esperar(log.length === 20, "20 consultas en la bitácora");
+const avisosIniciales = await rest(`notificaciones?organizacion_id=eq.${org}&select=id`);
+esperar(avisosIniciales.length === 0, "la primera consulta del robot NO genera avisos (todo el historial no es 'nuevo')");
 
 // Segunda llamada el mismo día: no repite nada y no cierra dos veces
 const antes = (await rest("robot_ejecuciones?select=id")).length;

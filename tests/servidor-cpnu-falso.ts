@@ -64,3 +64,35 @@ iniciarCpnuFalso(estado).then(({ base }) => {
     })
     .listen(4448, "127.0.0.1", () => console.log("CPNU falso en http://127.0.0.1:4448"));
 });
+
+// ---------------------------------------------------------------------
+// Resend FALSO (puerto 4449): guarda los correos en memoria para revisarlos
+//   GET /__correos → lista · DELETE /__correos → borra
+// ---------------------------------------------------------------------
+const correos: unknown[] = [];
+http
+  .createServer((req, res) => {
+    let cuerpo = "";
+    req.on("data", (c) => (cuerpo += c));
+    req.on("end", () => {
+      res.setHeader("Content-Type", "application/json");
+      if (req.url === "/__correos" && req.method === "GET") return res.end(JSON.stringify(correos));
+      if (req.url === "/__correos" && req.method === "DELETE") {
+        correos.length = 0;
+        return res.end("[]");
+      }
+      if (req.method === "POST" && (req.url === "/emails" || req.url === "/emails/batch")) {
+        if (!String(req.headers.authorization ?? "").startsWith("Bearer re_")) {
+          res.statusCode = 401;
+          return res.end(JSON.stringify({ message: "API key inválida" }));
+        }
+        const datos = JSON.parse(cuerpo);
+        const lista = Array.isArray(datos) ? datos : [datos];
+        correos.push(...lista);
+        return res.end(JSON.stringify({ data: lista.map((_, i) => ({ id: `falso-${correos.length + i}` })) }));
+      }
+      res.statusCode = 404;
+      res.end("{}");
+    });
+  })
+  .listen(4449, "127.0.0.1", () => console.log("Resend falso en http://127.0.0.1:4449"));
