@@ -1,0 +1,81 @@
+"use client";
+
+import { Bell, FolderOpen, Home, Settings, Users } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { cn } from "@/lib/utils";
+
+export const SECCIONES = [
+  { href: "/app", etiqueta: "Inicio", icono: Home },
+  { href: "/app/procesos", etiqueta: "Procesos", icono: FolderOpen },
+  { href: "/app/notificaciones", etiqueta: "Avisos", icono: Bell },
+  { href: "/app/equipo", etiqueta: "Equipo", icono: Users },
+  { href: "/app/ajustes", etiqueta: "Ajustes", icono: Settings },
+] as const;
+
+function activa(ruta: string, href: string) {
+  return href === "/app" ? ruta === "/app" : ruta === href || ruta.startsWith(href + "/");
+}
+
+function Contador({ n }: { n: number }) {
+  if (n <= 0) return null;
+  return (
+    <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-[11px] leading-5 font-semibold text-primary-foreground">
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
+
+/** Menú lateral (computador). */
+export function MenuLateral({ noLeidas }: { noLeidas: number }) {
+  const ruta = usePathname();
+  return (
+    <nav className="grid gap-1">
+      {SECCIONES.map(({ href, etiqueta, icono: Icono }) => (
+        <Link
+          key={href}
+          href={href}
+          className={cn(
+            "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+            activa(ruta, href)
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:bg-accent hover:text-foreground"
+          )}
+        >
+          <Icono className="size-4" aria-hidden />
+          {etiqueta}
+          {href === "/app/notificaciones" && <Contador n={noLeidas} />}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Menú inferior (celular). */
+export function MenuInferior({ noLeidas }: { noLeidas: number }) {
+  const ruta = usePathname();
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+      <ul className="grid grid-cols-5">
+        {SECCIONES.map(({ href, etiqueta, icono: Icono }) => (
+          <li key={href}>
+            <Link
+              href={href}
+              className={cn(
+                "relative flex flex-col items-center gap-1 py-2 text-[11px] font-medium",
+                activa(ruta, href) ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <Icono className="size-5" aria-hidden />
+              {etiqueta}
+              {href === "/app/notificaciones" && noLeidas > 0 && (
+                <span className="absolute top-1 left-1/2 ml-2 size-2 rounded-full bg-destructive" aria-label={`${noLeidas} sin leer`} />
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

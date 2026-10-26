@@ -1,0 +1,89 @@
+import { LogOut } from "lucide-react";
+import Link from "next/link";
+
+import { salir } from "@/app/(auth)/acciones";
+import { MenuInferior, MenuLateral } from "@/components/app/navegacion";
+import { Logo } from "@/components/marca/logo";
+import { Alerta } from "@/components/ui/alerta";
+import { Button } from "@/components/ui/button";
+import { diasDePrueba, obtenerSesion } from "@/lib/sesion";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  if (!isSupabaseConfigured()) {
+    return (
+      <main className="mx-auto max-w-lg px-4 py-16">
+        <Logo />
+        <Alerta tipo="info" className="mt-8">
+          Walaw está en <strong>modo demo</strong>: falta conectar la base de datos (Supabase). Cuando se
+          agreguen las llaves en Vercel, esta sección pedirá iniciar sesión.
+        </Alerta>
+      </main>
+    );
+  }
+
+  const { perfil, organizacion } = await obtenerSesion();
+  const supabase = await createClient();
+  const { count: noLeidas } = await supabase
+    .from("notificaciones")
+    .select("id", { count: "exact", head: true })
+    .eq("leida", false);
+
+  const dias = diasDePrueba(organizacion);
+  const enPrueba = organizacion.estado_suscripcion === "prueba";
+
+  return (
+    <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
+      <aside className="hidden border-r bg-muted/30 md:flex md:flex-col md:gap-6 md:p-4">
+        <Logo href="/app" className="px-2" />
+        <MenuLateral noLeidas={noLeidas ?? 0} />
+        <div className="mt-auto grid gap-2 border-t pt-4">
+          <div className="px-2 text-sm">
+            <p className="truncate font-medium">{perfil.nombre}</p>
+            <p className="truncate text-xs text-muted-foreground">{organizacion.nombre}</p>
+          </div>
+          <form action={salir}>
+            <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">
+              <LogOut aria-hidden /> Salir
+            </Button>
+          </form>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        <header className="flex items-center justify-between border-b px-4 py-3 md:hidden">
+          <Logo href="/app" />
+          <span className="max-w-[50%] truncate text-xs text-muted-foreground">{organizacion.nombre}</span>
+        </header>
+
+        {enPrueba && (
+          <div
+            className={
+              dias <= 3
+                ? "bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+                : "bg-primary/5 px-4 py-2 text-center text-sm"
+            }
+          >
+            {dias > 0 ? (
+              <>
+                Te {dias === 1 ? "queda" : "quedan"} <strong>{dias} {dias === 1 ? "día" : "días"}</strong> de prueba.{" "}
+              </>
+            ) : (
+              <>Tu periodo de prueba terminó. </>
+            )}
+            <Link href="/planes" className="font-medium text-primary underline-offset-4 hover:underline">
+              Ver planes
+            </Link>
+          </div>
+        )}
+
+        <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10">{children}</main>
+      </div>
+
+      <MenuInferior noLeidas={noLeidas ?? 0} />
+    </div>
+  );
+}

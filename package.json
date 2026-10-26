@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:test": "bash scripts/probar-db.sh"
+    "db:test": "bash scripts/probar-db.sh",
+    "e2e:auth": "node e2e/auth.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

@@ -1,4 +1,5 @@
 import { Bell, CalendarClock, Scale } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,8 +39,11 @@ export default function Home() {
           Walaw consulta a diario tus procesos y te avisa cuando hay actuaciones nuevas.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button size="lg" disabled>
-            Próximamente
+          <Button size="lg" asChild>
+            <Link href="/registro">Prueba 15 días gratis</Link>
+          </Button>
+          <Button size="lg" variant="outline" asChild>
+            <Link href="/ingresar">Ingresar</Link>
           </Button>
         </div>
       </section>

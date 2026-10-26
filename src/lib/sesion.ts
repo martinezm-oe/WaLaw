@@ -1,0 +1,46 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+import { cache } from "react";
+
+import type { Organizacion, Usuario } from "@/lib/db/tipos";
+import { createClient } from "@/lib/supabase/server";
+
+export type Sesion = {
+  userId: string;
+  email: string;
+  perfil: Usuario;
+  organizacion: Organizacion;
+};
+
+/**
+ * Devuelve quién está usando la app (perfil + bufete). Si no hay sesión, manda a /ingresar.
+ * `cache` evita repetir la consulta si varias partes de la página la piden.
+ */
+export const obtenerSesion = cache(async (): Promise<Sesion> => {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/ingresar");
+
+  const { data: perfil } = await supabase
+    .from("usuarios")
+    .select("*, organizacion:organizaciones(*)")
+    .eq("id", user.id)
+    .single();
+
+  if (!perfil) {
+    // Cuenta sin perfil (no debería pasar: lo crea la base de datos al registrarse)
+    redirect("/ingresar?error=perfil");
+  }
+
+  const { organizacion, ...resto } = perfil as Usuario & { organizacion: Organizacion };
+  return { userId: user.id, email: user.email ?? resto.email, perfil: resto, organizacion };
+});
+
+/** Días de prueba que le quedan al bufete (0 si ya venció). */
+export function diasDePrueba(org: Organizacion, ahora = new Date()) {
+  const ms = new Date(org.fecha_fin_prueba).getTime() - ahora.getTime();
+  return Math.max(0, Math.ceil(ms / 86_400_000));
+}

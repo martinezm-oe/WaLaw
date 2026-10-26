@@ -68,3 +68,18 @@ desechable (28 pruebas de seguridad) y, si pasa, se aplica sola en Supabase con 
 ## D14 · Actuaciones con "huella" (hash) — 2026-10-26
 Cada actuación se guarda con una huella única por proceso. Si el robot la vuelve a ver, la base de
 datos la rechaza: así nunca hay duplicados ni avisos repetidos.
+
+## D15 · Supabase local para probar de verdad — 2026-10-26
+En el entorno de nube se puede correr Supabase completo con Docker (base de datos, login y un buzón de
+correo falso). Así el registro, el ingreso y las invitaciones se prueban en un navegador real antes de
+publicarlos (`e2e/auth.mjs`). Las llaves locales son las públicas de desarrollo de Supabase.
+
+## D16 · Invitaciones que funcionan aunque no haya correo — 2026-10-26
+Si Resend no está configurado, la invitación igual se crea y Walaw muestra el enlace con un botón
+"Copiar" para mandarlo por WhatsApp. Cuando haya Resend, además se envía por correo.
+Limitación conocida: un correo pertenece a un solo bufete.
+
+## D17 · Confirmación de correo apagada para la demo — 2026-10-26
+El correo incluido en Supabase gratis envía muy pocos correos por hora. Para que la demo no se trabe,
+se recomienda apagar "Confirm email". La app soporta ambos casos (si está prendido, muestra
+"revisa tu correo").
