@@ -16,7 +16,9 @@ import { actualizarProceso } from "@/lib/vigilancia";
  * nunca consulten el mismo proceso.
  */
 
-export const ZONA = "America/Bogota";
+import { inicioDelDiaBogota, ZONA } from "@/lib/robot-tiempo";
+
+export { inicioDelDiaBogota, ZONA };
 const POR_LOTE = 5;
 const MAX_INTENTOS_DIA = 4;
 /** Después de esta hora (Bogotá) ya no se reintentan fallidos: toca enviar los correos */
@@ -31,12 +33,6 @@ export type ResultadoEslabon = {
   siguiente: "seguir" | "esperar" | "terminado";
   duracionMs: number;
 };
-
-/** Medianoche de hoy en Bogotá, como instante UTC. */
-export function inicioDelDiaBogota(ahora = new Date()) {
-  const dia = ahora.toLocaleDateString("en-CA", { timeZone: ZONA }); // AAAA-MM-DD
-  return new Date(`${dia}T00:00:00-05:00`); // Colombia no tiene horario de verano
-}
 
 export function horaBogota(ahora = new Date()) {
   const [h, m] = ahora.toLocaleTimeString("en-GB", { timeZone: ZONA, hour12: false }).split(":").map(Number);
