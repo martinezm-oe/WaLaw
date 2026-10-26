@@ -15,7 +15,8 @@
     "e2e:detalle": "node e2e/detalle.mjs",
     "e2e:robot": "node e2e/robot.mjs",
     "e2e:notificaciones": "node e2e/notificaciones.mjs",
-    "e2e:resumen": "node e2e/resumen.mjs"
+    "e2e:resumen": "node e2e/resumen.mjs",
+    "e2e:dashboard": "node e2e/dashboard.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
