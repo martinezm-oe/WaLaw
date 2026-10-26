@@ -17,6 +17,15 @@ const estado: EstadoFalso = {
   },
   llamadas: [],
 };
+// 20 procesos más para probar el robot: 11001310300220260000100 … 11001310300220260002000
+for (let i = 1; i <= 20; i++) {
+  const radicado = `110013103002202600${String(i).padStart(3, "0")}00`;
+  estado.procesos[radicado] = {
+    idProceso: 100 + i,
+    despacho: "JUZGADO 002 CIVIL DEL CIRCUITO DE BOGOTÁ",
+    actuaciones: actuacionesDeEjemplo(5, "2026-10-1" + (i % 9)),
+  };
+}
 
 iniciarCpnuFalso(estado).then(({ base }) => {
   // Reenvía el puerto fijo 4448 al servidor falso (que usa un puerto aleatorio)

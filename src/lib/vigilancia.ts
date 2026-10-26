@@ -57,6 +57,7 @@ export async function actualizarProceso(
           error_consulta: r.error,
           intentos_fallidos: proceso.intentos_fallidos + 1,
           ultima_consulta: ahora,
+          robot_reservado_hasta: null,
         })
         .eq("id", proceso.id),
       registrar("error", 0, r.error),
@@ -73,6 +74,7 @@ export async function actualizarProceso(
           error_consulta: "La fuente no tiene un proceso con este radicado.",
           intentos_fallidos: 0,
           ultima_consulta: ahora,
+          robot_reservado_hasta: null,
         })
         .eq("id", proceso.id),
       registrar("no_encontrado"),
@@ -125,6 +127,7 @@ export async function actualizarProceso(
         error_consulta: null,
         intentos_fallidos: 0,
         ultima_consulta: ahora,
+        robot_reservado_hasta: null,
         // "Último cambio" = cuando Walaw detectó algo nuevo (la carga inicial no cuenta)
         ...(nuevas > 0 ? { ultimo_cambio: ahora } : {}),
       })

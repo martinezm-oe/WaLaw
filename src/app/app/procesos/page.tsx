@@ -47,7 +47,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
     consulta = consulta.eq("estado_consulta", filtros.estado as EstadoConsulta);
   }
 
-  const [{ data, count }, { data: usuarios }, { count: pendientes }] = await Promise.all([
+  const [{ data, count }, { data: usuarios }, { count: pendientes }, { count: noConsultados }] = await Promise.all([
     consulta
       .order("ultimo_cambio", { ascending: false, nullsFirst: false })
       .order("fecha_ultima_actuacion", { ascending: false, nullsFirst: false })
@@ -55,6 +55,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
       .range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA - 1),
     supabase.from("usuarios").select("id, nombre").order("nombre"),
     supabase.from("procesos").select("id", { count: "exact", head: true }).eq("estado_consulta", "pendiente").eq("archivado", false),
+    supabase.from("procesos").select("id", { count: "exact", head: true }).eq("estado_consulta", "error").eq("archivado", false),
   ]);
   const procesos = (data ?? []) as Fila[];
   const total = count ?? 0;
@@ -77,6 +78,19 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
       </Encabezado>
 
       <ProcesadorPendientes pendientes={pendientes ?? 0} />
+
+      {(noConsultados ?? 0) > 0 && (
+        <Link
+          href="/app/procesos/no-consultados"
+          className="mb-4 flex items-center justify-between gap-2 rounded-lg border border-amber-600/30 bg-amber-50 px-3 py-2 text-sm text-amber-900 hover:bg-amber-100 dark:bg-amber-950 dark:text-amber-200"
+        >
+          <span>
+            <strong>{noConsultados}</strong> {noConsultados === 1 ? "proceso no se pudo consultar" : "procesos no se pudieron consultar"} en la
+            última revisión.
+          </span>
+          <span className="font-medium whitespace-nowrap">Ver →</span>
+        </Link>
+      )}
 
       <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]" role="search">
         <div className="relative">
