@@ -1,0 +1,100 @@
+# Sonda de fuentes judiciales.
+# Prueba desde un servidor de GitHub (EE. UU., fuera de Colombia, como Vercel) si las fuentes
+# oficiales responden. Se puede correr a mano: Actions → "Sonda de fuentes judiciales" → Run workflow.
+name: Sonda de fuentes judiciales
+
+on:
+  workflow_dispatch:
+    inputs:
+      radicado:
+        description: "Radicado de 23 dígitos (opcional; si se deja vacío se busca uno público)"
+        required: false
+  push:
+    branches: ["feature/spike-cpnu"]
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      UA: "WalawBot/0.1 (+vigilancia de procesos; sonda)"
+      CPNU: "https://consultaprocesos.ramajudicial.gov.co:448/api/v2"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ubicación del servidor
+        run: curl -sS -m 10 https://ipinfo.io/json || true
+
+      - name: Conectividad básica (DNS, TLS, HTTP)
+        run: |
+          for u in \
+            "https://consultaprocesos.ramajudicial.gov.co/" \
+            "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=00000000000000000000000&SoloActivos=false&pagina=1" \
+            "https://samai.consejodeestado.gov.co/" \
+            "https://samai.consejodeestado.gov.co/Vistas/Casos/procesos.aspx" \
+            "https://www.consejodeestado.gov.co/" ; do
+            echo "=== $u"
+            curl -sS -m 40 -A "$UA" -o /tmp/body -w "HTTP %{http_code} | ip %{remote_ip} | dns %{time_namelookup}s | tls %{time_appconnect}s | total %{time_total}s\n" "$u" || echo "FALLÓ (código curl $?)"
+            head -c 400 /tmp/body 2>/dev/null; echo; echo
+          done
+
+      - name: Buscar un radicado público real (si no se dio uno)
+        id: radicado
+        run: |
+          R="${{ github.event.inputs.radicado }}"
+          if [ -z "$R" ]; then
+            URL="$CPNU/Procesos/Consulta/NombreRazonSocial?nombre=MUNICIPIO%20DE%20MEDELLIN&tipoPersona=jur&SoloActivos=false&codificacionDespacho=&pagina=1"
+            curl -sS -m 60 -A "$UA" "$URL" -o /tmp/busqueda.json -w "HTTP %{http_code} total %{time_total}s\n" || true
+            head -c 1500 /tmp/busqueda.json; echo
+            R=$(jq -r '[.procesos[]? | select(.esPrivado != true) | .llaveProceso][0] // empty' /tmp/busqueda.json 2>/dev/null || true)
+          fi
+          echo "Radicado a probar: ${R:-ninguno}"
+          echo "valor=$R" >> "$GITHUB_OUTPUT"
+
+      - name: Respuestas crudas de CPNU (para documentar campos)
+        if: steps.radicado.outputs.valor != ''
+        run: |
+          R="${{ steps.radicado.outputs.valor }}"
+          curl -sS -m 60 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1" -o /tmp/num.json
+          echo "--- NumeroRadicacion"; jq '.' /tmp/num.json | head -60
+          ID=$(jq -r '.procesos[0].idProceso // empty' /tmp/num.json)
+          [ -z "$ID" ] && exit 0
+          echo "--- Detalle/$ID"; curl -sS -m 60 -A "$UA" "$CPNU/Proceso/Detalle/$ID" | jq '.' | head -60
+          sleep 1
+          echo "--- Sujetos/$ID"; curl -sS -m 60 -A "$UA" "$CPNU/Proceso/Sujetos/$ID?pagina=1" | jq '{paginacion, sujetos: .sujetos[0:2]}'
+          sleep 1
+          echo "--- Actuaciones/$ID"; curl -sS -m 60 -A "$UA" "$CPNU/Proceso/Actuaciones/$ID?pagina=1" | jq '{paginacion, actuaciones: .actuaciones[0:2]}'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Construir la app
+        run: npm ci && npm run build
+
+      - name: Probar la ruta /api/spike/cpnu
+        if: steps.radicado.outputs.valor != ''
+        run: |
+          npm start -- -p 3000 > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:3000 && break; sleep 1; done
+          curl -sS -m 120 "http://localhost:3000/api/spike/cpnu?radicado=${{ steps.radicado.outputs.valor }}" -o /tmp/spike.json -w "HTTP %{http_code} total %{time_total}s\n"
+          echo "--- Resumen"
+          jq '{ok, encontrado, duracionMs, error, detalle, llamadas: (.llamadas | length),
+               procesos: [.procesos[]? | {radicado, despacho, clase, tipo, ubicacion, fechaRadicacion, fechaUltimaActuacion,
+                 partes: (.partes | length), totalActuaciones, ultimas: (.actuaciones[0:3])}]}' /tmp/spike.json || cat /tmp/spike.json
+          echo "--- Campos crudos de la primera actuación y tiempos por llamada"
+          jq '.llamadas' /tmp/spike.json || true
+
+      - name: Guardar respuesta completa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: respuesta-spike
+          path: |
+            /tmp/spike.json
+            /tmp/busqueda.json
+          if-no-files-found: ignore
