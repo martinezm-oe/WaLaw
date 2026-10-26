@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+import { ingresar } from "../acciones";
+import { FormularioAuth } from "../formulario";
+
+export const metadata: Metadata = { title: "Ingresar" };
+
+export default async function IngresarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ siguiente?: string }>;
+}) {
+  const { siguiente } = await searchParams;
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-xl">Ingresar</CardTitle>
+        <CardDescription>Entra para ver tus procesos.</CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <FormularioAuth
+          accion={ingresar}
+          ocultos={{ siguiente: siguiente ?? "/app" }}
+          campos={[
+            { nombre: "email", etiqueta: "Correo", tipo: "email", autoComplete: "email" },
+            { nombre: "password", etiqueta: "Contraseña", tipo: "password", autoComplete: "current-password" },
+          ]}
+          boton="Ingresar"
+          botonCargando="Ingresando…"
+        />
+        <div className="flex flex-col gap-2 text-center text-sm">
+          <Link href="/recuperar" className="text-muted-foreground underline-offset-4 hover:underline">
+            ¿Olvidaste tu contraseña?
+          </Link>
+          <p className="text-muted-foreground">
+            ¿Tu bufete aún no usa Walaw?{" "}
+            <Link href="/registro" className="font-medium text-primary underline-offset-4 hover:underline">
+              Prueba 15 días gratis
+            </Link>
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
