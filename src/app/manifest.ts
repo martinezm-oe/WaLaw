@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Walaw",
     description:
       "Vigilancia diaria de procesos judiciales en Colombia. Actuaciones nuevas antes de las 8:00 a. m.",
-    start_url: "/",
+    start_url: "/app",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

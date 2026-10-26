@@ -161,3 +161,15 @@ siempre, porque les sirve para supervisar (procesos quietos, no consultados, sin
 Las gráficas del tablero son HTML simple (una sola serie, un solo color de la marca): cargan rápido en
 celular, se ven bien en modo oscuro, tienen tooltip con mouse y teclado y una vista de tabla para
 accesibilidad. Una librería de gráficas habría agregado ~100 KB por dos gráficas sencillas.
+
+## D34 · Precios en un solo archivo — 2026-10-26
+Los precios son decisión de Oscar. Quedaron en `src/lib/planes.ts` como sugerencia (3 planes según
+número de procesos; anual = 10 meses). Cambiar un precio no requiere tocar ninguna pantalla.
+
+## D35 · Tuteo en toda la app — 2026-10-26
+La app ya hablaba de "tú" (formularios, avisos). La página pública mezclaba "usted" y "tú"; se dejó todo en
+"tú": cercano pero profesional. Si Oscar prefiere "usted" para el sector legal, es un cambio de textos.
+
+## D36 · Formulario de demo sin cuenta y sin lectura pública — 2026-10-26
+Cualquiera puede dejar sus datos (política de inserción para visitantes), pero nadie puede leerlos desde la
+app: se ven en Supabase. Un campo trampa invisible frena a los robots de spam sin molestar con captchas.
