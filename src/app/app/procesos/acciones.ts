@@ -182,3 +182,42 @@ export async function marcarAvisosLeidos(procesoId: string) {
     .eq("leida", false);
   if (count) revalidatePath("/app", "layout");
 }
+
+// ---------------------------------------------------------------------
+// Acciones masivas
+// ---------------------------------------------------------------------
+
+export type EstadoMasivo = { mensaje?: string; error?: string } | null;
+
+export async function accionMasiva(_: EstadoMasivo, form: FormData): Promise<EstadoMasivo> {
+  const { perfil } = await obtenerSesion();
+  const ids = form.getAll("ids").map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x));
+  const accion = String(form.get("accion") ?? "");
+  if (ids.length === 0) return { error: "Selecciona al menos un proceso." };
+  const supabase = await createClient();
+  const uno = ids.length === 1;
+  const n = `${ids.length} ${uno ? "proceso" : "procesos"}`;
+  const hecho = (verbo: string) => `${n} ${verbo}${uno ? "" : "s"}.`; // "1 proceso archivado." / "3 procesos archivados."
+
+  if (accion === "asignar") {
+    const responsable = String(form.get("responsable") ?? "") || null;
+    const { error } = await supabase.from("procesos").update({ responsable_id: responsable }).in("id", ids);
+    if (error) return { error: "No se pudo asignar el responsable." };
+    revalidatePath("/app/procesos");
+    return { mensaje: responsable ? `Responsable asignado a ${n}.` : `Se quitó el responsable de ${n}.` };
+  }
+  if (accion === "archivar" || accion === "reactivar") {
+    const { error } = await supabase.from("procesos").update({ archivado: accion === "archivar" }).in("id", ids);
+    if (error) return { error: "No se pudo actualizar." };
+    revalidatePath("/app/procesos");
+    return { mensaje: hecho(accion === "archivar" ? "archivado" : "reactivado") };
+  }
+  if (accion === "eliminar") {
+    if (perfil.rol !== "admin") return { error: "Solo el administrador puede eliminar procesos." };
+    const { error } = await supabase.from("procesos").delete().in("id", ids);
+    if (error) return { error: "No se pudieron eliminar." };
+    revalidatePath("/app/procesos");
+    return { mensaje: hecho("eliminado") };
+  }
+  return { error: "Acción no válida." };
+}
