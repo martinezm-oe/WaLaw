@@ -140,3 +140,14 @@ deben salir antes de las 8:00. Lo que no se pudo consultar queda "No consultado"
 ## D29 · No consultar bufetes vencidos — 2026-10-26
 Si la prueba de 15 días venció y no hay suscripción activa, el robot no consulta sus procesos. Ahorra
 consultas a la Rama y es un incentivo natural para pagar.
+
+## D30 · Un solo correo al día por abogado — 2026-10-26
+El correo agrupa todas las actuaciones nuevas por proceso, con enlace directo. Sale al "cerrar el día"
+del robot (antes de las 8:00) en una llamada propia de 60 s, usando el envío por lotes de Resend
+(100 correos por llamada). Si no hubo cambios, no se envía nada. Un aviso enviado queda marcado y nunca
+se reenvía.
+
+## D31 · La primera consulta nunca genera avisos — 2026-10-26
+Un proceso subido por Excel se consulta por primera vez en la madrugada. Su historial completo no son
+"novedades": se carga sin avisos. Lo encontré escribiendo la prueba del correo (antes, 50 procesos
+subidos = cientos de avisos falsos a las 8 a. m.).

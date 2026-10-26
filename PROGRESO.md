@@ -18,7 +18,13 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    4. *Settings → Environment Variables*: agrega `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (del paso 1.3) y `CRON_SECRET` (cualquier frase larga inventada, p. ej. 40 letras al azar).
    5. Cuando termine, abre `https://<tu-proyecto>.vercel.app/api/spike/cpnu?radicado=05001310300820190045000` y dime si ves datos (`"ok": true`) o un error. **Esta es la prueba que decide si el robot puede vivir en Vercel** (ver `docs/fuentes/cpnu.md`).
 3. **Darme 2–3 radicados reales de tus procesos** (opcional para hoy; los necesito para la demo del día 7) y uno de lo contencioso administrativo si decides incluir SAMAI.
-4. **Resend** (≈5 min) — bloquea `feature/notificaciones` (día 5). https://resend.com → *API Keys → Create* → pégala en Vercel como `RESEND_API_KEY`.
+4. **Resend (correos)** (≈5 min + dominio) — sin esto NO salen los correos diarios ni las invitaciones por correo (la app funciona igual: las invitaciones se copian por WhatsApp).
+   1. https://resend.com → *Sign up* con GitHub → *API Keys → Create API Key* (nombre `walaw`, permiso *Sending access*).
+   2. Pégala en Vercel → *Settings → Environment Variables* como `RESEND_API_KEY` → *Redeploy*.
+   3. ⚠️ Mientras no verifiques un dominio, Resend **solo deja enviar a tu propio correo** (sirve para probar la demo).
+      Para enviar a los abogados del bufete: compra un dominio (ej. `walaw.co`, ~US$10–30/año), en Resend → *Domains → Add Domain*,
+      copia los registros DNS que te muestra en tu proveedor de dominio y, cuando diga *Verified*, agrega en Vercel
+      `CORREO_REMITENTE` = `Walaw <avisos@tudominio.co>`.
 5. **Decidir sobre SAMAI** (1 min, decisión de negocio) — SAMAI bloquea a los robots que se identifican como tales. Elige una:
    - a) Escribir al Consejo de Estado (`cetic@consejodeestado.gov.co`) pidiendo autorización para consultar con un robot. Lo más limpio.
    - b) Consultar SAMAI simulando un navegador. Funciona, pero es saltarse un filtro que pusieron a propósito.
@@ -53,7 +59,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Conectores | hecha | `feature/conectores` | `src/lib/fuentes/` (CPNU real, SAMAI en espera) + `src/lib/vigilancia.ts` (guardar, sin duplicados, log, avisos). 16 pruebas (`npm test`) con CPNU falso + Supabase local. Revisión automática en GitHub (`ci.yml`). La ruta `/api/spike/cpnu` se mantiene hasta que Oscar haga la prueba 2.5. |
 | Detalle de proceso | hecha | `feature/detalle-proceso` | Datos generales, partes por rol, línea de tiempo por mes (nuevas resaltadas, términos, documentos; 40 recientes + ver todas), consultar ahora, alias y responsable, notas internas, archivar/eliminar, avisos se marcan leídos al abrir. `npm run e2e:detalle` (19 pruebas). Corrigió un riesgo: actuaciones con fecha atrasada. |
 | Robot diario | hecha | `feature/robot-diario` | Vercel Cron 4:00 a. m. COT, eslabones encadenados (límite 60 s), reserva de procesos, reintentos hasta 7:15 a. m., cierre único del día, no consulta archivados ni bufetes vencidos. Pantalla *Procesos no consultados*. 6 pruebas SQL + 17 de punta a punta (`npm run e2e:robot`) incluyendo caídas de la Rama. Ver `docs/robot.md`. |
-| Notificaciones | en curso | `feature/notificaciones` | Requiere Resend para enviar de verdad. |
+| Notificaciones | hecha (falta Resend) | `feature/notificaciones` | Bandeja de avisos agrupada por día (sin leer, marcar todas), contador en el menú, correo diario único por abogado con sus procesos que cambiaron (si no hubo cambios no se envía), respeta la preferencia de Ajustes, nunca reenvía. `npm run e2e:notificaciones` (15 pruebas) con Resend falso. Corrigió: la primera consulta del robot generaba avisos falsos. |
 | Resumen semanal | pendiente | `feature/resumen-semanal` | |
 | Dashboard | pendiente | `feature/dashboard` | |
 | Reportes | pendiente | `feature/reportes` | |
