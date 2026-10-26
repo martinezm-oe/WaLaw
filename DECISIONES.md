@@ -151,3 +151,8 @@ se reenvía.
 Un proceso subido por Excel se consulta por primera vez en la madrugada. Su historial completo no son
 "novedades": se carga sin avisos. Lo encontré escribiendo la prueba del correo (antes, 50 procesos
 subidos = cientos de avisos falsos a las 8 a. m.).
+
+## D32 · Resumen semanal en el mismo cron — 2026-10-26
+Vercel Hobby solo permite un cron al día, así que el lunes el cierre del robot envía también el resumen
+semanal. Los abogados solo lo reciben si tuvieron movimiento (nada de correos vacíos); los admin
+siempre, porque les sirve para supervisar (procesos quietos, no consultados, sin responsable).
