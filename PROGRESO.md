@@ -50,7 +50,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Esquema BD (migraciones) | hecha (falta aplicar) | `feature/db-schema` | 9 tablas + RLS + alta automática de bufete/invitados. 28 pruebas de seguridad pasan en Postgres local (`npm run db:test`). Se aplica solo en Supabase vía GitHub Actions cuando exista el secreto `SUPABASE_DB_URL` (pendiente 6). Ver `docs/base-de-datos.md`. |
 | Autenticación | hecha | `feature/auth` | Registro (crea bufete + 15 días), ingreso, recuperar contraseña, invitaciones con enlace (correo si hay Resend), equipo y roles, ajustes, menú lateral/inferior, banner de prueba. Probado de punta a punta en navegador contra Supabase local (`npm run e2e:auth`, 16 pruebas). Falta pendiente 7 en Supabase real. |
 | Registro de procesos | pendiente | `feature/registro-procesos` | |
-| Conectores | pendiente | `feature/conectores` | |
+| Conectores | en curso | `feature/conectores` | Se adelanta antes de registro-procesos porque el registro necesita la primera consulta. |
 | Detalle de proceso | pendiente | `feature/detalle-proceso` | |
 | Robot diario | pendiente | `feature/robot-diario` | |
 | Notificaciones | pendiente | `feature/notificaciones` | Requiere Resend. |
