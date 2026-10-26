@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Proceso } from "@/lib/db/tipos";
+import { enviarCorreosDiarios } from "@/lib/correos/diario";
 import { actualizarProceso } from "@/lib/vigilancia";
 
 /**
@@ -83,7 +84,9 @@ export async function correrEslabon(
     quedaTrabajo = true;
     for (const p of procesos) {
       try {
-        const res = await actualizarProceso(db, p);
+        // Primera vez (nunca se había cargado su historial): carga completa SIN avisos,
+        // si no, un proceso recién subido por Excel generaría decenas de avisos "nuevos" falsos.
+        const res = await actualizarProceso(db, p, { completa: p.fecha_ultima_actuacion === null });
         r.procesados++;
         r.nuevas += res.nuevas;
         if (res.estado === "error") r.errores++;
@@ -113,15 +116,22 @@ export async function correrEslabon(
 }
 
 /**
- * Cierre del día: se ejecuta una sola vez por día cuando el robot termina.
- * Aquí se enviarán los correos diarios (feature/notificaciones).
+ * Cierre del día: una sola vez por día (índice único en la base de datos) cuando el robot termina.
+ * Envía el correo diario a cada abogado con sus procesos que cambiaron.
  */
-export async function cerrarDia(db: SupabaseClient): Promise<{ yaCerrado: boolean }> {
+export async function cerrarDia(db: SupabaseClient): Promise<{ yaCerrado: boolean; correos?: Awaited<ReturnType<typeof enviarCorreosDiarios>> }> {
   const dia = new Date().toLocaleDateString("en-CA", { timeZone: ZONA });
-  // Índice único: si dos cadenas llegan al cierre a la vez, solo una lo logra
-  const { error } = await db
+  const { data: cierre, error } = await db
     .from("robot_ejecuciones")
-    .insert({ dia, eslabon: -1, fin: new Date().toISOString(), nota: "dia_cerrado" });
-  if (error) return { yaCerrado: true };
-  return { yaCerrado: false };
+    .insert({ dia, eslabon: -1, nota: "dia_cerrado" })
+    .select("id")
+    .single();
+  if (error || !cierre) return { yaCerrado: true };
+
+  const correos = await enviarCorreosDiarios(db);
+  await db
+    .from("robot_ejecuciones")
+    .update({ fin: new Date().toISOString(), procesados: correos.enviados, nuevas: correos.avisos, errores: correos.error ? 1 : 0 })
+    .eq("id", cierre.id);
+  return { yaCerrado: false, correos };
 }
