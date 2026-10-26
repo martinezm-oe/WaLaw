@@ -33,6 +33,12 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    4. En GitHub: https://github.com/martinezm-oe/WaLaw/settings/secrets/actions → **New repository secret**.
       Name: `SUPABASE_DB_URL` · Secret: la dirección completa del paso 3 → **Add secret**.
    5. Avísame "listo el secreto" y yo lanzo la creación de las tablas.
+7. **Dos ajustes de acceso en Supabase** (≈3 min) — sin esto los enlaces de los correos (confirmar cuenta, recuperar contraseña) llevan a una página equivocada.
+   1. Supabase → **Authentication** → **URL Configuration**.
+      - **Site URL:** la dirección de tu app en Vercel (ej. `https://walaw-xxxx.vercel.app`) → **Save**.
+      - **Redirect URLs** → **Add URL** → `https://walaw-xxxx.vercel.app/**` (con tu dirección y los dos asteriscos) → **Save**.
+   2. Supabase → **Authentication** → **Sign In / Providers** → **Email** → apaga **Confirm email** → **Save**.
+      Por qué: el correo gratuito de Supabase solo envía ~2 correos por hora; con la confirmación prendida, los bufetes de la demo se quedarían esperando. Cuando conectemos Resend se puede volver a prender.
 
 ## Tabla de features
 
@@ -42,7 +48,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Setup del proyecto | hecha | `feature/setup` | Next.js 15 + TS + Tailwind 4 + shadcn/ui + Supabase (clientes listos, sin llaves) + PWA. Lint y build OK. |
 | Spike CPNU / SAMAI | hecha | `feature/spike-cpnu` | CPNU funciona desde EE. UU.: proceso real completo (309 actuaciones, 7,7 s). Riesgo: la fuente se cae a ratos (502/503). SAMAI bloquea robots: decisión de Oscar (pendiente 5). Falta confirmar desde Vercel (pendiente 2.5). Ver `docs/fuentes/`. |
 | Esquema BD (migraciones) | hecha (falta aplicar) | `feature/db-schema` | 9 tablas + RLS + alta automática de bufete/invitados. 28 pruebas de seguridad pasan en Postgres local (`npm run db:test`). Se aplica solo en Supabase vía GitHub Actions cuando exista el secreto `SUPABASE_DB_URL` (pendiente 6). Ver `docs/base-de-datos.md`. |
-| Autenticación | en curso | `feature/auth` | |
+| Autenticación | hecha | `feature/auth` | Registro (crea bufete + 15 días), ingreso, recuperar contraseña, invitaciones con enlace (correo si hay Resend), equipo y roles, ajustes, menú lateral/inferior, banner de prueba. Probado de punta a punta en navegador contra Supabase local (`npm run e2e:auth`, 16 pruebas). Falta pendiente 7 en Supabase real. |
 | Registro de procesos | pendiente | `feature/registro-procesos` | |
 | Conectores | pendiente | `feature/conectores` | |
 | Detalle de proceso | pendiente | `feature/detalle-proceso` | |
