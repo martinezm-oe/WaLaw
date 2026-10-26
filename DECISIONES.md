@@ -49,3 +49,22 @@ Oscar (ver `docs/fuentes/samai.md`).
 En 17 minutos de pruebas CPNU respondió bien, con 502, con 503 y sin responder (40 s). Por eso el
 conector reintenta con espera creciente (1 s, 2 s), trata 404 como "no encontrado" y, si aun así falla,
 deja el proceso como "no consultado" para el siguiente intento. Nunca se rellena con datos inventados.
+
+## D11 · Seguridad en la base de datos, no solo en la pantalla — 2026-10-26
+Cada tabla tiene RLS: Postgres mismo bloquea que un bufete vea datos de otro. Las funciones
+`mi_organizacion()` y `soy_admin()` resuelven a qué bufete pertenece quien consulta. Las acciones
+delicadas (activar suscripción, escribir actuaciones) solo las hace el servidor con la llave de servicio.
+
+## D12 · Registro = crear bufete; invitación = unirse — 2026-10-26
+Un disparador en la base de datos crea el bufete (15 días de prueba, usuario admin) apenas alguien se
+registra. Si trae una invitación válida y el correo coincide, entra al bufete que lo invitó. Hacerlo en
+la base de datos evita usuarios "huérfanos" si algo falla a mitad de camino.
+
+## D13 · Migraciones automáticas con GitHub Actions — 2026-10-26
+Oscar no programa: pegar SQL a mano es propenso a errores. Cada migración se prueba en un Postgres
+desechable (28 pruebas de seguridad) y, si pasa, se aplica sola en Supabase con el secreto
+`SUPABASE_DB_URL`. Una configuración de 5 minutos, una sola vez.
+
+## D14 · Actuaciones con "huella" (hash) — 2026-10-26
+Cada actuación se guarda con una huella única por proceso. Si el robot la vuelve a ver, la base de
+datos la rechaza: así nunca hay duplicados ni avisos repetidos.
