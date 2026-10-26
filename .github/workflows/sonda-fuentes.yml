@@ -41,15 +41,37 @@ jobs:
             head -c 400 /tmp/body 2>/dev/null; echo; echo
           done
 
+      - name: SAMAI — ¿bloqueo por país o por robot?
+        run: |
+          CHROME="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36"
+          for u in \
+            "https://samai.consejodeestado.gov.co/" \
+            "https://samai.consejodeestado.gov.co/Vistas/Casos/procesos.aspx" \
+            "https://samaicore.consejodeestado.gov.co/" \
+            "https://relatoria.consejodeestado.gov.co:8081/" ; do
+            echo "=== $u (User-Agent de navegador)"
+            curl -sS -m 30 -A "$CHROME" -H "Accept: text/html" -H "Accept-Language: es-CO,es;q=0.9" \
+              -D /tmp/h -o /tmp/body -w "HTTP %{http_code} | total %{time_total}s\n" "$u" || echo "FALLÓ (código curl $?)"
+            grep -iE "^(server|x-azure|x-ms|set-cookie|location):" /tmp/h || true
+            head -c 300 /tmp/body; echo; echo
+          done
+
       - name: Buscar un radicado público real (si no se dio uno)
         id: radicado
         run: |
           R="${{ github.event.inputs.radicado }}"
           if [ -z "$R" ]; then
-            URL="$CPNU/Procesos/Consulta/NombreRazonSocial?nombre=MUNICIPIO%20DE%20MEDELLIN&tipoPersona=jur&SoloActivos=false&codificacionDespacho=&pagina=1"
-            curl -sS -m 60 -A "$UA" "$URL" -o /tmp/busqueda.json -w "HTTP %{http_code} total %{time_total}s\n" || true
-            head -c 1500 /tmp/busqueda.json; echo
-            R=$(jq -r '[.procesos[]? | select(.esPrivado != true) | .llaveProceso][0] // empty' /tmp/busqueda.json 2>/dev/null || true)
+            # Búsqueda por nombre de entidades públicas/conocidas hasta dar con una que tenga
+            # menos de 1.000 procesos (CPNU rechaza búsquedas más amplias).
+            for N in "PONTIFICIA%20UNIVERSIDAD%20JAVERIANA" "UNIVERSIDAD%20DEL%20ROSARIO" "MUNICIPIO%20DE%20CHIA" "MUNICIPIO%20DE%20ENVIGADO" "UNIVERSIDAD%20EAFIT"; do
+              URL="$CPNU/Procesos/Consulta/NombreRazonSocial?nombre=$N&tipoPersona=jur&SoloActivos=false&codificacionDespacho=&pagina=1"
+              echo "--- $N"
+              curl -sS -m 60 -A "$UA" "$URL" -o /tmp/busqueda.json -w "HTTP %{http_code} total %{time_total}s\n" || true
+              head -c 1200 /tmp/busqueda.json; echo
+              R=$(jq -r '[.procesos[]? | select(.esPrivado != true) | .llaveProceso][0] // empty' /tmp/busqueda.json 2>/dev/null || true)
+              [ -n "$R" ] && break
+              sleep 2
+            done
           fi
           echo "Radicado a probar: ${R:-ninguno}"
           echo "valor=$R" >> "$GITHUB_OUTPUT"
