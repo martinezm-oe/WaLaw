@@ -23,8 +23,9 @@ const esperar = (cond, msg) => {
   if (!cond) fallas++;
 };
 
-// Empezar limpio: borrar el cierre de hoy si una corrida anterior lo dejó
+// Empezar limpio: borrar el cierre de hoy y archivar procesos de otras pruebas (el robot toma TODOS los bufetes)
 await rest(`robot_ejecuciones?id=gt.0`, { method: "DELETE" });
+await rest("procesos?archivado=eq.false", { method: "PATCH", body: JSON.stringify({ archivado: true }) });
 
 // Un bufete con 20 procesos pendientes y 1 archivado
 const t = Date.now().toString(36);
@@ -123,6 +124,7 @@ async function correrHastaCerrar(maxSeg = 120) {
   return false;
 }
 
+await rest("procesos?archivado=eq.false", { method: "PATCH", body: JSON.stringify({ archivado: true }) });
 const caida = await bufeteConProcesos(6, "caida");
 // Las primeras 9 llamadas fallan (502): cada proceso gasta 3 (con sus reintentos internos) → 3 procesos fallan
 await fetch(`${CPNU}/__caida?status=502&veces=9`, { method: "POST" });
@@ -138,6 +140,7 @@ await rest(`organizaciones?id=eq.${caida.org}`, { method: "DELETE" });
 // ---------------------------------------------------------------------
 // Escenario 3: la Rama no vuelve en toda la madrugada
 // ---------------------------------------------------------------------
+await rest("procesos?archivado=eq.false", { method: "PATCH", body: JSON.stringify({ archivado: true }) });
 const muerta = await bufeteConProcesos(2, "muerta");
 await fetch(`${CPNU}/__caida?status=503&veces=100000`, { method: "POST" });
 const cerro3 = await correrHastaCerrar(150);

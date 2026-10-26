@@ -1,0 +1,32 @@
+# QA final (día 7) — 2026-10-26
+
+## Cómo se revisó
+- `scripts/probar-todo.sh`: **12 grupos de pruebas, ~180 verificaciones**, todas seguidas:
+  base de datos (SQL + seguridad RLS), unitarias, acceso e invitaciones, registro de procesos y Excel,
+  detalle, robot diario (incluye caídas de la Rama), avisos y correo, resumen semanal, tablero, reportes,
+  página pública y una **auditoría automática** (accesibilidad WCAG con axe, desbordes en celular,
+  errores de consola, PWA instalable, encabezados de seguridad).
+- Pantallas revisadas en celular (390 px) y computador (1280 px) con capturas.
+
+## Hallazgos y correcciones
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | En celular, la lista de procesos se salía 55 px hacia la derecha con nombres de juzgado largos | La cuadrícula ahora recorta el texto (`grid-cols-1`) |
+| 2 | Texto rojo de los mensajes de error con contraste insuficiente (WCAG AA) | Rojo más oscuro sobre fondo claro |
+| 3 | La página 404 salía en inglés | Página "Esta página no existe" en español con enlaces útiles |
+| 4 | Si una pantalla de la app fallaba, quedaba en blanco | Pantalla de error amable con "Intentar de nuevo" |
+| 5 | Una pantalla de carga global rompía "Registrar proceso" (quedaba en "Registrando…") | Se quitó (ver D37) |
+| 6 | Sin encabezados de seguridad | `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, HSTS; se oculta `X-Powered-By` |
+| 7 | Los buscadores podían indexar rutas internas | `robots.txt`: solo la página pública y planes |
+| 8 | Pruebas que dependían del orden (compartían datos) | Cada prueba aísla sus datos |
+| 9 | (antes, en features) mensajes "1 proceso archivados", confirmación que desaparecía al vaciar la lista, avisos falsos en la primera consulta del robot, actuaciones con fecha atrasada | Corregidos en su feature |
+
+## PWA
+- Manifest con nombre, colores, íconos 192/512 y maskable; abre en `/app`; modo `standalone`.
+- Service worker registrado en producción; página "Sin conexión".
+- Para instalar: en el celular, abrir la app en Chrome (Android) → menú ⋮ → *Instalar app*; en iPhone, Safari → Compartir → *Agregar a inicio*.
+
+## Pendiente que no se pudo probar aquí
+- Supabase y Vercel reales (dependen de los pendientes 1, 6 y 7 de Oscar).
+- La Rama Judicial real desde Vercel (pendiente 2.5; la última vez estaba caída para todos).
+- Correos reales (Resend, pendiente 4).

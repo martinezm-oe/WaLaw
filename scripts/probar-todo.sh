@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Corre TODAS las pruebas de Walaw. Requiere:
+#   - Postgres local (pruebas de base de datos)
+#   - Supabase local (npx supabase start) + .env.local apuntando a él
+#   - CPNU y Resend falsos (npm run cpnu:falso) y la app corriendo (npm run build && npm start)
+set -uo pipefail
+cd "$(dirname "$0")/.."
+fallas=()
+correr() {
+  local nombre="$1"; shift
+  printf "▶ %-28s" "$nombre"
+  if salida=$("$@" 2>&1); then echo "✅"; else echo "❌"; echo "$salida" | tail -15; fallas+=("$nombre"); fi
+}
+correr "Base de datos (SQL)"   bash scripts/probar-db.sh
+correr "Unitarias (vitest)"    npx vitest run
+correr "Acceso e invitaciones" node e2e/auth.mjs
+correr "Registro de procesos"  node e2e/procesos.mjs
+correr "Detalle del proceso"   node e2e/detalle.mjs
+correr "Robot diario"          node e2e/robot.mjs
+correr "Avisos y correo"       node e2e/notificaciones.mjs
+correr "Resumen semanal"       node e2e/resumen.mjs
+correr "Tablero"               node e2e/dashboard.mjs
+correr "Reportes"              node e2e/reportes.mjs
+correr "Página pública"        node e2e/landing.mjs
+correr "Auditoría (a11y, PWA)" node e2e/auditoria.mjs
+echo
+if [ ${#fallas[@]} -eq 0 ]; then echo "TODO PASÓ"; else echo "Fallaron: ${fallas[*]}"; exit 1; fi

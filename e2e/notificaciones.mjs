@@ -59,7 +59,11 @@ async function correrRobot() {
   }
   return false;
 }
-const correos = async () => (await fetch(`${RESEND}/__correos`)).json();
+// Solo los correos DIARIOS de esta prueba (el resumen semanal puede estar forzado en el servidor de pruebas)
+const correos = async () =>
+  ((await (await fetch(`${RESEND}/__correos`)).json()) ?? []).filter(
+    (c) => !c.subject.startsWith("Walaw ·") && c.to.some((d) => d.endsWith(`.${t}@prueba.co`))
+  );
 
 await fetch(`${RESEND}/__correos`, { method: "DELETE" });
 // Otros procesos de corridas anteriores no deben estorbar: el robot solo debe tocar estos

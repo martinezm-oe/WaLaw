@@ -1,0 +1,25 @@
+# Guía para la demo (10 minutos)
+
+## Antes de la demo (una sola vez, ~10 min)
+1. Completa los pendientes 1, 2, 6 y 7 de `PROGRESO.md` (Supabase, Vercel, secreto de GitHub, ajustes de acceso).
+2. Entra a tu dirección de Vercel → **Probar gratis** → crea el bufete demo (ej. "Bufete Demo Walaw").
+3. **Equipo → Invitar**: invita a un segundo correo tuyo como abogado (copia el enlace y ábrelo en otra ventana).
+4. **Procesos → Registrar → Descargar plantilla**: pega 10–15 radicados **reales** (tuyos o de un bufete
+   que te dé permiso), asigna responsables y súbela. Walaw hace la primera consulta mientras esperas.
+   ⚠️ No uses radicados inventados: Walaw dirá "No encontrado".
+5. Revisa que la mayoría quede "Al día". Si alguno queda "No consultado", la Rama estaba caída: dale
+   "Consultar ahora" más tarde.
+
+## Guion (lo que muestras)
+1. **Registro** (1 min): crear cuenta → bufete con 15 días de prueba.
+2. **Cargar procesos** (2 min): plantilla de Excel → carga masiva → barra de avance.
+3. **Ver actuaciones** (2 min): abrir un proceso → línea de tiempo, partes, términos, notas internas.
+4. **Notificación** (1 min): muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
+   que llega antes de las 8:00 a. m. con solo lo nuevo).
+5. **Tablero** (1 min): cifras, gráfica semanal, procesos por abogado.
+6. **Exportar Excel** (1 min): Reportes → informe de registro.
+7. **Planes** (1 min): `/planes` → mensual/anual.
+8. Cierre: "Si la Rama se cae, Walaw te lo dice; nunca te muestra información vieja como si fuera de hoy".
+
+## Tip
+Abre la app en tu celular e **instálala** (menú ⋮ → *Instalar app*) para mostrar que funciona como app.
