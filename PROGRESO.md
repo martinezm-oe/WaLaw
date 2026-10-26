@@ -51,7 +51,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Autenticación | hecha | `feature/auth` | Registro (crea bufete + 15 días), ingreso, recuperar contraseña, invitaciones con enlace (correo si hay Resend), equipo y roles, ajustes, menú lateral/inferior, banner de prueba. Probado de punta a punta en navegador contra Supabase local (`npm run e2e:auth`, 16 pruebas). Falta pendiente 7 en Supabase real. |
 | Registro de procesos | hecha | `feature/registro-procesos` | Lista con búsqueda (radicado/alias/despacho/parte), filtros (fuente, responsable, estado), orden por último cambio, paginación; registro individual con consulta inmediata; carga masiva con plantilla Excel (detecta radicados dañados por Excel, repetidos, responsables fuera del equipo) y primera consulta por lotes con barra de avance. Probado de punta a punta (`npm run e2e:procesos`, 20 pruebas). |
 | Conectores | hecha | `feature/conectores` | `src/lib/fuentes/` (CPNU real, SAMAI en espera) + `src/lib/vigilancia.ts` (guardar, sin duplicados, log, avisos). 16 pruebas (`npm test`) con CPNU falso + Supabase local. Revisión automática en GitHub (`ci.yml`). La ruta `/api/spike/cpnu` se mantiene hasta que Oscar haga la prueba 2.5. |
-| Detalle de proceso | pendiente | `feature/detalle-proceso` | |
+| Detalle de proceso | en curso | `feature/detalle-proceso` | |
 | Robot diario | pendiente | `feature/robot-diario` | |
 | Notificaciones | pendiente | `feature/notificaciones` | Requiere Resend. |
 | Resumen semanal | pendiente | `feature/resumen-semanal` | |
