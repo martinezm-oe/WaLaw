@@ -18,8 +18,9 @@ conector.consultarProceso(radicado, { completa?, fechaUltimaConocida? })
 
 ## Cómo ahorra consultas a la Rama
 - **Primera vez** (al registrar el proceso): `completa: true` → todas las páginas (hasta 600 actuaciones). No genera avisos.
-- **Robot diario**: primero la búsqueda (1 llamada). Si `fechaUltimaActuacion` no cambió → termina ahí.
-  Si cambió → detalle + **solo la página 1** de actuaciones (las 40 más recientes).
+- **Robot diario**: búsqueda + **página 1** de actuaciones (las 40 más recientes) = 2 llamadas. El detalle solo
+  si cambió la fecha de la última actuación. (No se omite la página 1 aunque la fecha no cambie: los juzgados a
+  veces registran actuaciones con fecha atrasada.)
 - Cada consulta queda en `consultas_log` (resultado, error, duración, cuántas nuevas).
 
 ## A quién se avisa

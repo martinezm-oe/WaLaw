@@ -112,3 +112,13 @@ cierra la página, el robot de la madrugada termina el trabajo.
 ## D23 · Radicados que Excel daña — 2026-10-26
 Excel convierte los 23 dígitos en número y los redondea (1,10013E+22). Walaw lo detecta y explica cómo
 arreglarlo, en vez de registrar un radicado equivocado. La plantilla ya trae la columna en formato Texto.
+
+## D24 · El robot siempre lee la primera página de actuaciones — 2026-10-26
+Antes el robot se saltaba un proceso si la "fecha de la última actuación" no había cambiado (1 llamada).
+Al probar descubrí que así se perderían actuaciones registradas hoy con fecha de días atrás (pasa en los
+juzgados). Ahora siempre lee la página 1 (2 llamadas por proceso al día). Vale la pena: perder un auto es
+justo lo que el abogado nos paga para que no pase.
+
+## D25 · Al abrir un proceso, sus avisos quedan leídos — 2026-10-26
+Si el abogado ya vio el proceso, no tiene sentido que el aviso siga "sin leer". Las actuaciones nuevas
+siguen resaltadas 7 días para que se distingan en la línea de tiempo.
