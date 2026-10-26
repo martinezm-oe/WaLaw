@@ -7,7 +7,7 @@
 El entorno de nube donde se programa Walaw tiene la red restringida (no deja salir ni a google.com), así
 que la prueba se hizo con **GitHub Actions**: servidores de Microsoft Azure en **EE. UU.** (San José,
 California y Boydton, Virginia). Es la situación más parecida a Vercel (servidores en EE. UU.).
-Se hicieron 7 corridas entre las 10:49 y las 11:06 a. m. (hora Colombia).
+Se hicieron 9 corridas entre las 10:49 y las 11:12 a. m. (hora Colombia).
 
 ## Endpoints
 
@@ -76,9 +76,10 @@ Si la fuente falla, responde HTTP 502 con `"ok": false, "estado": "no_consultado
 | 10:55 | ⚠️ Búsquedas por nombre → **502 Bad Gateway** (firewall/gateway) |
 | 11:01 | ✅ 8 búsquedas por radicado → 200 JSON en ~0,2 s c/u (pausas de 3 s) |
 | 11:05 | ❌ **Tiempo agotado (40 s)** y luego **503 "The service is unavailable"** |
+| 11:09–11:12 | ❌ **502 Bad Gateway sostenido** durante 3 minutos, incluso con 3 reintentos (10 s, 20 s, 30 s) |
 
 ## Limitaciones y riesgos
-1. **Inestabilidad de la fuente:** en 17 minutos vimos la API sana, con 502, con 503 y sin responder.
+1. **Inestabilidad de la fuente:** en 23 minutos vimos la API sana, con 502, con 503 y sin responder.
    El robot DEBE tener reintentos con espera creciente y marcar "no consultado" para reintentar después
    (ya está en el diseño del robot diario). Consultar de madrugada (4:00 a. m.) probablemente ayuda.
 2. **No hay bloqueo por país** (al menos hoy, desde Azure EE. UU.). Falta confirmarlo desde Vercel
