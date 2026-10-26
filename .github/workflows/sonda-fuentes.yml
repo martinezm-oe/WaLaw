@@ -82,13 +82,20 @@ jobs:
             { cat /tmp/semilla.txt; sort -u /tmp/candidatos.txt | awk '!seen[substr($0,1,12)]++'; } | head -8 > /tmp/c8.txt
             echo "Candidatos encontrados en PDFs: $(sort -u /tmp/candidatos.txt | wc -l)"
             while read -r C; do
-              CODE=$(curl -sS -m 60 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$C&SoloActivos=false&pagina=1" -o /tmp/num.json -w "%{http_code}" || echo 000)
+              # Hasta 3 intentos con espera creciente: CPNU a veces responde 502/503 o se demora.
+              for INTENTO in 1 2 3; do
+                CODE=$(curl -sS -m 30 -A "$UA" "$CPNU/Procesos/Consulta/NumeroRadicacion?numero=$C&SoloActivos=false&pagina=1" -o /tmp/num.json -w "%{http_code}" || echo 000)
+                case "$CODE" in 5*|000) echo "    intento $INTENTO: HTTP $CODE, reintento"; sleep $((INTENTO * 10));; *) break;; esac
+              done
               echo "--- $C -> HTTP $CODE $(head -c 200 /tmp/num.json)"
               if [ "$CODE" = "200" ] && [ "$(jq '[.procesos[]? | select(.esPrivado != true)] | length' /tmp/num.json 2>/dev/null)" -gt 0 ]; then R=$C; break; fi
               sleep 3
             done < /tmp/c8.txt
           fi
-          echo "Radicado a probar: ${R:-ninguno}"
+          # Si CPNU no confirmó ninguno, igual probamos la ruta con la semilla para ver cómo
+          # se comporta Walaw cuando la fuente falla (debe responder "no_consultado", sin inventar).
+          R="${R:-05001310300820190045000}"
+          echo "Radicado a probar: $R"
           echo "valor=$R" >> "$GITHUB_OUTPUT"
 
       - name: Respuestas crudas de CPNU (para documentar campos)
