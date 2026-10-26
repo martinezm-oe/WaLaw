@@ -127,6 +127,7 @@ Si la fuente falla, responde HTTP 502 con `"ok": false, "estado": "no_consultado
 | 11:05 | ❌ **Tiempo agotado (40 s)** y luego **503 "The service is unavailable"** |
 | 11:09–11:12 | ❌ **502 sostenido** durante 3 minutos, incluso con 3 reintentos (10 s, 20 s, 30 s) |
 | 11:13 | ✅ Proceso completo: 11 llamadas, todas 200, 7,7 s |
+| 15:06 | ❌ **502 en todo el portal** (API y PDFs) a la vez desde **Vercel (iad1, Washington)** y desde GitHub (Azure). Caída general, no bloqueo a Vercel |
 
 ## Lo que esto significa para el robot diario
 1. **Revisar es barato.** La búsqueda (llamada 1) ya trae `fechaUltimaActuacion`. Si no cambió desde la
@@ -142,8 +143,9 @@ Si la fuente falla, responde HTTP 502 con `"ok": false, "estado": "no_consultado
 1. **Inestabilidad de la fuente (riesgo principal):** 502, 503 y tiempos agotados en ventanas de minutos.
    Solución de diseño: reintentos con espera creciente, marcar "no consultado" y reintentar más tarde
    (varias pasadas entre 4:00 y 7:30 a. m. dentro del mismo cron, o un segundo intento con el plan Pro).
-2. **No hay bloqueo por país** desde Azure EE. UU. Falta confirmarlo desde Vercel (AWS): lo hace Oscar
-   abriendo `https://<proyecto>.vercel.app/api/spike/cpnu?radicado=05001310300820190045000`.
+2. **No hay bloqueo por país** desde Azure EE. UU. Desde **Vercel** (región iad1) la conexión llega al
+   firewall de la Rama (respondió 502 igual que a GitHub durante la caída de las 15:06). Falta ver un
+   `"ok": true` desde Vercel cuando CPNU esté arriba.
 3. **Cobertura:** 8 radicados reales de un juzgado de pequeñas causas de Bogotá **no aparecen en CPNU**.
    No todos los despachos publican aquí. Walaw debe decir "no encontrado en esta fuente", no "no existe".
 4. **Firewall (Azure Application Gateway):** hoy deja pasar a nuestro robot identificado, pero podría
