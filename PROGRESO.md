@@ -53,7 +53,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Conectores | hecha | `feature/conectores` | `src/lib/fuentes/` (CPNU real, SAMAI en espera) + `src/lib/vigilancia.ts` (guardar, sin duplicados, log, avisos). 16 pruebas (`npm test`) con CPNU falso + Supabase local. Revisión automática en GitHub (`ci.yml`). La ruta `/api/spike/cpnu` se mantiene hasta que Oscar haga la prueba 2.5. |
 | Detalle de proceso | hecha | `feature/detalle-proceso` | Datos generales, partes por rol, línea de tiempo por mes (nuevas resaltadas, términos, documentos; 40 recientes + ver todas), consultar ahora, alias y responsable, notas internas, archivar/eliminar, avisos se marcan leídos al abrir. `npm run e2e:detalle` (19 pruebas). Corrigió un riesgo: actuaciones con fecha atrasada. |
 | Robot diario | hecha | `feature/robot-diario` | Vercel Cron 4:00 a. m. COT, eslabones encadenados (límite 60 s), reserva de procesos, reintentos hasta 7:15 a. m., cierre único del día, no consulta archivados ni bufetes vencidos. Pantalla *Procesos no consultados*. 6 pruebas SQL + 17 de punta a punta (`npm run e2e:robot`) incluyendo caídas de la Rama. Ver `docs/robot.md`. |
-| Notificaciones | pendiente | `feature/notificaciones` | Requiere Resend. |
+| Notificaciones | en curso | `feature/notificaciones` | Requiere Resend para enviar de verdad. |
 | Resumen semanal | pendiente | `feature/resumen-semanal` | |
 | Dashboard | pendiente | `feature/dashboard` | |
 | Reportes | pendiente | `feature/reportes` | |
