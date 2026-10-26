@@ -122,3 +122,21 @@ justo lo que el abogado nos paga para que no pase.
 ## D25 · Al abrir un proceso, sus avisos quedan leídos — 2026-10-26
 Si el abogado ya vio el proceso, no tiene sentido que el aviso siga "sin leer". Las actuaciones nuevas
 siguen resaltadas 7 días para que se distingan en la línea de tiempo.
+
+## D26 · Robot en "eslabones" encadenados — 2026-10-26
+Vercel Hobby permite 1 cron al día y 60 s por función. El robot trabaja 45 s, se llama a sí mismo y sigue.
+Cada eslabón responde "recibido" de inmediato y trabaja en segundo plano: probé que si quien llama corta
+la conexión, la cadena se rompe; con este diseño nunca hay que cortarla.
+
+## D27 · Reserva de procesos en la base de datos — 2026-10-26
+Si por error Vercel lanzara el cron dos veces, o dos eslabones coincidieran, cada proceso se reserva por
+3 minutos con `FOR UPDATE SKIP LOCKED`: nunca se consulta dos veces el mismo proceso (respeto a la Rama).
+El cierre del día (correos) tiene un índice único: imposible enviar dos veces el correo del día.
+
+## D28 · Reintentos con hora límite — 2026-10-26
+Si la Rama falla, se reintenta hasta 4 veces cada 10 minutos, pero solo hasta las 7:15 a. m.: los correos
+deben salir antes de las 8:00. Lo que no se pudo consultar queda "No consultado" con su motivo.
+
+## D29 · No consultar bufetes vencidos — 2026-10-26
+Si la prueba de 15 días venció y no hay suscripción activa, el robot no consulta sus procesos. Ahorra
+consultas a la Rama y es un incentivo natural para pagar.
