@@ -1,0 +1,116 @@
+/**
+ * Tipos de las tablas de Supabase (ver supabase/migrations/).
+ * Si cambia una migración, actualiza aquí el tipo correspondiente.
+ */
+
+export type Rol = "admin" | "abogado";
+export type Fuente = "cpnu" | "samai";
+export type EstadoConsulta = "ok" | "error" | "pendiente" | "no_encontrado";
+export type Plan = "prueba" | "basico" | "profesional" | "firma";
+export type EstadoSuscripcion = "prueba" | "activa" | "vencida" | "cancelada";
+
+export type Organizacion = {
+  id: string;
+  nombre: string;
+  plan: Plan;
+  estado_suscripcion: EstadoSuscripcion;
+  fecha_fin_prueba: string;
+  creada_en: string;
+};
+
+export type Usuario = {
+  id: string;
+  organizacion_id: string;
+  nombre: string;
+  email: string;
+  rol: Rol;
+  recibir_correos: boolean;
+  creado_en: string;
+};
+
+export type Invitacion = {
+  id: string;
+  organizacion_id: string;
+  email: string;
+  rol: Rol;
+  token: string;
+  invitada_por: string | null;
+  aceptada_en: string | null;
+  expira_en: string;
+  creada_en: string;
+};
+
+export type Proceso = {
+  id: string;
+  organizacion_id: string;
+  radicado: string;
+  fuente: Fuente;
+  alias: string | null;
+  responsable_id: string | null;
+  id_proceso_fuente: number | null;
+  despacho: string | null;
+  departamento: string | null;
+  ponente: string | null;
+  tipo: string | null;
+  clase: string | null;
+  subclase: string | null;
+  partes: string | null;
+  es_privado: boolean;
+  fecha_ultima_actuacion: string | null;
+  estado_consulta: EstadoConsulta;
+  error_consulta: string | null;
+  intentos_fallidos: number;
+  ultima_consulta: string | null;
+  ultimo_cambio: string | null;
+  archivado: boolean;
+  creado_en: string;
+};
+
+export type Actuacion = {
+  id: string;
+  organizacion_id: string;
+  proceso_id: string;
+  fecha: string | null;
+  actuacion: string;
+  anotacion: string | null;
+  fecha_inicio_termino: string | null;
+  fecha_fin_termino: string | null;
+  fecha_registro: string | null;
+  con_documentos: boolean;
+  id_fuente: number | null;
+  hash: string;
+  es_nueva: boolean;
+  creada_en: string;
+};
+
+export type Notificacion = {
+  id: string;
+  organizacion_id: string;
+  usuario_id: string;
+  proceso_id: string;
+  actuacion_id: string | null;
+  leida: boolean;
+  enviada_email: boolean;
+  creada_en: string;
+};
+
+export type Nota = {
+  id: string;
+  organizacion_id: string;
+  proceso_id: string;
+  autor_id: string | null;
+  texto: string;
+  creada_en: string;
+};
+
+export type ConsultaLog = {
+  id: number;
+  organizacion_id: string;
+  proceso_id: string | null;
+  fuente: string;
+  resultado: "ok" | "error" | "no_encontrado";
+  error: string | null;
+  duracion_ms: number | null;
+  actuaciones_nuevas: number;
+  creada_en: string;
+};
