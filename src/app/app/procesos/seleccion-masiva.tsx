@@ -47,7 +47,7 @@ export function SeleccionMasiva({
   }, [estado, marcarTodos]);
 
   return (
-    <form ref={formRef} action={enviar} onChange={contar} className="grid gap-3">
+    <form ref={formRef} action={enviar} onChange={contar} className="grid grid-cols-1 gap-3">
       {estado?.mensaje && <Alerta tipo="exito">{estado.mensaje}</Alerta>}
       {estado?.error && <Alerta tipo="error">{estado.error}</Alerta>}
       {hayProcesos && (
