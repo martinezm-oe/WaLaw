@@ -62,7 +62,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Notificaciones | hecha (falta Resend) | `feature/notificaciones` | Bandeja de avisos agrupada por día (sin leer, marcar todas), contador en el menú, correo diario único por abogado con sus procesos que cambiaron (si no hubo cambios no se envía), respeta la preferencia de Ajustes, nunca reenvía. `npm run e2e:notificaciones` (15 pruebas) con Resend falso. Corrigió: la primera consulta del robot generaba avisos falsos. |
 | Resumen semanal | hecha (falta Resend) | `feature/resumen-semanal` | Lunes, en el mismo cierre del robot: abogado → sus procesos con movimiento (si no hubo, no se le envía); admin → resumen del bufete (totales, nuevas, quietos +30 días, no consultados, sin responsable, movimiento por abogado). `npm run e2e:resumen` (9 pruebas). |
 | Dashboard | hecha | `feature/dashboard` | Inicio: procesos vigilados, cambios hoy y en 7 días, sin movimiento +30 días, no consultados; gráfica de actuaciones por semana (12 semanas, tooltip con mouse y teclado, vista de tabla); últimos cambios; procesos por responsable y por fuente (enlazan a la lista filtrada). Sin scroll horizontal en celular. `npm run e2e:dashboard` (13 pruebas). |
-| Reportes | pendiente | `feature/reportes` | |
+| Reportes | en curso | `feature/reportes` | |
 | Landing y planes | pendiente | `feature/landing-y-planes` | |
 | QA final | pendiente | `feature/qa-final` | |
 | Release v1.0.0 | pendiente | `release/v1.0.0` | Solo cuando Oscar lo pida. |
