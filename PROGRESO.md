@@ -24,6 +24,15 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    - b) Consultar SAMAI simulando un navegador. Funciona, pero es saltarse un filtro que pusieron a propósito.
    - c) **(Recomendado)** Hacer la demo solo con CPNU y decidir SAMAI después.
    Detalle en `docs/fuentes/samai.md`.
+6. **Conectar GitHub con la base de datos** (≈5 min, UNA sola vez) — BLOQUEA que las tablas lleguen a Supabase.
+   Así cada cambio de la base de datos se aplica solo y nunca tienes que pegar SQL.
+   1. En Supabase, arriba, botón **Connect**. Pestaña **Connection String** → tipo **URI** → método **Session pooler**.
+   2. Copia la dirección. Se ve así: `postgresql://postgres.xxxx:[YOUR-PASSWORD]@aws-0-sa-east-1.pooler.supabase.com:5432/postgres`
+   3. Cambia `[YOUR-PASSWORD]` (con los corchetes) por la contraseña de la base de datos que guardaste al crear el proyecto.
+      - ¿No la tienes o tiene símbolos raros (@ # / ? %)? En Supabase: **Project Settings → Database → Reset database password**, pon una **solo con letras y números** (ej. `WalawBase2026segura`), guárdala y úsala.
+   4. En GitHub: https://github.com/martinezm-oe/WaLaw/settings/secrets/actions → **New repository secret**.
+      Name: `SUPABASE_DB_URL` · Secret: la dirección completa del paso 3 → **Add secret**.
+   5. Avísame "listo el secreto" y yo lanzo la creación de las tablas.
 
 ## Tabla de features
 
@@ -32,7 +41,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Rama `develop` | hecha | `develop` | Creada desde `main`. |
 | Setup del proyecto | hecha | `feature/setup` | Next.js 15 + TS + Tailwind 4 + shadcn/ui + Supabase (clientes listos, sin llaves) + PWA. Lint y build OK. |
 | Spike CPNU / SAMAI | hecha | `feature/spike-cpnu` | CPNU funciona desde EE. UU.: proceso real completo (309 actuaciones, 7,7 s). Riesgo: la fuente se cae a ratos (502/503). SAMAI bloquea robots: decisión de Oscar (pendiente 5). Falta confirmar desde Vercel (pendiente 2.5). Ver `docs/fuentes/`. |
-| Esquema BD (migraciones) | pendiente | `feature/db-schema` | Se puede escribir sin llaves; aplicarlo requiere Supabase. |
+| Esquema BD (migraciones) | hecha (falta aplicar) | `feature/db-schema` | 9 tablas + RLS + alta automática de bufete/invitados. 28 pruebas de seguridad pasan en Postgres local (`npm run db:test`). Se aplica solo en Supabase vía GitHub Actions cuando exista el secreto `SUPABASE_DB_URL` (pendiente 6). Ver `docs/base-de-datos.md`. |
 | Autenticación | pendiente | `feature/auth` | |
 | Registro de procesos | pendiente | `feature/registro-procesos` | |
 | Conectores | pendiente | `feature/conectores` | |

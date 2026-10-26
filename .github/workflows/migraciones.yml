@@ -1,0 +1,43 @@
+# Base de datos: prueba las migraciones en un Postgres desechable y, si pasan,
+# las aplica en Supabase. Así Oscar nunca tiene que pegar SQL a mano.
+# Requiere el secreto SUPABASE_DB_URL (ver PROGRESO.md). Sin él, solo prueba.
+name: Base de datos (migraciones)
+
+on:
+  push:
+    branches: ["develop", "feature/**"]
+    paths: ["supabase/**", "scripts/probar-db.sh", ".github/workflows/migraciones.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migraciones-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probar migraciones y seguridad (RLS) en Postgres local
+        run: ./scripts/probar-db.sh
+
+  aplicar:
+    needs: probar
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar en Supabase
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::warning::Falta el secreto SUPABASE_DB_URL: las migraciones NO se aplicaron en Supabase."
+            exit 0
+          fi
+          npx -y supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --yes
