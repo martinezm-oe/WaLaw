@@ -34,23 +34,35 @@ describe("conector CPNU", () => {
     expect(r.datos.partes).not.toMatch(/[\r\n\t]/);
     expect(r.datos.fechaUltimaActuacion).toBe("2026-07-22");
     expect(r.actuaciones).toHaveLength(95);
-    expect(r.actuaciones![0].fecha).toBe("2026-07-22");
-    expect(new Set(r.actuaciones!.map((a) => a.hash)).size).toBe(95);
+    expect(r.actuaciones[0].fecha).toBe("2026-07-22");
+    expect(new Set(r.actuaciones.map((a) => a.hash)).size).toBe(95);
     // 1 búsqueda + detalle + 3 páginas
     expect(r.llamadas).toBe(5);
   });
 
   it("consulta diaria: solo la primera página", async () => {
     const r = await conector().consultarProceso(RADICADO, { fechaUltimaConocida: "2026-01-01" });
-    expect(r.estado === "ok" && r.actuaciones?.length).toBe(40);
+    expect(r.estado === "ok" && r.actuaciones.length).toBe(40);
     expect(estado.llamadas.filter((l) => l.includes("Actuaciones"))).toHaveLength(1);
   });
 
-  it("sin cambios: una sola llamada y no descarga actuaciones", async () => {
+  it("sin cambios de fecha: no pide el detalle, pero SÍ la página 1 de actuaciones", async () => {
     const r = await conector().consultarProceso(RADICADO, { fechaUltimaConocida: "2026-07-22" });
     expect(r.estado).toBe("ok");
-    expect(r.estado === "ok" && r.actuaciones).toBeNull();
-    expect(r.llamadas).toBe(1);
+    expect(r.llamadas).toBe(2);
+    expect(estado.llamadas.some((l) => l.includes("Detalle"))).toBe(false);
+  });
+
+  it("detecta una actuación registrada hoy con fecha de días atrás", async () => {
+    // El juzgado registra una actuación con fecha anterior a la última conocida
+    estado.procesos[RADICADO].actuaciones.splice(2, 0, {
+      fechaActuacion: "2026-07-20",
+      actuacion: "Auto Requiere",
+      anotacion: "registrada tarde",
+      fechaRegistro: "2026-07-25",
+    });
+    const r = await conector().consultarProceso(RADICADO, { fechaUltimaConocida: "2026-07-22" });
+    expect(r.estado === "ok" && r.actuaciones.some((a) => a.actuacion === "Auto Requiere")).toBe(true);
   });
 
   it("las huellas no cambian cuando llegan actuaciones nuevas", async () => {
@@ -58,8 +70,8 @@ describe("conector CPNU", () => {
     estado.procesos[RADICADO].actuaciones.unshift({ fechaActuacion: "2026-07-25", actuacion: "Auto Admite", anotacion: "nueva" });
     const despues = await conector().consultarProceso(RADICADO, { completa: true });
     if (antes.estado !== "ok" || despues.estado !== "ok") throw new Error("debería ser ok");
-    const hashesAntes = new Set(antes.actuaciones!.map((a) => a.hash));
-    const nuevas = despues.actuaciones!.filter((a) => !hashesAntes.has(a.hash));
+    const hashesAntes = new Set(antes.actuaciones.map((a) => a.hash));
+    const nuevas = despues.actuaciones.filter((a) => !hashesAntes.has(a.hash));
     expect(nuevas).toHaveLength(1);
     expect(nuevas[0].actuacion).toBe("Auto Admite");
   });

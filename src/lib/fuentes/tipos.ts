@@ -30,7 +30,7 @@ export type ActuacionFuente = {
 export type OpcionesConsulta = {
   /**
    * Fecha de la última actuación que ya conocemos. Si la fuente dice lo mismo,
-   * no se descargan las actuaciones (ahorra llamadas y es más respetuoso con la fuente).
+   * no se vuelve a pedir el detalle del proceso (ahorra una llamada).
    */
   fechaUltimaConocida?: string | null;
   /** Primera vez: traer todas las páginas. Robot diario: solo la primera (las más nuevas). */
@@ -41,8 +41,7 @@ export type ResultadoConsulta =
   | {
       estado: "ok";
       datos: DatosProceso;
-      /** null = no hubo cambios desde la última consulta (no se descargaron) */
-      actuaciones: ActuacionFuente[] | null;
+      actuaciones: ActuacionFuente[];
       llamadas: number;
       duracionMs: number;
     }

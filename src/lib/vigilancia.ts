@@ -82,7 +82,7 @@ export async function actualizarProceso(
 
   // Guardar actuaciones (las repetidas se ignoran gracias a la huella única)
   let insertadas: { id: string }[] = [];
-  if (r.actuaciones && r.actuaciones.length > 0) {
+  if (r.actuaciones.length > 0) {
     const filas = r.actuaciones.map((a) => ({
       organizacion_id: proceso.organizacion_id,
       proceso_id: proceso.id,

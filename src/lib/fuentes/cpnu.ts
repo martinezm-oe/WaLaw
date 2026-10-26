@@ -98,22 +98,26 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
           fechaUltimaActuacion: fechaUltima,
         };
 
-        // Sin cambios desde la última vez: no gastar más llamadas
-        if (!opciones.completa && opciones.fechaUltimaConocida && fechaUltima === opciones.fechaUltimaConocida) {
-          return { estado: "ok", datos: datosBase, actuaciones: null, ...fin() };
-        }
         // Proceso privado: CPNU no muestra detalle ni actuaciones
         if (esPrivado) return { estado: "ok", datos: datosBase, actuaciones: [], ...fin() };
 
-        const detalle = await cliente.get<CpnuDetalle>(`/Proceso/Detalle/${principal.idProceso}`);
-        const datos: DatosProceso = {
-          ...datosBase,
-          despacho: limpiar(detalle.despacho) ?? datosBase.despacho,
-          ponente: limpiar(detalle.ponente),
-          tipo: limpiar(detalle.tipoProceso),
-          clase: limpiar(detalle.claseProceso),
-          subclase: limpiar(detalle.subclaseProceso),
-        };
+        // El detalle (juez, clase…) casi nunca cambia: solo se pide si hubo movimiento o es la primera vez.
+        // OJO: las actuaciones SÍ se piden siempre (página 1), porque un juzgado puede registrar hoy una
+        // actuación con fecha de días atrás y entonces "fechaUltimaActuacion" no cambia.
+        const huboMovimiento =
+          opciones.completa || !opciones.fechaUltimaConocida || fechaUltima !== opciones.fechaUltimaConocida;
+        let datos = datosBase;
+        if (huboMovimiento) {
+          const detalle = await cliente.get<CpnuDetalle>(`/Proceso/Detalle/${principal.idProceso}`);
+          datos = {
+            ...datosBase,
+            despacho: limpiar(detalle.despacho) ?? datosBase.despacho,
+            ponente: limpiar(detalle.ponente),
+            tipo: limpiar(detalle.tipoProceso),
+            clase: limpiar(detalle.claseProceso),
+            subclase: limpiar(detalle.subclaseProceso),
+          };
+        }
 
         const crudas: CpnuActuacion[] = [];
         for (const entrada of ordenadas.filter((e) => !e.esPrivado)) {

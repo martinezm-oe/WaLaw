@@ -130,10 +130,11 @@ Si la fuente falla, responde HTTP 502 con `"ok": false, "estado": "no_consultado
 | 15:06 | ❌ **502 en todo el portal** (API y PDFs) a la vez desde **Vercel (iad1, Washington)** y desde GitHub (Azure). Caída general, no bloqueo a Vercel |
 
 ## Lo que esto significa para el robot diario
-1. **Revisar es barato.** La búsqueda (llamada 1) ya trae `fechaUltimaActuacion`. Si no cambió desde la
-   última vez → no hay nada nuevo → **1 sola llamada** por proceso. Si cambió → pedir solo la **página 1**
-   de actuaciones (vienen de la más nueva a la más vieja) y comparar por hash. Así 100 procesos ≈ 100–200
-   llamadas, en lotes que caben en los 60 s de Vercel.
+1. **Revisar es barato.** Cada día: la búsqueda (1 llamada) + la **página 1** de actuaciones (1 llamada,
+   las 40 más recientes). El detalle del proceso solo se pide si cambió `fechaUltimaActuacion`.
+   ⚠️ No basta con mirar `fechaUltimaActuacion`: un juzgado puede registrar HOY una actuación con fecha
+   de días atrás y esa fecha no cambiaría (se habría perdido el aviso). Por eso la página 1 se lee siempre.
+   100 procesos ≈ 200 llamadas, en lotes que caben en los 60 s de Vercel.
 2. La carga completa (todas las páginas) solo se hace **al registrar** un proceso nuevo.
 3. Identificador estable de cada actuación: `idRegActuacion` (y `consActuacion`). Útil junto al hash.
 4. Limpiar textos: vienen con espacios y `\r\n\t` sobrantes (ya lo hace el spike).
