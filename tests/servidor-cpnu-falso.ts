@@ -1,0 +1,32 @@
+/**
+ * Levanta el CPNU falso en el puerto 4448 para probar la app completa en local:
+ *   npx tsx tests/servidor-cpnu-falso.ts
+ *   CPNU_BASE_URL=http://127.0.0.1:4448 npm start
+ * Radicados disponibles (datos de ejemplo, no reales):
+ *   05001310300820190045000 → 95 actuaciones
+ *   11001310300120200012300 → 3 actuaciones
+ */
+import http from "node:http";
+
+import { actuacionesDeEjemplo, iniciarCpnuFalso, type EstadoFalso } from "./cpnu-falso";
+
+const estado: EstadoFalso = {
+  procesos: {
+    "05001310300820190045000": { idProceso: 1, despacho: "JUZGADO 008 CIVIL DEL CIRCUITO DE MEDELLÍN", actuaciones: actuacionesDeEjemplo(95) },
+    "11001310300120200012300": { idProceso: 2, despacho: "JUZGADO 001 CIVIL DEL CIRCUITO DE BOGOTÁ", actuaciones: actuacionesDeEjemplo(3, "2026-10-20") },
+  },
+  llamadas: [],
+};
+
+iniciarCpnuFalso(estado).then(({ base }) => {
+  // Reenvía el puerto fijo 4448 al servidor falso (que usa un puerto aleatorio)
+  http
+    .createServer((req, res) => {
+      const destino = new URL(req.url ?? "/", base);
+      http.get(destino, (r) => {
+        res.writeHead(r.statusCode ?? 500, r.headers);
+        r.pipe(res);
+      });
+    })
+    .listen(4448, "127.0.0.1", () => console.log("CPNU falso en http://127.0.0.1:4448"));
+});
