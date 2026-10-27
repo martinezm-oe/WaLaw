@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { correoConfigurado, enviarCorreosEnLote, esc, plantillaCorreo, type Correo } from "@/lib/correo";
 import { fechaCorta, radicadoLegible, titulo } from "@/lib/formato";
+import { todasLasFilas } from "@/lib/supabase/paginar";
 
 export function urlApp() {
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
@@ -78,15 +79,18 @@ export async function enviarCorreosDiarios(db: SupabaseClient): Promise<{ enviad
   if (!correoConfigurado()) return { enviados: 0, avisos: 0, error: "Falta RESEND_API_KEY: no se envían correos" };
 
   const desde = new Date(Date.now() - 48 * 3600_000).toISOString();
-  const { data, error } = await db
-    .from("notificaciones")
-    .select(
-      "id, usuario:usuarios(id, nombre, email, recibir_correos), proceso:procesos(id, alias, radicado, despacho), actuacion:actuaciones(fecha, actuacion, anotacion)"
-    )
-    .eq("enviada_email", false)
-    .gte("creada_en", desde)
-    .order("creada_en")
-    .limit(10_000);
+  const { data, error } = await todasLasFilas((inicio, fin) =>
+    db
+      .from("notificaciones")
+      .select(
+        "id, usuario:usuarios(id, nombre, email, recibir_correos), proceso:procesos(id, alias, radicado, despacho), actuacion:actuaciones(fecha, actuacion, anotacion)"
+      )
+      .eq("enviada_email", false)
+      .gte("creada_en", desde)
+      .order("creada_en")
+      .order("id")
+      .range(inicio, fin)
+  );
   if (error) return { enviados: 0, avisos: 0, error: error.message };
 
   // Agrupar: usuario → proceso → actuaciones
