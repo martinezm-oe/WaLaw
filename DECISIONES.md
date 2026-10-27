@@ -205,3 +205,11 @@ La Ley 1581 de 2012 exige informar cómo se tratan los datos y poder probar la a
 la cuenta guarda qué versión aceptó y cuándo. Los datos del responsable (nombre, cédula/NIT, dirección,
 correo) se muestran como "pendiente de completar" hasta que Oscar los dé: no se inventan. Los textos
 son una base sólida, pero conviene que un abogado los revise antes de cobrar al primer bufete.
+
+## D42 · Panel del dueño y suscripción con fecha de vencimiento — 2026-10-27
+Mientras no haya pagos automáticos (Wompi), Oscar cobra por transferencia/Nequi y activa cada bufete desde
+`/app/dueno`: plan y meses pagados (1, 3, 6 o 12), renovar (suma desde el vencimiento), +15 días de
+prueba, suspender o "activo sin vencimiento" (para su propio bufete). La suscripción guarda su último
+día pagado (`suscripcion_hasta`) y vence sola: nadie tiene que acordarse de suspender. El bufete ve un
+aviso 7 días antes. Solo ven el panel los correos de la variable `CORREOS_DUENOS` en Vercel; para
+cualquier otra persona la página no existe, y cada acción vuelve a comprobarlo en el servidor.

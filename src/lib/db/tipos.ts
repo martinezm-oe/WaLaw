@@ -15,6 +15,8 @@ export type Organizacion = {
   plan: Plan;
   estado_suscripcion: EstadoSuscripcion;
   fecha_fin_prueba: string;
+  /** Último día pagado (AAAA-MM-DD, hora de Colombia). null = sin vencimiento */
+  suscripcion_hasta: string | null;
   creada_en: string;
 };
 

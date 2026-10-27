@@ -6,7 +6,9 @@ import { MenuInferior, MenuLateral } from "@/components/app/navegacion";
 import { Logo } from "@/components/marca/logo";
 import { Alerta } from "@/components/ui/alerta";
 import { Button } from "@/components/ui/button";
-import { diasDePrueba, obtenerSesion, organizacionActiva } from "@/lib/sesion";
+import { esDueno } from "@/lib/dueno";
+import { fechaCorta } from "@/lib/formato";
+import { diasDePrueba, diasDeSuscripcion, obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     );
   }
 
-  const { perfil, organizacion } = await obtenerSesion();
+  const { perfil, organizacion, email } = await obtenerSesion();
   const supabase = await createClient();
   const { count: noLeidas } = await supabase
     .from("notificaciones")
@@ -35,12 +37,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const dias = diasDePrueba(organizacion);
   const enPrueba = organizacion.estado_suscripcion === "prueba";
   const activa = organizacionActiva(organizacion);
+  const diasPagados = diasDeSuscripcion(organizacion);
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
       <aside className="hidden border-r bg-muted/30 md:flex md:flex-col md:gap-6 md:p-4">
         <Logo href="/app" className="px-2" />
-        <MenuLateral noLeidas={noLeidas ?? 0} />
+        <MenuLateral noLeidas={noLeidas ?? 0} dueno={esDueno(email)} />
         <div className="mt-auto grid gap-2 border-t pt-4">
           <div className="px-2 text-sm">
             <p className="truncate font-medium">{perfil.nombre}</p>
@@ -64,6 +67,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div role="alert" className="bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:bg-red-950 dark:text-red-100">
             <strong>{enPrueba ? "Tu periodo de prueba terminó." : "Tu suscripción no está activa."}</strong> Walaw dejó de vigilar
             tus procesos y no enviará avisos. Tus datos siguen guardados.{" "}
+            <Link href="/planes" className="font-medium underline underline-offset-4">
+              Ver planes
+            </Link>
+          </div>
+        ) : diasPagados !== null && diasPagados <= 7 ? (
+          <div className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+            Tu suscripción vence el <strong>{fechaCorta(organizacion.suscripcion_hasta)}</strong>. Renuévala para que Walaw siga
+            vigilando tus procesos.{" "}
             <Link href="/planes" className="font-medium underline underline-offset-4">
               Ver planes
             </Link>

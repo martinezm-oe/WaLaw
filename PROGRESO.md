@@ -46,6 +46,8 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 
 10. **Datos para la política de datos y los términos** (2 min) — dime en el chat: nombre completo o razón social, cédula o NIT, ciudad y dirección, y un correo para consultas de datos personales. Hoy aparecen como "pendiente de completar" en `/privacidad` y `/terminos`. Idealmente, que un abogado (¡tú!) revise esos dos textos.
 
+11. **Activar tu Panel del dueño** (2 min) — en Vercel → *Environment Variables* → agrega `CORREOS_DUENOS` (tipo **Config**, Production y Preview) con el correo con el que entras a Walaw → *Redeploy*. Luego en la app aparece **Panel del dueño** en el menú: ahí deja tu propio bufete como **Activo sin vencimiento**.
+
 ## Tabla de features
 
 | Feature | Estado | Rama | Notas |

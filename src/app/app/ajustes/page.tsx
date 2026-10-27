@@ -6,6 +6,8 @@ import { salir } from "@/app/(auth)/acciones";
 import { Encabezado } from "@/components/app/encabezado";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { esDueno } from "@/lib/dueno";
+import { fechaCorta } from "@/lib/formato";
 import { diasDePrueba, obtenerSesion } from "@/lib/sesion";
 
 import { FormularioBufete, FormularioPerfil } from "./formularios";
@@ -38,6 +40,8 @@ export default async function AjustesPage() {
                 Plan: {NOMBRE_PLAN[organizacion.plan]}
                 {organizacion.estado_suscripcion === "prueba" &&
                   ` · ${diasDePrueba(organizacion)} días de prueba restantes`}
+                {organizacion.estado_suscripcion === "activa" &&
+                  (organizacion.suscripcion_hasta ? ` · activo hasta el ${fechaCorta(organizacion.suscripcion_hasta)}` : " · activo")}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -49,6 +53,11 @@ export default async function AjustesPage() {
         <Button variant="outline" asChild className="md:hidden">
           <Link href="/app/reportes">Reportes en Excel</Link>
         </Button>
+        {esDueno(email) && (
+          <Button variant="outline" asChild className="md:hidden">
+            <Link href="/app/dueno">Panel del dueño</Link>
+          </Button>
+        )}
         <form action={salir} className="md:hidden">
           <Button variant="outline" className="w-full">
             <LogOut aria-hidden /> Salir
