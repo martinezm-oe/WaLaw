@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Actuacion, Nota, Proceso } from "@/lib/db/tipos";
 import { fechaCorta, fechaHora, haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
-import { obtenerSesion } from "@/lib/sesion";
+import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +56,8 @@ export default async function ProcesoPage({
   searchParams: Promise<{ nuevo?: string; todas?: string }>;
 }) {
   const [{ id }, { nuevo, todas }] = await Promise.all([params, searchParams]);
-  const { perfil } = await obtenerSesion();
+  const { perfil, organizacion } = await obtenerSesion();
+  const activa = organizacionActiva(organizacion);
   const supabase = await createClient();
 
   const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: avisos }] = await Promise.all([
@@ -111,10 +112,12 @@ export default async function ProcesoPage({
             <span>Consultado {fechaHora(p.ultima_consulta)}</span>
           </div>
         </div>
-        <form action={consultarAhora}>
-          <input type="hidden" name="id" value={p.id} />
-          <BotonConsultar />
-        </form>
+        {activa && (
+          <form action={consultarAhora}>
+            <input type="hidden" name="id" value={p.id} />
+            <BotonConsultar />
+          </form>
+        )}
       </div>
 
       {nuevo && p.estado_consulta === "ok" && (

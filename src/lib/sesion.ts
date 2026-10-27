@@ -39,6 +39,16 @@ export const obtenerSesion = cache(async (): Promise<Sesion> => {
   return { userId: user.id, email: user.email ?? resto.email, perfil: resto, organizacion };
 });
 
+/**
+ * ¿El bufete puede usar la vigilancia? Igual que `organizacion_activa()` en la base de datos:
+ * suscripción activa o prueba vigente. Si no, el robot no lo consulta y tampoco se permite
+ * consultar a mano (los datos ya guardados se siguen pudiendo ver).
+ */
+export function organizacionActiva(org: Organizacion, ahora = new Date()) {
+  if (org.estado_suscripcion === "activa") return true;
+  return org.estado_suscripcion === "prueba" && new Date(org.fecha_fin_prueba).getTime() > ahora.getTime();
+}
+
 /** Días de prueba que le quedan al bufete (0 si ya venció). */
 export function diasDePrueba(org: Organizacion, ahora = new Date()) {
   const ms = new Date(org.fecha_fin_prueba).getTime() - ahora.getTime();

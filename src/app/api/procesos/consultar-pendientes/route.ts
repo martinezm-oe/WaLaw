@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
-import type { Proceso } from "@/lib/db/tipos";
+import type { Organizacion, Proceso } from "@/lib/db/tipos";
+import { organizacionActiva } from "@/lib/sesion";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { actualizarProceso } from "@/lib/vigilancia";
@@ -20,6 +21,12 @@ export async function POST() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sin sesión" }, { status: 401 });
+
+  const { data: perfil } = await supabase.from("usuarios").select("organizacion:organizaciones(*)").eq("id", user.id).single();
+  const org = (perfil as { organizacion: Organizacion } | null)?.organizacion;
+  if (!org || !organizacionActiva(org)) {
+    return NextResponse.json({ error: "Suscripción vencida", procesados: 0, restantes: 0, resultados: [] }, { status: 403 });
+  }
 
   // Con la sesión del usuario: solo ve los de su bufete
   const { data: pendientes } = await supabase

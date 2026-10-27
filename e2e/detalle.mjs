@@ -19,6 +19,16 @@ async function avisosDe(email) {
   );
   return r.json();
 }
+// "Consultar ahora" ignora clics a menos de 1 minuto de la consulta anterior: aquí se simula que ya pasó
+async function pasarUnosMinutos(urlProceso) {
+  const id = urlProceso.split("?")[0].split("/").pop();
+  const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/procesos?id=eq.${id}`, {
+    method: "PATCH",
+    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ ultima_consulta: new Date(Date.now() - 5 * 60_000).toISOString() }),
+  });
+  if (!r.ok) throw new Error(`No se pudo simular el paso del tiempo: ${r.status}`);
+}
 const CPNU = process.env.CPNU_FALSO ?? "http://127.0.0.1:4448";
 const CAPTURAS = process.env.CAPTURAS ?? os.tmpdir();
 const t = Date.now().toString(36);
@@ -57,6 +67,7 @@ esperar(!(await p.getByText("Nueva", { exact: true }).isVisible()), "la carga in
 // El juzgado publica algo nuevo y el abogado consulta ahora
 const hoy = new Date().toISOString().slice(0, 10);
 await fetch(`${CPNU}/__agregar?radicado=${RADICADO}&actuacion=Auto%20Admite%20Demanda%20${t}&anotacion=se%20admite&fecha=${hoy}`, { method: "POST" });
+await pasarUnosMinutos(urlProceso);
 await p.getByRole("button", { name: "Consultar ahora" }).click();
 esperar(await visible(p.getByText(`Auto Admite Demanda ${t}`)), "Consultar ahora trae la actuación nueva");
 esperar(await visible(p.getByText("Nueva", { exact: true })), "la actuación nueva se resalta");
@@ -85,6 +96,7 @@ esperar(await visible(p.getByRole("heading", { name: "Ejecutivo Banco" })), "cam
 
 // Rama caída al consultar
 await fetch(`${CPNU}/__caida?status=502&veces=3`, { method: "POST" });
+await pasarUnosMinutos(urlProceso);
 await p.getByRole("button", { name: "Consultar ahora" }).click();
 esperar(await visible(p.getByText("No consultado.")), "si la Rama falla, muestra 'No consultado' sin borrar datos");
 esperar(await visible(p.getByText(`Auto Admite Demanda ${t}`)), "las actuaciones previas siguen ahí");

@@ -6,7 +6,7 @@ import { Encabezado } from "@/components/app/encabezado";
 import { Alerta } from "@/components/ui/alerta";
 import type { Proceso } from "@/lib/db/tipos";
 import { fechaHora, radicadoLegible, titulo } from "@/lib/formato";
-import { obtenerSesion } from "@/lib/sesion";
+import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 
 import { BotonConsultar } from "../[id]/cliente";
@@ -15,7 +15,8 @@ import { consultarAhora } from "../acciones";
 export const metadata: Metadata = { title: "Procesos no consultados" };
 
 export default async function NoConsultadosPage() {
-  await obtenerSesion();
+  const { organizacion } = await obtenerSesion();
+  const activa = organizacionActiva(organizacion);
   const supabase = await createClient();
   const { data } = await supabase
     .from("procesos")
@@ -60,10 +61,12 @@ export default async function NoConsultadosPage() {
                     {p.intentos_fallidos === 1 ? "intento fallido" : "intentos fallidos"}
                   </p>
                 </div>
-                <form action={consultarAhora}>
-                  <input type="hidden" name="id" value={p.id} />
-                  <BotonConsultar />
-                </form>
+                {activa && (
+                  <form action={consultarAhora}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <BotonConsultar />
+                  </form>
+                )}
               </li>
             ))}
           </ul>

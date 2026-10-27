@@ -21,6 +21,7 @@ correr "Avisos y correo"       node e2e/notificaciones.mjs
 correr "Resumen semanal"       node e2e/resumen.mjs
 correr "Tablero"               node e2e/dashboard.mjs
 correr "Reportes"              node e2e/reportes.mjs
+correr "Prueba vencida"        node e2e/suscripcion.mjs
 correr "Página pública"        node e2e/landing.mjs
 correr "Auditoría (a11y, PWA)" node e2e/auditoria.mjs
 echo
