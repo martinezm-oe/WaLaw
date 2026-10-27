@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, FileSpreadsheet, FolderOpen, Home, Settings, Users } from "lucide-react";
+import { Bell, FileSpreadsheet, FolderOpen, Home, Settings, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -29,11 +29,12 @@ function Contador({ n }: { n: number }) {
 }
 
 /** Menú lateral (computador). */
-export function MenuLateral({ noLeidas }: { noLeidas: number }) {
+export function MenuLateral({ noLeidas, dueno = false }: { noLeidas: number; dueno?: boolean }) {
   const ruta = usePathname();
+  const secciones = dueno ? [...SECCIONES, { href: "/app/dueno", etiqueta: "Panel del dueño", icono: ShieldCheck }] : SECCIONES;
   return (
     <nav className="grid gap-1">
-      {SECCIONES.map(({ href, etiqueta, icono: Icono }) => (
+      {secciones.map(({ href, etiqueta, icono: Icono }) => (
         <Link
           key={href}
           href={href}

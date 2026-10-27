@@ -45,8 +45,20 @@ export const obtenerSesion = cache(async (): Promise<Sesion> => {
  * consultar a mano (los datos ya guardados se siguen pudiendo ver).
  */
 export function organizacionActiva(org: Organizacion, ahora = new Date()) {
-  if (org.estado_suscripcion === "activa") return true;
+  if (org.estado_suscripcion === "activa") return !org.suscripcion_hasta || org.suscripcion_hasta >= fechaBogota(ahora);
   return org.estado_suscripcion === "prueba" && new Date(org.fecha_fin_prueba).getTime() > ahora.getTime();
+}
+
+/** Fecha de hoy en Colombia, AAAA-MM-DD */
+export function fechaBogota(ahora = new Date()) {
+  return ahora.toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+}
+
+/** Días que le quedan a una suscripción pagada con fecha de vencimiento (null si no vence). */
+export function diasDeSuscripcion(org: Organizacion, ahora = new Date()) {
+  if (org.estado_suscripcion !== "activa" || !org.suscripcion_hasta) return null;
+  const ms = Date.parse(`${org.suscripcion_hasta}T00:00:00Z`) - Date.parse(`${fechaBogota(ahora)}T00:00:00Z`);
+  return Math.max(0, Math.round(ms / 86_400_000) + 1); // incluye el último día
 }
 
 /** Días de prueba que le quedan al bufete (0 si ya venció). */
