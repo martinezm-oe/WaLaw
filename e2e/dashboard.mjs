@@ -6,6 +6,20 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const BASE = process.argv[2] ?? "http://localhost:3000";
+const env = Object.fromEntries(
+  (await import("node:fs")).readFileSync(".env.local", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)])
+);
+// "Consultar ahora" ignora clics a menos de 1 minuto de la consulta anterior: aquí se simula que ya pasó
+async function pasarUnosMinutos(urlProceso) {
+  const id = urlProceso.split("?")[0].split("/").pop();
+  const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/procesos?id=eq.${id}`, {
+    method: "PATCH",
+    headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ ultima_consulta: new Date(Date.now() - 5 * 60_000).toISOString() }),
+  });
+  if (!r.ok) throw new Error(`No se pudo simular el paso del tiempo: ${r.status}`);
+}
+
 const CPNU = "http://127.0.0.1:4448";
 const CAPTURAS = process.env.CAPTURAS ?? os.tmpdir();
 const t = Date.now().toString(36);
@@ -40,6 +54,8 @@ const hoy = new Date().toISOString().slice(0, 10);
 await p.goto(`${BASE}/app/procesos?q=Ejecutivo`);
 await p.getByRole("link", { name: "Ejecutivo Uno" }).first().click();
 await fetch(`${CPNU}/__agregar?radicado=11001310300220260000300&actuacion=Auto%20Libra%20Mandamiento&fecha=${hoy}`, { method: "POST" });
+await p.waitForURL(/\/app\/procesos\/[0-9a-f-]+/);
+await pasarUnosMinutos(p.url());
 await p.getByRole("button", { name: "Consultar ahora" }).click();
 await visible(p.getByText("Auto Libra Mandamiento"));
 

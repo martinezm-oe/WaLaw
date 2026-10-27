@@ -6,7 +6,7 @@ import { MenuInferior, MenuLateral } from "@/components/app/navegacion";
 import { Logo } from "@/components/marca/logo";
 import { Alerta } from "@/components/ui/alerta";
 import { Button } from "@/components/ui/button";
-import { diasDePrueba, obtenerSesion } from "@/lib/sesion";
+import { diasDePrueba, obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 
@@ -34,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   const dias = diasDePrueba(organizacion);
   const enPrueba = organizacion.estado_suscripcion === "prueba";
+  const activa = organizacionActiva(organizacion);
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
@@ -59,25 +60,29 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="max-w-[50%] truncate text-xs text-muted-foreground">{organizacion.nombre}</span>
         </header>
 
-        {enPrueba && (
-          <div
-            className={
-              dias <= 3
-                ? "bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
-                : "bg-primary/5 px-4 py-2 text-center text-sm"
-            }
-          >
-            {dias > 0 ? (
-              <>
-                Te {dias === 1 ? "queda" : "quedan"} <strong>{dias} {dias === 1 ? "día" : "días"}</strong> de prueba.{" "}
-              </>
-            ) : (
-              <>Tu periodo de prueba terminó. </>
-            )}
-            <Link href="/planes" className="font-medium text-primary underline-offset-4 hover:underline">
+        {!activa ? (
+          <div role="alert" className="bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:bg-red-950 dark:text-red-100">
+            <strong>{enPrueba ? "Tu periodo de prueba terminó." : "Tu suscripción no está activa."}</strong> Walaw dejó de vigilar
+            tus procesos y no enviará avisos. Tus datos siguen guardados.{" "}
+            <Link href="/planes" className="font-medium underline underline-offset-4">
               Ver planes
             </Link>
           </div>
+        ) : (
+          enPrueba && (
+            <div
+              className={
+                dias <= 3
+                  ? "bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+                  : "bg-primary/5 px-4 py-2 text-center text-sm"
+              }
+            >
+              Te {dias === 1 ? "queda" : "quedan"} <strong>{dias} {dias === 1 ? "día" : "días"}</strong> de prueba.{" "}
+              <Link href="/planes" className="font-medium text-primary underline-offset-4 hover:underline">
+                Ver planes
+              </Link>
+            </div>
+          )
         )}
 
         <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10">{children}</main>

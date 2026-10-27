@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoConsulta, Proceso } from "@/lib/db/tipos";
 import { haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
-import { obtenerSesion } from "@/lib/sesion";
+import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 
 import { ProcesadorPendientes } from "./procesador-pendientes";
@@ -23,7 +23,7 @@ type Fila = Proceso & { responsable: { nombre: string } | null };
 
 export default async function ProcesosPage({ searchParams }: { searchParams: Promise<Filtros> }) {
   const filtros = await searchParams;
-  const { perfil } = await obtenerSesion();
+  const { perfil, organizacion } = await obtenerSesion();
   const supabase = await createClient();
   const pagina = Math.max(1, Number(filtros.pagina) || 1);
 
@@ -98,7 +98,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
         </Button>
       </Encabezado>
 
-      <ProcesadorPendientes pendientes={pendientes ?? 0} />
+      <ProcesadorPendientes pendientes={organizacionActiva(organizacion) ? (pendientes ?? 0) : 0} />
 
       {(noConsultados ?? 0) > 0 && (
         <Link

@@ -6,16 +6,22 @@ import { redirect } from "next/navigation";
 import type { Fuente, Proceso } from "@/lib/db/tipos";
 import { leerProcesosDeExcel, type ErrorFila } from "@/lib/excel";
 import { normalizarRadicado } from "@/lib/fuentes";
-import { obtenerSesion } from "@/lib/sesion";
+import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { actualizarProceso } from "@/lib/vigilancia";
 
 export type EstadoRegistro = { error?: string } | null;
 
+const SIN_SUSCRIPCION =
+  "Tu periodo de prueba terminó: Walaw no está vigilando procesos de tu bufete. Elige un plan en /planes para seguir.";
+/** Pausa mínima entre dos consultas manuales del mismo proceso (respeto con la Rama Judicial) */
+const PAUSA_CONSULTA_MANUAL_MS = 60_000;
+
 /** Registra un proceso y hace de una vez la primera consulta a la fuente. */
 export async function registrarProceso(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
-  await obtenerSesion();
+  const { organizacion } = await obtenerSesion();
+  if (!organizacionActiva(organizacion)) return { error: SIN_SUSCRIPCION };
   const radicado = normalizarRadicado(String(form.get("radicado") ?? ""));
   if (!radicado) return { error: "El radicado debe tener exactamente 23 dígitos." };
   const fuente: Fuente = form.get("fuente") === "samai" ? "samai" : "cpnu";
@@ -54,7 +60,8 @@ export type EstadoCarga = {
 
 /** Carga masiva desde la plantilla de Excel. Los procesos quedan "pendientes" de su primera consulta. */
 export async function cargarExcel(_: EstadoCarga, form: FormData): Promise<EstadoCarga> {
-  await obtenerSesion();
+  const { organizacion } = await obtenerSesion();
+  if (!organizacionActiva(organizacion)) return { error: SIN_SUSCRIPCION };
   const archivo = form.get("archivo");
   if (!(archivo instanceof File) || archivo.size === 0) return { error: "Elige el archivo de Excel." };
   if (archivo.size > 5 * 1024 * 1024) return { error: "El archivo pesa más de 5 MB." };
@@ -107,12 +114,15 @@ export async function cargarExcel(_: EstadoCarga, form: FormData): Promise<Estad
 
 /** Consulta ahora mismo un proceso (botón "Consultar ahora"). */
 export async function consultarAhora(form: FormData) {
-  await obtenerSesion();
+  const { organizacion } = await obtenerSesion();
+  if (!organizacionActiva(organizacion)) return;
   const id = String(form.get("id"));
   const supabase = await createClient();
   // Leer con la sesión del usuario: RLS garantiza que sea de su bufete
   const { data: proceso } = await supabase.from("procesos").select("*").eq("id", id).single();
   if (!proceso) return;
+  // Varios clics seguidos no deben convertirse en varias consultas a la Rama
+  if (proceso.ultima_consulta && Date.now() - new Date(proceso.ultima_consulta).getTime() < PAUSA_CONSULTA_MANUAL_MS) return;
   const completa = proceso.estado_consulta === "pendiente" || proceso.fecha_ultima_actuacion === null;
   await actualizarProceso(createAdminClient(), proceso as Proceso, { completa });
   revalidatePath(`/app/procesos/${id}`);

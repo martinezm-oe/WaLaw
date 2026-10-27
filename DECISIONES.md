@@ -179,3 +179,10 @@ Agregué un esqueleto de carga (`loading.tsx`) para toda la app y la prueba comp
 descubrió que rompía "Registrar proceso": el servidor guardaba el proceso pero el navegador se quedaba
 en "Registrando…" (interacción de Next.js 15 entre la pantalla de carga y las redirecciones de
 formularios). Se quitó. Las pantallas cargan rápido igual; los botones muestran su propio "…cargando".
+
+## D38 · Prueba vencida: decirlo claro y no consultar la Rama — 2026-10-27
+Al vencer la prueba el robot ya dejaba de vigilar, pero la app solo decía "tu prueba terminó" y seguía
+dejando consultar a mano. Riesgo: un abogado podía creer que lo seguíamos vigilando. Ahora un aviso rojo
+dice "Walaw dejó de vigilar tus procesos y no enviará avisos"; no se pueden registrar ni consultar
+procesos (los datos guardados se siguen viendo y exportando). Además, "Consultar ahora" ignora clics a
+menos de 1 minuto de la consulta anterior del mismo proceso: varios clics no son varias consultas a la Rama.
