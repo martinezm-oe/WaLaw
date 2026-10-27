@@ -31,7 +31,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    - c) **(Recomendado)** Hacer la demo solo con CPNU y decidir SAMAI después.
    Detalle en `docs/fuentes/samai.md`.
 6. **Conectar GitHub con la base de datos** — ✅ HECHO (27-oct): las 10 tablas ya existen en Supabase, todas con seguridad RLS activa (verificado por GitHub Actions). Cada cambio futuro se aplica solo.
-   - ⚠️ Recomendado: como la contraseña de la base de datos se pegó en el chat, cámbiala (Supabase → Project Settings → Database → Reset database password, solo letras y números) y actualiza el secreto `SUPABASE_DB_URL` en GitHub con la nueva.
+   - ✅ Contraseña de la base de datos cambiada y secreto actualizado (27-oct); verificado de nuevo: 10/10 tablas.
 7. **Dos ajustes de acceso en Supabase** (≈3 min) — sin esto los enlaces de los correos (confirmar cuenta, recuperar contraseña) llevan a una página equivocada.
    1. Supabase → **Authentication** → **URL Configuration**.
       - **Site URL:** la dirección de tu app en Vercel (ej. `https://walaw-xxxx.vercel.app`) → **Save**.
