@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { cupoProcesos, mensajeLimite } from "@/lib/cupos";
 import type { Fuente, Proceso } from "@/lib/db/tipos";
 import { leerProcesosDeExcel, type ErrorFila } from "@/lib/excel";
 import { normalizarRadicado } from "@/lib/fuentes";
@@ -30,6 +31,7 @@ export async function registrarProceso(_: EstadoRegistro, form: FormData): Promi
   const responsable = String(form.get("responsable") ?? "") || null;
 
   const supabase = await createClient();
+  if ((await cupoProcesos(supabase, organizacion)).disponibles === 0) return { error: mensajeLimite(organizacion, "procesos") };
   const { data: proceso, error } = await supabase
     .from("procesos")
     .insert({ radicado, fuente, alias, responsable_id: responsable })
@@ -55,6 +57,8 @@ export async function registrarProceso(_: EstadoRegistro, form: FormData): Promi
 
 export type EstadoCarga = {
   error?: string;
+  /** Aviso cuando parte del archivo no cupo en el plan */
+  limite?: string;
   creados?: number;
   omitidos?: ErrorFila[];
 } | null;
@@ -102,6 +106,17 @@ export async function cargarExcel(_: EstadoCarga, form: FormData): Promise<Estad
     nuevos.push({ radicado: f.radicado, fuente: f.fuente, alias: f.alias, responsable_id });
   }
 
+  // Solo se registran los que caben en el plan; los demás se informan como omitidos
+  const { disponibles } = await cupoProcesos(supabase, organizacion);
+  if (nuevos.length > disponibles) {
+    const sobran = nuevos.splice(disponibles);
+    const filaDe = new Map(filas.map((f) => [`${f.radicado}|${f.fuente}`, f.fila]));
+    for (const p of sobran) {
+      omitidos.push({ fila: filaDe.get(`${p.radicado}|${p.fuente}`) ?? 0, valor: p.radicado, motivo: "No cabe en tu plan." });
+    }
+    if (nuevos.length === 0) return { error: mensajeLimite(organizacion, "procesos"), omitidos };
+  }
+
   let creados = 0;
   for (let i = 0; i < nuevos.length; i += 200) {
     const { data, error } = await supabase.from("procesos").insert(nuevos.slice(i, i + 200)).select("id");
@@ -110,7 +125,8 @@ export async function cargarExcel(_: EstadoCarga, form: FormData): Promise<Estad
   }
 
   revalidatePath("/app/procesos");
-  return { creados, omitidos: omitidos.sort((a, b) => a.fila - b.fila) };
+  const limite = omitidos.some((o) => o.motivo === "No cabe en tu plan.") ? mensajeLimite(organizacion, "procesos") : undefined;
+  return { creados, omitidos: omitidos.sort((a, b) => a.fila - b.fila), limite };
 }
 
 /** Consulta ahora mismo un proceso (botón "Consultar ahora"). */
@@ -163,10 +179,12 @@ export async function borrarNota(form: FormData) {
 }
 
 export async function archivarProceso(form: FormData) {
-  await obtenerSesion();
+  const { organizacion } = await obtenerSesion();
   const id = String(form.get("id"));
   const archivar = form.get("archivar") === "1";
   const supabase = await createClient();
+  // Reactivar vuelve a ocupar un cupo del plan
+  if (!archivar && (await cupoProcesos(supabase, organizacion)).disponibles === 0) redirect(`/app/procesos/${id}?limite=1`);
   await supabase.from("procesos").update({ archivado: archivar }).eq("id", id);
   revalidatePath("/app/procesos");
   revalidatePath(`/app/procesos/${id}`);
@@ -201,7 +219,7 @@ export async function marcarAvisosLeidos(procesoId: string) {
 export type EstadoMasivo = { mensaje?: string; error?: string } | null;
 
 export async function accionMasiva(_: EstadoMasivo, form: FormData): Promise<EstadoMasivo> {
-  const { perfil } = await obtenerSesion();
+  const { perfil, organizacion } = await obtenerSesion();
   const ids = form.getAll("ids").map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x));
   const accion = String(form.get("accion") ?? "");
   if (ids.length === 0) return { error: "Selecciona al menos un proceso." };
@@ -218,6 +236,13 @@ export async function accionMasiva(_: EstadoMasivo, form: FormData): Promise<Est
     return { mensaje: responsable ? `Responsable asignado a ${n}.` : `Se quitó el responsable de ${n}.` };
   }
   if (accion === "archivar" || accion === "reactivar") {
+    if (accion === "reactivar") {
+      const { count } = await supabase.from("procesos").select("id", { count: "exact", head: true }).in("id", ids).eq("archivado", true);
+      const { disponibles } = await cupoProcesos(supabase, organizacion);
+      if ((count ?? 0) > disponibles) {
+        return { error: `Solo caben ${disponibles} procesos más en tu plan. ${mensajeLimite(organizacion, "procesos")}` };
+      }
+    }
     const { error } = await supabase.from("procesos").update({ archivado: accion === "archivar" }).in("id", ids);
     if (error) return { error: "No se pudo actualizar." };
     revalidatePath("/app/procesos");

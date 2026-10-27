@@ -24,6 +24,7 @@ correr "Reportes"              node e2e/reportes.mjs
 correr "Prueba vencida"        node e2e/suscripcion.mjs
 correr "Bufete grande (+1000)" node e2e/volumen.mjs
 correr "Panel del dueño"       node e2e/dueno.mjs
+correr "Límites del plan"      node e2e/limites.mjs
 correr "Página pública"        node e2e/landing.mjs
 correr "Auditoría (a11y, PWA)" node e2e/auditoria.mjs
 echo

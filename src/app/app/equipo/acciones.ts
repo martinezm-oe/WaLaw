@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { enviarCorreo, esc, plantillaCorreo } from "@/lib/correo";
+import { cupoUsuarios, mensajeLimite } from "@/lib/cupos";
 import { obtenerSesion } from "@/lib/sesion";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -21,6 +22,12 @@ export async function invitar(_: EstadoInvitar, form: FormData): Promise<EstadoI
   const supabase = await createClient();
   const { data: yaEsta } = await supabase.from("usuarios").select("id").ilike("email", email).maybeSingle();
   if (yaEsta) return { error: "Esa persona ya hace parte de tu bufete." };
+
+  // Una invitación pendiente al mismo correo se reemplaza: no ocupa un cupo nuevo
+  const { data: pendiente } = await supabase.from("invitaciones").select("id").ilike("email", email).is("aceptada_en", null).maybeSingle();
+  if (!pendiente && (await cupoUsuarios(supabase, organizacion)).disponibles === 0) {
+    return { error: mensajeLimite(organizacion, "usuarios") };
+  }
 
   // Si ya había una invitación pendiente para ese correo, se reemplaza por una nueva
   await supabase.from("invitaciones").delete().ilike("email", email).is("aceptada_en", null);

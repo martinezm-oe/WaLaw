@@ -213,3 +213,11 @@ prueba, suspender o "activo sin vencimiento" (para su propio bufete). La suscrip
 día pagado (`suscripcion_hasta`) y vence sola: nadie tiene que acordarse de suspender. El bufete ve un
 aviso 7 días antes. Solo ven el panel los correos de la variable `CORREOS_DUENOS` en Vercel; para
 cualquier otra persona la página no existe, y cada acción vuelve a comprobarlo en el servidor.
+
+## D43 · Límites de cada plan — 2026-10-27
+La página de planes promete "hasta X procesos / Y personas"; ahora la app lo cumple: al registrar, al
+subir Excel (entran los que caben y el resto queda como "No cabe en tu plan"), al reactivar archivados
+y al invitar. Los archivados no cuentan (no se vigilan) y las invitaciones pendientes sí apartan cupo.
+Durante la prueba gratis aplican los límites del Profesional. Los números salen de `src/lib/planes.ts`:
+si Oscar cambia los planes, los límites cambian solos. El control está en el servidor de la app (no en
+la base de datos): el peor caso de saltárselo es que un bufete vigile más procesos de los que paga.

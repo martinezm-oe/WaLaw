@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Actuacion, Nota, Proceso } from "@/lib/db/tipos";
 import { fechaCorta, fechaHora, haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
+import { mensajeLimite } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -53,9 +54,9 @@ export default async function ProcesoPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ nuevo?: string; todas?: string }>;
+  searchParams: Promise<{ nuevo?: string; todas?: string; limite?: string }>;
 }) {
-  const [{ id }, { nuevo, todas }] = await Promise.all([params, searchParams]);
+  const [{ id }, { nuevo, todas, limite }] = await Promise.all([params, searchParams]);
   const { perfil, organizacion } = await obtenerSesion();
   const activa = organizacionActiva(organizacion);
   const supabase = await createClient();
@@ -120,6 +121,11 @@ export default async function ProcesoPage({
         )}
       </div>
 
+      {limite && p.archivado && (
+        <Alerta tipo="info" className="mb-4">
+          No se pudo reactivar: {mensajeLimite(organizacion, "procesos")}
+        </Alerta>
+      )}
       {nuevo && p.estado_consulta === "ok" && (
         <Alerta tipo="exito" className="mb-4">
           Proceso registrado. Encontramos {lista.length} actuaciones. Desde ahora Walaw lo revisa cada madrugada.

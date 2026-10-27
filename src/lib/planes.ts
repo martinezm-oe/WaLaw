@@ -56,3 +56,13 @@ export const pesos = (n: number) =>
 export function precioAnual(p: Plan) {
   return p.mensual * MESES_PAGADOS_EN_ANUAL;
 }
+
+/** Durante la prueba gratuita se usan los límites del plan Profesional. */
+export const PLAN_DE_PRUEBA: Plan["id"] = "profesional";
+
+/** Cuántos procesos activos (no archivados) y cuántas personas permite el plan de un bufete. */
+export function limitesDe(plan: Plan["id"] | "prueba") {
+  const p = PLANES.find((x) => x.id === (plan === "prueba" ? PLAN_DE_PRUEBA : plan)) ?? PLANES[0];
+  return { procesos: p.procesos, usuarios: p.usuarios === "ilimitados" ? Infinity : p.usuarios, nombre: p.nombre };
+}
+
