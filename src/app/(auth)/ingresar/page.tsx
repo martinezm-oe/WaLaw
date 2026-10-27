@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Alerta } from "@/components/ui/alerta";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import { ingresar } from "../acciones";
@@ -11,9 +12,9 @@ export const metadata: Metadata = { title: "Ingresar" };
 export default async function IngresarPage({
   searchParams,
 }: {
-  searchParams: Promise<{ siguiente?: string }>;
+  searchParams: Promise<{ siguiente?: string; error?: string; eliminado?: string }>;
 }) {
-  const { siguiente } = await searchParams;
+  const { siguiente, error, eliminado } = await searchParams;
   return (
     <Card>
       <CardHeader>
@@ -21,6 +22,15 @@ export default async function IngresarPage({
         <CardDescription>Entra para ver tus procesos.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
+        {eliminado && <Alerta tipo="exito">La cuenta del bufete y todos sus datos se eliminaron.</Alerta>}
+        {error === "enlace" && (
+          <Alerta tipo="error">
+            Ese enlace ya no sirve (venció o ya se usó). Ingresa con tu contraseña o pide uno nuevo en “¿Olvidaste tu contraseña?”.
+          </Alerta>
+        )}
+        {error === "perfil" && (
+          <Alerta tipo="error">No encontramos el perfil de tu cuenta. Escríbenos para ayudarte.</Alerta>
+        )}
         <FormularioAuth
           accion={ingresar}
           ocultos={{ siguiente: siguiente ?? "/app" }}
