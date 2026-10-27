@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoConsulta, Proceso } from "@/lib/db/tipos";
 import { haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
+import { cupoProcesos } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 
@@ -26,6 +27,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
   const { perfil, organizacion } = await obtenerSesion();
   const supabase = await createClient();
   const pagina = Math.max(1, Number(filtros.pagina) || 1);
+  const cupo = await cupoProcesos(supabase, organizacion);
 
   let consulta = supabase
     .from("procesos")
@@ -80,7 +82,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
         descripcion={
           verArchivados
             ? `${total} archivados (sin vigilancia diaria)`
-            : `${total} ${total === 1 ? "proceso vigilado" : "procesos vigilados"}`
+            : `${total} ${total === 1 ? "proceso vigilado" : "procesos vigilados"} · ${cupo.usados.toLocaleString("es-CO")} de ${cupo.limite.toLocaleString("es-CO")} en tu plan`
         }
       >
         <Button variant="outline" asChild>

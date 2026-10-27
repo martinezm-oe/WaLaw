@@ -4,6 +4,7 @@ import { Encabezado } from "@/components/app/encabezado";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Invitacion, Usuario } from "@/lib/db/tipos";
+import { cupoUsuarios } from "@/lib/cupos";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 
@@ -16,9 +17,10 @@ const fecha = (s: string) =>
   new Date(s).toLocaleDateString("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" });
 
 export default async function EquipoPage() {
-  const { perfil } = await obtenerSesion();
+  const { perfil, organizacion } = await obtenerSesion();
   const esAdmin = perfil.rol === "admin";
   const supabase = await createClient();
+  const cupo = await cupoUsuarios(supabase, organizacion);
 
   const [{ data: usuarios }, { data: invitaciones }] = await Promise.all([
     supabase.from("usuarios").select("*").order("creado_en"),
@@ -29,7 +31,14 @@ export default async function EquipoPage() {
 
   return (
     <>
-      <Encabezado titulo="Equipo" descripcion="Las personas de tu bufete que usan Walaw." />
+      <Encabezado
+        titulo="Equipo"
+        descripcion={
+          Number.isFinite(cupo.limite)
+            ? `Las personas de tu bufete que usan Walaw · ${cupo.usados} de ${cupo.limite} en tu plan (incluye invitaciones pendientes).`
+            : "Las personas de tu bufete que usan Walaw."
+        }
+      />
 
       <div className="grid gap-6">
         {esAdmin && (

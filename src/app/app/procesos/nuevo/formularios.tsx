@@ -115,6 +115,7 @@ export function FormularioExcel() {
           </Link>
         </Alerta>
       )}
+      {estado?.limite && <Alerta tipo="info">{estado.limite}</Alerta>}
       {estado?.omitidos && estado.omitidos.length > 0 && (
         <div className="rounded-md border">
           <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">
