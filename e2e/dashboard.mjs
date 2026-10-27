@@ -38,6 +38,7 @@ await p.fill("#nombre", "Diana Tablero");
 await p.fill("#bufete", `Bufete Tablero ${t}`);
 await p.fill("#email", `diana.${t}@prueba.co`);
 await p.fill("#password", "ClaveSegura123");
+await p.check("input[name=acepto]");
 await p.click("button[type=submit]");
 await p.waitForURL(/\/app$/);
 esperar(await visible(p.getByText("Empieza registrando tus procesos")), "bufete sin procesos: invita a registrar");

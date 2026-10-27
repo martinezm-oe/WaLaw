@@ -31,6 +31,7 @@ await p.fill("#nombre", "Laura Procesos");
 await p.fill("#bufete", `Bufete Procesos ${t}`);
 await p.fill("#email", `laura.${t}@prueba.co`);
 await p.fill("#password", "ClaveSegura123");
+await p.check("input[name=acepto]");
 await p.click("button[type=submit]");
 await p.waitForURL(/\/app$/);
 

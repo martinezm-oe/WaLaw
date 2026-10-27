@@ -29,7 +29,7 @@ async function auditar(ruta, nombre, pagina = p) {
 }
 
 // Páginas públicas
-for (const [ruta, nombre] of [["/", "Inicio público"], ["/planes", "Planes"], ["/ingresar", "Ingresar"], ["/registro", "Registro"], ["/recuperar", "Recuperar"], ["/invitacion/inexistente", "Invitación inválida"], ["/no-existe", "404"]]) {
+for (const [ruta, nombre] of [["/", "Inicio público"], ["/planes", "Planes"], ["/ingresar", "Ingresar"], ["/registro", "Registro"], ["/recuperar", "Recuperar"], ["/privacidad", "Política de datos"], ["/terminos", "Términos"], ["/invitacion/inexistente", "Invitación inválida"], ["/no-existe", "404"]]) {
   await auditar(ruta, nombre);
 }
 
@@ -39,6 +39,7 @@ await p.fill("#nombre", "Auditoría Walaw");
 await p.fill("#bufete", `Bufete Auditoría ${t}`);
 await p.fill("#email", `audit.${t}@prueba.co`);
 await p.fill("#password", "ClaveSegura123");
+await p.check("input[name=acepto]");
 await p.click("button[type=submit]");
 await p.waitForURL(/\/app$/);
 await auditar("/app", "Inicio vacío");

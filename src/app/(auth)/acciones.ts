@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { VERSION_DOCUMENTOS } from "@/lib/legal";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { rutaSegura, urlBase } from "@/lib/url";
@@ -55,6 +56,11 @@ export async function registrar(_: EstadoFormulario, form: FormData): Promise<Es
   if (!invitacion && bufete.length < 2) return { error: "Escribe el nombre de tu bufete o firma." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Escribe un correo válido." };
   if (password.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
+  if (form.get("acepto") !== "1") {
+    return { error: "Para crear la cuenta debes aceptar los términos de uso y la política de datos." };
+  }
+  // Prueba de la autorización (Ley 1581): qué versión aceptó y cuándo. Queda guardada con la cuenta.
+  const aceptacion = { acepto_documentos: VERSION_DOCUMENTOS, acepto_en: new Date().toISOString() };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -62,7 +68,7 @@ export async function registrar(_: EstadoFormulario, form: FormData): Promise<Es
     password,
     options: {
       // Estos datos los usa la base de datos para crear el bufete o unirlo al que lo invitó
-      data: invitacion ? { nombre, invitacion } : { nombre, bufete },
+      data: invitacion ? { nombre, invitacion, ...aceptacion } : { nombre, bufete, ...aceptacion },
       emailRedirectTo: `${await urlBase()}/auth/callback?siguiente=/app`,
     },
   });

@@ -30,15 +30,41 @@ async function registrar(p, u) {
   await p.fill("#bufete", u.bufete);
   await p.fill("#email", u.email);
   await p.fill("#password", u.clave);
+  await p.check("input[name=acepto]");
   await p.click("button[type=submit]");
   await p.waitForURL(/\/app$/, { timeout: 15000 });
 }
+
+// 0. Sin aceptar términos y política de datos no se crea la cuenta
+const pSin = await nuevo();
+await pSin.goto(`${BASE}/registro`);
+await pSin.fill("#nombre", "Sin Aceptar");
+await pSin.fill("#bufete", `Bufete Sin ${sufijo}`);
+await pSin.fill("#email", `sin.${sufijo}@prueba.co`);
+await pSin.fill("#password", "ClaveSegura123");
+await pSin.click("button[type=submit]");
+await pSin.waitForTimeout(1500);
+esperar(/\/registro$/.test(pSin.url()), "sin marcar la casilla de términos no se crea la cuenta");
+esperar(await pSin.getByRole("link", { name: "política de datos" }).isVisible(), "la casilla enlaza a la política de datos");
+await pSin.goto(`${BASE}/privacidad`);
+esperar(await pSin.getByRole("heading", { name: "6. Derechos de los titulares" }).isVisible(), "la política explica los derechos (Ley 1581)");
+await pSin.goto(`${BASE}/terminos`);
+esperar(await pSin.getByText("no presta asesoría jurídica").isVisible(), "los términos aclaran que no es asesoría jurídica");
 
 // 1. Ana registra su bufete
 const pAna = await nuevo();
 await registrar(pAna, ana);
 esperar(await pAna.getByText("Hola, Ana").isVisible(), "Ana se registra y entra a /app");
 esperar(await pAna.getByText(/quedan\s+15 días/).isVisible(), "banner de 15 días de prueba");
+{
+  // La aceptación queda guardada con la cuenta (prueba de la autorización)
+  const fs = await import("node:fs");
+  const env = Object.fromEntries(fs.readFileSync(".env.local", "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+  const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}` };
+  const lista = await (await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users?per_page=1000`, { headers: H })).json();
+  const meta = lista.users.find((x) => x.email === ana.email)?.user_metadata ?? {};
+  esperar(/^\d{4}-\d{2}-\d{2}$/.test(meta.acepto_documentos ?? "") && !!meta.acepto_en, "se guarda qué versión de los documentos aceptó y cuándo");
+}
 
 // 2. Salir y volver a entrar
 await pAna.goto(`${BASE}/app/ajustes`);
@@ -70,6 +96,7 @@ esperar(await pCarla.getByText(`Únete a ${ana.bufete}`).waitFor().then(() => tr
 esperar((await pCarla.inputValue("#email")) === carla.email, "el correo viene puesto y no se puede cambiar");
 await pCarla.fill("#nombre", carla.nombre);
 await pCarla.fill("#password", carla.clave);
+await pCarla.check("input[name=acepto]");
 await pCarla.click("button[type=submit]");
 await pCarla.waitForURL(/\/app$/, { timeout: 15000 });
 await pCarla.goto(`${BASE}/app/equipo`);

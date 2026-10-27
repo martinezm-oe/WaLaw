@@ -50,6 +50,7 @@ await p.fill("#nombre", "Mario Detalle");
 await p.fill("#bufete", `Bufete Detalle ${t}`);
 await p.fill("#email", `mario.${t}@prueba.co`);
 await p.fill("#password", "ClaveSegura123");
+await p.check("input[name=acepto]");
 await p.click("button[type=submit]");
 await p.waitForURL(/\/app$/);
 
