@@ -48,6 +48,10 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 
 11. **Activar tu Panel del dueño** (2 min) — en Vercel → *Environment Variables* → agrega `CORREOS_DUENOS` (tipo **Config**, Production y Preview) con el correo con el que entras a Walaw → *Redeploy*. Luego en la app aparece **Panel del dueño** en el menú: ahí deja tu propio bufete como **Activo sin vencimiento**.
 
+12. **Prueba con un abogado** — cuando estés con tu papá, sigue `docs/guia-prueba-con-abogado.md` (≈45 min) y cuéntame lo que encuentren.
+
+> Nota para más adelante: el plan gratis de Resend permite 100 correos al día. Con más de ~80 abogados recibiendo el correo diario hará falta su plan pago (≈20 USD/mes).
+
 ## Tabla de features
 
 | Feature | Estado | Rama | Notas |
