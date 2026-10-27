@@ -41,7 +41,10 @@ jobs:
             echo "::warning::Falta el secreto SUPABASE_DB_URL: las migraciones NO se aplicaron en Supabase."
             exit 0
           fi
-          npx -y supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --yes
+          npx -y supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --yes || {
+            echo "::error::No se pudo conectar a Supabase. Revisa el secreto SUPABASE_DB_URL: ¿la contraseña es la actual (sin corchetes)? ¿Es la dirección del Session pooler?"
+            exit 1
+          }
 
       - name: Verificar que las tablas existen en Supabase
         if: env.SUPABASE_DB_URL != ''
