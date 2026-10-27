@@ -41,3 +41,14 @@ jobs:
             exit 0
           fi
           npx -y supabase@2 db push --db-url "$SUPABASE_DB_URL" --include-all --yes
+
+      - name: Verificar que las tablas existen en Supabase
+        if: env.SUPABASE_DB_URL != ''
+        run: |
+          sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tA -c "
+            select 'tabla: ' || tablename || case when rowsecurity then ' (RLS activo)' else ' (SIN RLS)' end
+              from pg_tables where schemaname = 'public' order by tablename;"
+          N=$(psql "$SUPABASE_DB_URL" -tA -c "select count(*) from pg_tables where schemaname='public' and tablename in ('organizaciones','usuarios','invitaciones','procesos','actuaciones','notificaciones','notas','consultas_log','solicitudes_demo','robot_ejecuciones')")
+          echo "Tablas de Walaw encontradas: $N de 10"
+          [ "$N" = "10" ] || { echo "::error::Faltan tablas en Supabase"; exit 1; }
