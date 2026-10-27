@@ -45,8 +45,12 @@ jobs:
 
       - name: Verificar que las tablas existen en Supabase
         if: env.SUPABASE_DB_URL != ''
+        timeout-minutes: 2
+        env:
+          PGCONNECT_TIMEOUT: "15"
+        # psql ya viene instalado en ubuntu-latest (instalarlo con apt se quedaba colgado)
         run: |
-          sudo apt-get install -y -qq postgresql-client >/dev/null 2>&1 || true
+          echo "Conectando a Supabase con $(psql --version)"
           psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -tA -c "
             select 'tabla: ' || tablename || case when rowsecurity then ' (RLS activo)' else ' (SIN RLS)' end
               from pg_tables where schemaname = 'public' order by tablename;"
