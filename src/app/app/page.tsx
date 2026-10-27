@@ -11,6 +11,7 @@ import type { Proceso } from "@/lib/db/tipos";
 import { haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
 import { inicioDelDiaBogota } from "@/lib/robot-tiempo";
 import { obtenerSesion } from "@/lib/sesion";
+import { todasLasFilas } from "@/lib/supabase/paginar";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -72,14 +73,20 @@ export default async function InicioPage() {
 
   const [{ data: procesosData }, { data: usuarios }, { count: nuevasHoy }, { count: nuevasSemana }, { data: fechas }] =
     await Promise.all([
-      supabase
-        .from("procesos")
-        .select("id, alias, radicado, despacho, responsable_id, fuente, fecha_ultima_actuacion, estado_consulta, ultimo_cambio")
-        .eq("archivado", false),
+      todasLasFilas((desde, hasta) =>
+        supabase
+          .from("procesos")
+          .select("id, alias, radicado, despacho, responsable_id, fuente, fecha_ultima_actuacion, estado_consulta, ultimo_cambio")
+          .eq("archivado", false)
+          .order("id")
+          .range(desde, hasta)
+      ),
       supabase.from("usuarios").select("id, nombre").order("nombre"),
       supabase.from("actuaciones").select("id", { count: "exact", head: true }).eq("es_nueva", true).gte("creada_en", hoy.toISOString()),
       supabase.from("actuaciones").select("id", { count: "exact", head: true }).eq("es_nueva", true).gte("creada_en", hace7.toISOString()),
-      supabase.from("actuaciones").select("fecha").gte("fecha", primerLunes).limit(20_000),
+      todasLasFilas((desde, hasta) =>
+        supabase.from("actuaciones").select("fecha").gte("fecha", primerLunes).order("id").range(desde, hasta)
+      ),
     ]);
 
   const procesos = (procesosData ?? []) as Pick<

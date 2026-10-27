@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { correoConfigurado, enviarCorreosEnLote, esc, plantillaCorreo, type Correo } from "@/lib/correo";
 import { radicadoLegible, titulo } from "@/lib/formato";
+import { todasLasFilas } from "@/lib/supabase/paginar";
 
 import { urlApp } from "./diario";
 
@@ -37,12 +38,20 @@ export async function enviarResumenesSemanales(db: SupabaseClient): Promise<{ en
   const hace30dias = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10);
 
   const [{ data: usuarios }, { data: procesos }, { data: nuevas }] = await Promise.all([
-    db.from("usuarios").select("id, organizacion_id, nombre, email, rol, recibir_correos"),
-    db
-      .from("procesos")
-      .select("id, organizacion_id, alias, radicado, despacho, responsable_id, estado_consulta, fecha_ultima_actuacion")
-      .eq("archivado", false),
-    db.from("actuaciones").select("proceso_id").eq("es_nueva", true).gte("creada_en", haceUnaSemana).limit(50_000),
+    todasLasFilas((desde, hasta) =>
+      db.from("usuarios").select("id, organizacion_id, nombre, email, rol, recibir_correos").order("id").range(desde, hasta)
+    ),
+    todasLasFilas((desde, hasta) =>
+      db
+        .from("procesos")
+        .select("id, organizacion_id, alias, radicado, despacho, responsable_id, estado_consulta, fecha_ultima_actuacion")
+        .eq("archivado", false)
+        .order("id")
+        .range(desde, hasta)
+    ),
+    todasLasFilas((desde, hasta) =>
+      db.from("actuaciones").select("proceso_id").eq("es_nueva", true).gte("creada_en", haceUnaSemana).order("id").range(desde, hasta)
+    ),
   ]);
 
   const porProceso = new Map<string, number>();

@@ -1,5 +1,6 @@
 import { exportarRegistro, type FilaRegistro } from "@/lib/excel";
 import { obtenerSesion } from "@/lib/sesion";
+import { todasLasFilas } from "@/lib/supabase/paginar";
 import { createClient } from "@/lib/supabase/server";
 
 import { descargaExcel } from "../descarga";
@@ -9,12 +10,15 @@ export async function GET() {
   const supabase = await createClient();
   const [{ data: usuarios }, { data: procesos }] = await Promise.all([
     supabase.from("usuarios").select("id, nombre, email, rol").order("nombre"),
-    supabase
-      .from("procesos")
-      .select("radicado, alias, despacho, fecha_ultima_actuacion, estado_consulta, responsable_id")
-      .eq("archivado", false)
-      .order("radicado")
-      .limit(20_000),
+    todasLasFilas((desde, hasta) =>
+      supabase
+        .from("procesos")
+        .select("radicado, alias, despacho, fecha_ultima_actuacion, estado_consulta, responsable_id")
+        .eq("archivado", false)
+        .order("radicado")
+        .order("id")
+        .range(desde, hasta)
+    ),
   ]);
   const aFila = (p: NonNullable<typeof procesos>[number]) => ({
     radicado: p.radicado,

@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 
 import { exportarActuaciones } from "@/lib/excel";
 import { obtenerSesion } from "@/lib/sesion";
+import { todasLasFilas } from "@/lib/supabase/paginar";
 import { createClient } from "@/lib/supabase/server";
 
 import { descargaExcel } from "../descarga";
@@ -21,17 +22,19 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
   const { perfil } = await obtenerSesion();
-  let q = supabase
-    .from("actuaciones")
-    .select(
-      "fecha, actuacion, anotacion, fecha_inicio_termino, fecha_fin_termino, creada_en, proceso:procesos!inner(radicado, alias, despacho, responsable_id, responsable:usuarios(nombre))"
-    )
-    .gte("fecha", desde)
-    .lte("fecha", hasta)
-    .order("fecha", { ascending: false })
-    .limit(50_000);
-  if (soloMios) q = q.eq("proceso.responsable_id", perfil.id);
-  const { data } = await q;
+  const { data } = await todasLasFilas((inicio, fin) => {
+    let q = supabase
+      .from("actuaciones")
+      .select(
+        "fecha, actuacion, anotacion, fecha_inicio_termino, fecha_fin_termino, creada_en, proceso:procesos!inner(radicado, alias, despacho, responsable_id, responsable:usuarios(nombre))"
+      )
+      .gte("fecha", desde)
+      .lte("fecha", hasta)
+      .order("fecha", { ascending: false })
+      .order("id");
+    if (soloMios) q = q.eq("proceso.responsable_id", perfil.id);
+    return q.range(inicio, fin);
+  });
 
   type P = { radicado: string; alias: string | null; despacho: string | null; responsable: { nombre: string } | null };
   const filas = (data ?? []).map((a) => {

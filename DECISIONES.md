@@ -192,3 +192,9 @@ Revisando el código encontré que la regla de seguridad de `procesos` dejaba qu
 bufete, llamando a Supabase directamente (sin la app), eliminara procesos o cambiara datos que trae la
 Rama (estado, despacho). Ahora la base de datos solo deja eliminar al admin, y desde la app solo se
 pueden escribir alias, responsable y archivado; lo demás lo escribe únicamente el robot.
+
+## D40 · Leer en bloques de 1000 (límite de Supabase) — 2026-10-27
+Supabase entrega máximo 1000 filas por consulta aunque se pidan más. Con una prueba de un bufete de
+1.100 procesos y 1.500 actuaciones confirmé que los Excel y el tablero se cortaban en 1000 sin avisar, y
+que el resumen semanal (que lee todos los bufetes juntos) dejaría bufetes por fuera al crecer Walaw.
+Ahora esas lecturas se hacen en bloques de 1000 (`src/lib/supabase/paginar.ts`) hasta traer todo.

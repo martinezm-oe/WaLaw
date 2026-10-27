@@ -8,6 +8,7 @@ import { leerProcesosDeExcel, type ErrorFila } from "@/lib/excel";
 import { normalizarRadicado } from "@/lib/fuentes";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { todasLasFilas } from "@/lib/supabase/paginar";
 import { createClient } from "@/lib/supabase/server";
 import { actualizarProceso } from "@/lib/vigilancia";
 
@@ -75,7 +76,7 @@ export async function cargarExcel(_: EstadoCarga, form: FormData): Promise<Estad
   const supabase = await createClient();
   const [{ data: usuarios }, { data: existentes }] = await Promise.all([
     supabase.from("usuarios").select("id, email"),
-    supabase.from("procesos").select("radicado, fuente"),
+    todasLasFilas((desde, hasta) => supabase.from("procesos").select("radicado, fuente").order("id").range(desde, hasta)),
   ]);
   const porCorreo = new Map((usuarios ?? []).map((u) => [String(u.email).toLowerCase(), u.id as string]));
   const yaEstan = new Set((existentes ?? []).map((p) => `${p.radicado}|${p.fuente}`));
