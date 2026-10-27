@@ -15,6 +15,8 @@ export function Pie() {
           <Link href="/#demo" className="hover:text-foreground">Solicitar demo</Link>
           <Link href="/ingresar" className="hover:text-foreground">Ingresar</Link>
           <Link href="/registro" className="hover:text-foreground">Crear cuenta</Link>
+          <Link href="/terminos" className="hover:text-foreground">Términos de uso</Link>
+          <Link href="/privacidad" className="hover:text-foreground">Tratamiento de datos</Link>
         </nav>
         <p className="text-xs text-muted-foreground sm:col-span-2">
           © {new Date().getFullYear()} Walaw · Colombia. Walaw consulta fuentes públicas de la Rama Judicial; no reemplaza la revisión

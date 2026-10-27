@@ -25,6 +25,7 @@ await p.fill("#nombre", "Rosa Reportes");
 await p.fill("#bufete", `Bufete Reportes ${t}`);
 await p.fill("#email", `rosa.${t}@prueba.co`);
 await p.fill("#password", "ClaveSegura123");
+await p.check("input[name=acepto]");
 await p.click("button[type=submit]");
 await p.waitForURL(/\/app$/);
 for (const [r, alias] of [["05001310300820190045000", "Pertenencia"], ["11001310300120200012300", "Ejecutivo"]]) {

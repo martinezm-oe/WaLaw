@@ -44,6 +44,8 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 9. **(Opcional) Recibir aviso de cada solicitud de demo por correo** — en Vercel agrega `CORREO_AVISOS_WALAW` = tu correo (requiere Resend).
    Mientras tanto, las solicitudes se ven en Supabase → *Table Editor* → `solicitudes_demo`.
 
+10. **Datos para la política de datos y los términos** (2 min) — dime en el chat: nombre completo o razón social, cédula o NIT, ciudad y dirección, y un correo para consultas de datos personales. Hoy aparecen como "pendiente de completar" en `/privacidad` y `/terminos`. Idealmente, que un abogado (¡tú!) revise esos dos textos.
+
 ## Tabla de features
 
 | Feature | Estado | Rama | Notas |

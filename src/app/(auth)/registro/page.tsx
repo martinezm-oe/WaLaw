@@ -30,6 +30,7 @@ export default function RegistroPage() {
               ayuda: "Mínimo 8 caracteres.",
             },
           ]}
+          pedirAceptacion
           boton="Crear cuenta"
           botonCargando="Creando cuenta…"
         />

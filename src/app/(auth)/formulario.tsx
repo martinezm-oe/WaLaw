@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 
 import { Alerta } from "@/components/ui/alerta";
@@ -28,12 +29,15 @@ export function FormularioAuth({
   ocultos = {},
   boton,
   botonCargando,
+  pedirAceptacion = false,
 }: {
   accion: (estado: EstadoFormulario, form: FormData) => Promise<EstadoFormulario>;
   campos: Campo[];
   ocultos?: Record<string, string>;
   boton: string;
   botonCargando: string;
+  /** Casilla obligatoria para aceptar términos y política de datos (registro e invitación) */
+  pedirAceptacion?: boolean;
 }) {
   // React limpia el formulario después de enviarlo: guardamos lo escrito (menos contraseñas)
   // para no obligar a la persona a escribir todo de nuevo si hubo un error.
@@ -72,6 +76,22 @@ export function FormularioAuth({
           {c.ayuda && <p className="text-xs text-muted-foreground">{c.ayuda}</p>}
         </div>
       ))}
+      {pedirAceptacion && (
+        <label className="flex items-start gap-2 text-sm">
+          <input type="checkbox" name="acepto" value="1" required className="mt-0.5 size-4 shrink-0 accent-primary" />
+          <span>
+            Acepto los{" "}
+            <Link href="/terminos" target="_blank" className="font-medium text-primary underline-offset-4 hover:underline">
+              términos de uso
+            </Link>{" "}
+            y autorizo el tratamiento de mis datos según la{" "}
+            <Link href="/privacidad" target="_blank" className="font-medium text-primary underline-offset-4 hover:underline">
+              política de datos
+            </Link>
+            .
+          </span>
+        </label>
+      )}
       {estado?.error && <Alerta tipo="error">{estado.error}</Alerta>}
       <Button type="submit" size="lg" disabled={cargando}>
         {cargando ? botonCargando : boton}

@@ -55,6 +55,7 @@ export default async function InvitacionPage({ params }: { params: Promise<{ tok
         <FormularioAuth
           accion={registrar}
           ocultos={{ invitacion: token }}
+          pedirAceptacion
           campos={[
             { nombre: "nombre", etiqueta: "Tu nombre", autoComplete: "name" },
             { nombre: "email", etiqueta: "Correo", tipo: "email", valor: info.email, soloLectura: true },

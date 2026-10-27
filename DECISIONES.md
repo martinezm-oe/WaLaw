@@ -198,3 +198,10 @@ Supabase entrega máximo 1000 filas por consulta aunque se pidan más. Con una p
 1.100 procesos y 1.500 actuaciones confirmé que los Excel y el tablero se cortaban en 1000 sin avisar, y
 que el resumen semanal (que lee todos los bufetes juntos) dejaría bufetes por fuera al crecer Walaw.
 Ahora esas lecturas se hacen en bloques de 1000 (`src/lib/supabase/paginar.ts`) hasta traer todo.
+
+## D41 · Política de datos y términos, con aceptación guardada — 2026-10-27
+La Ley 1581 de 2012 exige informar cómo se tratan los datos y poder probar la autorización. Se crearon
+`/privacidad` y `/terminos` y una casilla obligatoria al registrarse (también al aceptar invitaciones);
+la cuenta guarda qué versión aceptó y cuándo. Los datos del responsable (nombre, cédula/NIT, dirección,
+correo) se muestran como "pendiente de completar" hasta que Oscar los dé: no se inventan. Los textos
+son una base sólida, pero conviene que un abogado los revise antes de cobrar al primer bufete.
