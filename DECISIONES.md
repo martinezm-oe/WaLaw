@@ -221,3 +221,9 @@ y al invitar. Los archivados no cuentan (no se vigilan) y las invitaciones pendi
 Durante la prueba gratis aplican los límites del Profesional. Los números salen de `src/lib/planes.ts`:
 si Oscar cambia los planes, los límites cambian solos. El control está en el servidor de la app (no en
 la base de datos): el peor caso de saltárselo es que un bufete vigile más procesos de los que paga.
+
+## D44 · Versiones corregidas de dos sub-librerías — 2026-10-27
+`npm audit` marcaba fallas conocidas en `postcss` (dentro de Next.js, solo se usa al publicar con
+nuestros propios estilos) y en `uuid` (dentro de ExcelJS). El riesgo real era bajo, pero se forzaron las
+versiones corregidas con `overrides` en package.json, sin cambiar de versión mayor de Next.js (eso sí
+cambiaría el stack). Resultado: 0 vulnerabilidades en producción y las 16 pruebas pasan.
