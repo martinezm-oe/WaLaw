@@ -62,8 +62,8 @@ export default function TerminosPage() {
 
       <h2>5. Información del bufete</h2>
       <p>
-        La información que el bufete registra es suya. Puede descargarla en Excel desde la sección de reportes y pedir la
-        eliminación de su cuenta en cualquier momento escribiendo a{" "}
+        La información que el bufete registra es suya. Puede descargarla en Excel desde la sección de reportes. El administrador
+        puede eliminar la cuenta del bufete con todos sus datos desde Ajustes, o pedirlo escribiendo a{" "}
         {RESPONSABLE.correo ? <a href={`mailto:${RESPONSABLE.correo}`}>{RESPONSABLE.correo}</a> : <Dato valor={null} />}.
       </p>
 

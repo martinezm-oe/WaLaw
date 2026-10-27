@@ -227,3 +227,9 @@ la base de datos): el peor caso de saltárselo es que un bufete vigile más proc
 nuestros propios estilos) y en `uuid` (dentro de ExcelJS). El riesgo real era bajo, pero se forzaron las
 versiones corregidas con `overrides` en package.json, sin cambiar de versión mayor de Next.js (eso sí
 cambiaría el stack). Resultado: 0 vulnerabilidades en producción y las 16 pruebas pasan.
+
+## D45 · El admin puede eliminar el bufete — 2026-10-27
+Derecho de supresión (Ley 1581): en Ajustes, el administrador puede borrar el bufete con todos sus datos y
+las cuentas de su equipo. Para evitar accidentes hay que escribir el nombre exacto del bufete y se
+recomienda descargar antes los reportes. De paso, la pantalla de ingreso ahora explica cuando un enlace
+del correo (recuperar contraseña) ya venció, en vez de no decir nada.

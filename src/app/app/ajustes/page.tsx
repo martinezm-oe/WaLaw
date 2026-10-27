@@ -10,7 +10,7 @@ import { esDueno } from "@/lib/dueno";
 import { fechaCorta } from "@/lib/formato";
 import { diasDePrueba, obtenerSesion } from "@/lib/sesion";
 
-import { FormularioBufete, FormularioPerfil } from "./formularios";
+import { EliminarBufete, FormularioBufete, FormularioPerfil } from "./formularios";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -46,6 +46,18 @@ export default async function AjustesPage() {
             </CardHeader>
             <CardContent>
               <FormularioBufete nombre={organizacion.nombre} />
+            </CardContent>
+          </Card>
+        )}
+
+        {perfil.rol === "admin" && (
+          <Card className="border-red-200 dark:border-red-900">
+            <CardHeader>
+              <CardTitle>Eliminar el bufete</CardTitle>
+              <CardDescription>Borra la cuenta del bufete y todos sus datos.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <EliminarBufete nombre={organizacion.nombre} />
             </CardContent>
           </Card>
         )}

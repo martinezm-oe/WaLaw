@@ -124,8 +124,8 @@ export default function PrivacidadPage() {
       <p>
         Walaw usa conexiones cifradas, contraseñas cifradas y controles de acceso en la base de datos para que cada bufete vea solo
         su información. Los datos se conservan mientras la cuenta esté activa y durante el tiempo necesario para cumplir las
-        finalidades descritas y las obligaciones legales. Puedes pedir la eliminación de tu cuenta escribiendo al correo de
-        contacto.
+        finalidades descritas y las obligaciones legales. El administrador del bufete puede eliminar la cuenta del bufete con
+        todos sus datos en cualquier momento desde <strong>Ajustes</strong>; también puedes pedirlo al correo de contacto.
       </p>
 
       <h2>9. Cambios a esta política</h2>
