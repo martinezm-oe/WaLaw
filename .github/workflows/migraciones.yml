@@ -1,6 +1,7 @@
 # Base de datos: prueba las migraciones en un Postgres desechable y, si pasan,
 # las aplica en Supabase. Así Oscar nunca tiene que pegar SQL a mano.
 # Requiere el secreto SUPABASE_DB_URL (ver PROGRESO.md). Sin él, solo prueba.
+# Para volver a aplicar a mano: Actions → "Base de datos (migraciones)" → Run workflow (rama develop).
 name: Base de datos (migraciones)
 
 on:
