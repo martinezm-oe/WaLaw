@@ -186,3 +186,9 @@ dejando consultar a mano. Riesgo: un abogado podía creer que lo seguíamos vigi
 dice "Walaw dejó de vigilar tus procesos y no enviará avisos"; no se pueden registrar ni consultar
 procesos (los datos guardados se siguen viendo y exportando). Además, "Consultar ahora" ignora clics a
 menos de 1 minuto de la consulta anterior del mismo proceso: varios clics no son varias consultas a la Rama.
+
+## D39 · La base de datos aplica los mismos permisos que la app — 2026-10-27
+Revisando el código encontré que la regla de seguridad de `procesos` dejaba que cualquier miembro del
+bufete, llamando a Supabase directamente (sin la app), eliminara procesos o cambiara datos que trae la
+Rama (estado, despacho). Ahora la base de datos solo deja eliminar al admin, y desde la app solo se
+pueden escribir alias, responsable y archivado; lo demás lo escribe únicamente el robot.
