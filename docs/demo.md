@@ -17,6 +17,10 @@
    Alternativa: plantilla de Excel → carga masiva.
    Extra: Procesos → **¿Cuáles me faltan?** → pegar la lista del bufete → ver cuáles no están → "Registrar los que faltan".
 3. **Ver actuaciones** (2 min): abrir un proceso → línea de tiempo, partes, términos, notas internas.
+   En **Fuentes vigiladas** activa **Publicaciones procesales**: Walaw busca en los estados del despacho los
+   documentos con el número del proceso y los muestra con **Abrir documento** (el PDF oficial de la Rama).
+   Ojo: ese portal es lento en horas de oficina; actívalo en uno o dos procesos **antes** de la demo
+   (o la noche anterior: el robot lo revisa de madrugada). No todos los despachos nombran sus documentos con el radicado.
 4. **Notificación** (1 min): muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
    que llega antes de las 8:00 a. m. con solo lo nuevo).
 5. **Tablero** (1 min): cifras, gráfica semanal, procesos por abogado. Toca **Tu semana**: cambios recibidos,
