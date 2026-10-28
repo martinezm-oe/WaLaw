@@ -72,6 +72,10 @@ async function entrar(email, ancho = 1280) {
   await p.fill("#password", "ClaveSegura123");
   await p.click("button[type=submit]");
   await p.waitForURL(/\/app$/);
+  // La primera vez aparece el recorrido de bienvenida (e2e/bienvenida.mjs lo prueba): se cierra para seguir
+  if (await p.getByRole("dialog", { name: "Bienvenido a Walaw" }).waitFor({ timeout: 3000 }).then(() => true, () => false)) {
+    await p.keyboard.press("Escape");
+  }
   return p;
 }
 

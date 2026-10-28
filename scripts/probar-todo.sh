@@ -32,6 +32,7 @@ correr "Monitor de consultas"  node e2e/consultas.mjs
 correr "Prueba vencida"        node e2e/suscripcion.mjs
 correr "Bufete grande (+1000)" node e2e/volumen.mjs
 correr "Panel del dueño"       node e2e/dueno.mjs
+correr "Bienvenida y llamadas" node e2e/bienvenida.mjs
 correr "Límites del plan"      node e2e/limites.mjs
 correr "Eliminar bufete"       node e2e/eliminar.mjs
 correr "Celular (nombres largos)" node e2e/movil.mjs

@@ -74,3 +74,14 @@ export async function suspender(form: FormData) {
   await db.from("organizaciones").update({ estado_suscripcion: "vencida" }).eq("id", String(form.get("id")));
   revalidatePath("/app/dueno");
 }
+
+/** "¿Te llamamos?": marca la solicitud como atendida (o la vuelve a dejar pendiente). */
+export async function marcarLlamada(form: FormData) {
+  const db = await soloDueno();
+  const atendida = form.get("atendida") === "1";
+  await db
+    .from("solicitudes_llamada")
+    .update({ atendida_en: atendida ? new Date().toISOString() : null })
+    .eq("id", String(form.get("id")));
+  revalidatePath("/app/dueno");
+}

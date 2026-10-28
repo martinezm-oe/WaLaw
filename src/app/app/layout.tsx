@@ -1,8 +1,10 @@
 import { LogOut } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { salir } from "@/app/(auth)/acciones";
 import { MenuInferior, MenuLateral } from "@/components/app/navegacion";
+import { Recorrido } from "@/components/app/recorrido";
 import { Logo } from "@/components/marca/logo";
 import { Alerta } from "@/components/ui/alerta";
 import { Button } from "@/components/ui/button";
@@ -100,6 +102,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </div>
 
       <MenuInferior noLeidas={noLeidas ?? 0} />
+      <Suspense fallback={null}>
+        <Recorrido primeraVez={perfil.bienvenida_vista_en === null} />
+      </Suspense>
     </div>
   );
 }

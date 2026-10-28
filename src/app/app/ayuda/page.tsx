@@ -3,6 +3,11 @@ import Link from "next/link";
 
 import { Encabezado } from "@/components/app/encabezado";
 import { EstadoProceso } from "@/components/app/estado-proceso";
+import { fechaCorta } from "@/lib/formato";
+import { obtenerSesion } from "@/lib/sesion";
+import { createClient } from "@/lib/supabase/server";
+
+import { TeLlamamos } from "./te-llamamos";
 
 export const metadata: Metadata = { title: "Ayuda" };
 
@@ -209,6 +214,10 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Me pueden ayudar por teléfono?",
+        r: "Sí. Arriba en esta página, en “¿Te llamamos?”, deja tu número y el horario que prefieras. Te llamamos para ayudarte a cargar tus procesos o resolver dudas, normalmente el mismo día hábil.",
+      },
+      {
         p: "¿Cómo elimino la cuenta del bufete?",
         r: "El administrador puede hacerlo en Ajustes → Eliminar el bufete. Se borran todos los datos y las cuentas del equipo; descarga antes los reportes si quieres conservar algo.",
       },
@@ -216,10 +225,32 @@ const TEMAS: Tema[] = [
   },
 ];
 
-export default function AyudaPage() {
+export default async function AyudaPage() {
+  const { userId } = await obtenerSesion();
+  const supabase = await createClient();
+  // Si ya pidió una llamada que no se ha atendido, se le recuerda (sin impedir pedir otra)
+  const { data: pendiente } = await supabase
+    .from("solicitudes_llamada")
+    .select("creada_en")
+    .eq("usuario_id", userId)
+    .is("atendida_en", null)
+    .order("creada_en", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   return (
     <>
       <Encabezado titulo="Ayuda" descripcion="Respuestas rápidas sobre cómo funciona Walaw." />
+      <div className="mb-8 grid max-w-3xl gap-3">
+        <section id="llamada" className="scroll-mt-6" aria-label="¿Te llamamos?">
+          <TeLlamamos pendiente={pendiente ? fechaCorta(pendiente.creada_en) : null} />
+        </section>
+        <p className="text-sm">
+          <Link href="/app?recorrido=1" className="font-medium text-primary underline-offset-4 hover:underline">
+            Ver otra vez el recorrido de bienvenida
+          </Link>
+        </p>
+      </div>
       <nav aria-label="Temas de ayuda" className="mb-6 flex flex-wrap gap-2">
         {TEMAS.map((t) => (
           <a key={t.id} href={`#${t.id}`} className="rounded-full border px-3 py-1 text-sm hover:bg-accent">
