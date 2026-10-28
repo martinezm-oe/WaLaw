@@ -139,6 +139,7 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
         }
 
         const crudas: CpnuActuacion[] = [];
+        let historialIncompleto = false;
         for (const entrada of ordenadas.filter((e) => !e.esPrivado)) {
           const maxPaginas = opciones.completa ? MAX_PAGINAS : 1;
           for (let pagina = 1; pagina <= maxPaginas; pagina++) {
@@ -158,6 +159,7 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
             }
             crudas.push(...r.actuaciones);
             if (pagina >= (r.paginacion?.cantidadPaginas ?? 1)) break;
+            if (pagina === maxPaginas && opciones.completa) historialIncompleto = true;
           }
         }
 
@@ -178,7 +180,7 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
             .sort((a, b) => (b.fecha ?? "").localeCompare(a.fecha ?? ""))
         );
 
-        return { estado: "ok", datos, actuaciones, ...fin() };
+        return { estado: "ok", datos, actuaciones, historialIncompleto, ...fin() };
       } catch (err) {
         const mensaje =
           err instanceof FormatoInesperado

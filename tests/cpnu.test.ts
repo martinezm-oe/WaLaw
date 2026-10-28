@@ -130,6 +130,18 @@ describe("utilidades", () => {
     expect(h1.hash).not.toBe(h2.hash);
   });
 
+  it("historial larguísimo: carga las 600 más recientes y avisa que está incompleto", async () => {
+    estado.procesos[RADICADO].actuaciones = actuacionesDeEjemplo(650);
+    const r = await conector().consultarProceso(RADICADO, { completa: true });
+    expect(r.estado === "ok" && r.actuaciones.length).toBe(600);
+    expect(r.estado === "ok" && r.historialIncompleto).toBe(true);
+  });
+
+  it("historial normal: no se marca como incompleto", async () => {
+    const r = await conector().consultarProceso(RADICADO, { completa: true });
+    expect(r.estado === "ok" && r.historialIncompleto).toBe(false);
+  });
+
   describe("si la Rama cambia el formato, no se finge que todo está bien", () => {
     for (const formato of ["busqueda-renombrada", "actuaciones-renombradas", "campos-renombrados", "lista-vacia"] as const) {
       it(`${formato}: queda como error con un motivo claro`, async () => {

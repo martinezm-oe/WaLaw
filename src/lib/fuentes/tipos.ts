@@ -42,6 +42,8 @@ export type ResultadoConsulta =
       estado: "ok";
       datos: DatosProceso;
       actuaciones: ActuacionFuente[];
+      /** Carga completa que no trajo todo el historial (proceso con más actuaciones que el máximo) */
+      historialIncompleto?: boolean;
       llamadas: number;
       duracionMs: number;
     }

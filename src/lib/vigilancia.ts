@@ -128,6 +128,7 @@ export async function actualizarProceso(
         intentos_fallidos: 0,
         ultima_consulta: ahora,
         robot_reservado_hasta: null,
+        ...(opciones.completa ? { historial_incompleto: Boolean(r.historialIncompleto) } : {}),
         // "Último cambio" = cuando Walaw detectó algo nuevo (la carga inicial no cuenta)
         ...(nuevas > 0 ? { ultimo_cambio: ahora } : {}),
       })
