@@ -1,9 +1,11 @@
-import { BellOff, CheckCheck } from "lucide-react";
+import { BellOff, CheckCheck, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Encabezado } from "@/components/app/encabezado";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { fechaCorta, radicadoLegible, titulo } from "@/lib/formato";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -21,40 +23,79 @@ type Aviso = {
   actuacion: { fecha: string | null; actuacion: string; anotacion: string | null } | null;
 };
 
-function diaDe(iso: string) {
-  const d = new Date(iso);
-  const hoy = new Date();
-  const ayer = new Date(Date.now() - 86_400_000);
+const SELECT_AVISO =
+  "id, leida, creada_en, proceso:procesos(id, alias, radicado, despacho), actuacion:actuaciones(fecha, actuacion, anotacion)";
+const MAX_AVISOS = 200;
+
+/** Hoy / Ayer / Anteriores, en hora de Bogotá */
+function grupoDe(iso: string, ahora = new Date()) {
   const k = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
-  if (k(d) === k(hoy)) return "Hoy";
-  if (k(d) === k(ayer)) return "Ayer";
-  const t = d.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Bogota" });
-  return t.charAt(0).toUpperCase() + t.slice(1);
+  const d = k(new Date(iso));
+  if (d === k(ahora)) return "Hoy";
+  if (d === k(new Date(ahora.getTime() - 86_400_000))) return "Ayer";
+  return "Anteriores";
 }
 
-export default async function AvisosPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
-  const { ver } = await searchParams;
+/** Quita lo que rompería el filtro de la base de datos (comas, paréntesis, comodines). */
+function limpiarBusqueda(q: string) {
+  return q.replace(/[,()*%\\:"]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+export default async function AvisosPage({ searchParams }: { searchParams: Promise<{ ver?: string; q?: string }> }) {
+  const { ver, q: qCruda } = await searchParams;
   const soloSinLeer = ver === "sin-leer";
+  const q = limpiarBusqueda(qCruda ?? "");
   const { perfil } = await obtenerSesion();
   const supabase = await createClient();
 
-  let consulta = supabase
-    .from("notificaciones")
-    .select("id, leida, creada_en, proceso:procesos(id, alias, radicado, despacho), actuacion:actuaciones(fecha, actuacion, anotacion)")
-    .eq("usuario_id", perfil.id)
-    .order("creada_en", { ascending: false })
-    .limit(200);
-  if (soloSinLeer) consulta = consulta.eq("leida", false);
-  const { data } = await consulta;
-  const avisos = ((data ?? []) as unknown as Aviso[]).filter((a) => a.proceso && a.actuacion);
+  const base = () => {
+    let c = supabase.from("notificaciones").select(SELECT_AVISO).eq("usuario_id", perfil.id);
+    if (soloSinLeer) c = c.eq("leida", false);
+    return c;
+  };
+
+  let filas: unknown[] = [];
+  if (!q) {
+    const { data } = await base().order("creada_en", { ascending: false }).limit(MAX_AVISOS);
+    filas = data ?? [];
+  } else {
+    // 1) Avisos de procesos que coinciden por radicado, alias, despacho o partes (RLS: solo los del bufete)
+    const digitos = q.replace(/[\s.\-]/g, "");
+    const condiciones = [`alias.ilike.*${q}*`, `despacho.ilike.*${q}*`, `partes.ilike.*${q}*`];
+    if (/^\d{4,23}$/.test(digitos)) condiciones.push(`radicado.ilike.*${digitos}*`);
+    const { data: procesos } = await supabase.from("procesos").select("id").or(condiciones.join(",")).limit(1000);
+    const ids = (procesos ?? []).map((p) => p.id as string);
+    // 2) Avisos cuya actuación o anotación contiene el texto
+    const porTexto = supabase
+      .from("notificaciones")
+      .select(SELECT_AVISO.replace("actuacion:actuaciones(", "actuacion:actuaciones!inner("))
+      .eq("usuario_id", perfil.id)
+      .or(`actuacion.ilike.*${q}*,anotacion.ilike.*${q}*`, { referencedTable: "actuaciones" });
+    const [a, b] = await Promise.all([
+      ids.length ? base().in("proceso_id", ids.slice(0, 300)).order("creada_en", { ascending: false }).limit(MAX_AVISOS) : null,
+      (soloSinLeer ? porTexto.eq("leida", false) : porTexto).order("creada_en", { ascending: false }).limit(MAX_AVISOS),
+    ]);
+    const vistos = new Set<string>();
+    filas = [...((a?.data ?? []) as unknown as Aviso[]), ...((b.data ?? []) as unknown as Aviso[])]
+      .filter((x) => {
+        const id = x.id;
+        if (vistos.has(id)) return false;
+        vistos.add(id);
+        return true;
+      })
+      .sort((x, y) => y.creada_en.localeCompare(x.creada_en))
+      .slice(0, MAX_AVISOS);
+  }
+  const avisos = (filas as Aviso[]).filter((a) => a.proceso && a.actuacion);
   const sinLeer = avisos.filter((a) => !a.leida).length;
 
   const grupos: { dia: string; items: Aviso[] }[] = [];
   for (const a of avisos) {
-    const dia = diaDe(a.creada_en);
+    const dia = grupoDe(a.creada_en);
     if (grupos.at(-1)?.dia !== dia) grupos.push({ dia, items: [] });
     grupos.at(-1)!.items.push(a);
   }
+  const conQ = (href: string) => (q ? `${href}${href.includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}` : href);
 
   return (
     <>
@@ -68,14 +109,32 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
         )}
       </Encabezado>
 
-      <div className="mb-4 flex gap-1 text-sm" role="tablist">
+      <form method="get" className="mb-3 flex gap-2" role="search">
+        {soloSinLeer && <input type="hidden" name="ver" value="sin-leer" />}
+        <Label htmlFor="q" className="sr-only">
+          Buscar en avisos
+        </Label>
+        <Input
+          id="q"
+          name="q"
+          type="search"
+          defaultValue={q}
+          placeholder="Radicado, parte o actuación"
+          className="min-w-0 flex-1"
+        />
+        <Button type="submit" variant="secondary">
+          <Search aria-hidden /> Buscar
+        </Button>
+      </form>
+
+      <div className="mb-4 flex flex-wrap items-center gap-1 text-sm" role="tablist">
         {[
           { href: "/app/notificaciones", texto: "Todos", activo: !soloSinLeer },
           { href: "/app/notificaciones?ver=sin-leer", texto: "Sin leer", activo: soloSinLeer },
         ].map((t) => (
           <Link
             key={t.href}
-            href={t.href}
+            href={conQ(t.href)}
             role="tab"
             aria-selected={t.activo}
             className={cn("rounded-full px-3 py-1", t.activo ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}
@@ -83,14 +142,26 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
             {t.texto}
           </Link>
         ))}
+        {q && (
+          <p className="ml-auto text-xs text-muted-foreground" role="status">
+            {avisos.length === 1 ? "1 aviso" : `${avisos.length} avisos`} para “{q}” ·{" "}
+            <Link href={soloSinLeer ? "/app/notificaciones?ver=sin-leer" : "/app/notificaciones"} className="underline">
+              Quitar búsqueda
+            </Link>
+          </p>
+        )}
       </div>
 
       {avisos.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center">
           <BellOff className="mx-auto size-6 text-muted-foreground" aria-hidden />
-          <p className="mt-2 font-medium">{soloSinLeer ? "No tienes avisos sin leer." : "Aún no hay avisos."}</p>
+          <p className="mt-2 font-medium">
+            {q ? `Ningún aviso coincide con “${q}”.` : soloSinLeer ? "No tienes avisos sin leer." : "Aún no hay avisos."}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Cuando el robot detecte una actuación nueva en tus procesos, aparecerá aquí y te llegará por correo antes de las 8:00 a. m.
+            {q
+              ? "Prueba con otra palabra, parte del radicado o el nombre de una parte."
+              : "Cuando el robot detecte una actuación nueva en tus procesos, aparecerá aquí y te llegará por correo antes de las 8:00 a. m."}
           </p>
         </div>
       ) : (
@@ -115,7 +186,10 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                         </p>
                         <p className={cn("text-sm", !a.leida && "font-semibold")}>{a.actuacion!.actuacion}</p>
                         {a.actuacion!.anotacion && <p className="truncate text-sm text-muted-foreground">{a.actuacion!.anotacion}</p>}
-                        <p className="mt-0.5 text-xs text-muted-foreground">Actuación del {fechaCorta(a.actuacion!.fecha)}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          Actuación del {fechaCorta(a.actuacion!.fecha)}
+                          {g.dia === "Anteriores" && ` · aviso del ${fechaCorta(a.creada_en)}`}
+                        </p>
                       </div>
                     </Link>
                   </li>

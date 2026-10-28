@@ -20,7 +20,8 @@
     "e2e:reportes": "node e2e/reportes.mjs",
     "e2e:landing": "node e2e/landing.mjs",
     "e2e:pegar": "node e2e/pegar.mjs",
-    "e2e:verificar": "node e2e/verificar.mjs"
+    "e2e:verificar": "node e2e/verificar.mjs",
+    "e2e:avisos": "node e2e/avisos-buscar.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
