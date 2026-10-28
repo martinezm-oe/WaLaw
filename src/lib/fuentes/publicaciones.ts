@@ -180,7 +180,11 @@ function rutaBusqueda(despacho: string, desde: string, hasta: string, pagina: nu
 }
 
 type Cache = Map<string, { vence: number; valor: Promise<PublicacionConDocumentos[]> }>;
-const MINUTOS_CACHE = 20;
+/** Cuánto se reutiliza la búsqueda de un despacho (el robot consulta seguidos los procesos de un bufete) */
+const segundosCache = () => {
+  const forzado = process.env.PUBLICACIONES_CACHE_SEGUNDOS; // solo pruebas
+  return forzado !== undefined && forzado !== "" ? Number(forzado) : 10 * 60;
+};
 
 // PUBLICACIONES_BASE_URL solo se usa en desarrollo/pruebas para apuntar a una fuente falsa
 export function crearConectorPublicaciones(http: OpcionesHttp = {}, base = process.env.PUBLICACIONES_BASE_URL || PUBLICACIONES_PUBLICA) {
@@ -211,7 +215,7 @@ export function crearConectorPublicaciones(http: OpcionesHttp = {}, base = proce
       }
       return conDocumentos;
     })();
-    cache.set(clave, { vence: Date.now() + MINUTOS_CACHE * 60_000, valor });
+    cache.set(clave, { vence: Date.now() + segundosCache() * 1000, valor });
     // Un error no se queda en el caché: la siguiente consulta lo vuelve a intentar
     valor.catch(() => cache.delete(clave));
     return valor;

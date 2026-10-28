@@ -277,9 +277,9 @@ export default async function ProcesoPage({
             </CardContent>
           </Card>
 
-          <Card className="gap-4 py-4" aria-labelledby="titulo-fuentes">
+          <Card className="gap-4 py-4">
             <CardHeader className="px-4">
-              <CardTitle id="titulo-fuentes" className="text-base">
+              <CardTitle className="text-base">
                 Fuentes vigiladas
               </CardTitle>
             </CardHeader>

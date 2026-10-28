@@ -152,6 +152,27 @@ export async function consultarAhora(form: FormData) {
 // ---------------------------------------------------------------------
 
 /**
+ * Deja Publicaciones Procesales activa/inactiva en esos procesos: cambia las filas que ya existen
+ * y crea las que faltan (el usuario solo puede cambiar "activa"; RLS limita a su bufete).
+ */
+async function guardarFuente(supabase: Awaited<ReturnType<typeof createClient>>, ids: string[], activa: boolean) {
+  const { data: existentes, error } = await supabase
+    .from("proceso_fuentes")
+    .update({ activa })
+    .in("proceso_id", ids)
+    .eq("fuente", "publicaciones")
+    .select("proceso_id");
+  if (error) return false;
+  const ya = new Set((existentes ?? []).map((f) => f.proceso_id as string));
+  const faltan = ids.filter((x) => !ya.has(x));
+  if (faltan.length === 0) return true;
+  const { error: errorInsertar } = await supabase
+    .from("proceso_fuentes")
+    .insert(faltan.map((proceso_id) => ({ proceso_id, fuente: "publicaciones", activa })));
+  return !errorInsertar;
+}
+
+/**
  * Activa o desactiva una fuente complementaria (Publicaciones Procesales) en un proceso.
  * Al activarla se revisa de una vez (últimos días, sin avisos la primera vez).
  */
@@ -163,10 +184,7 @@ export async function cambiarFuente(form: FormData) {
   if (fuente !== "publicaciones") return;
   const supabase = await createClient();
   // Con la sesión del usuario: RLS y el disparador garantizan que el proceso sea de su bufete
-  const { error } = await supabase
-    .from("proceso_fuentes")
-    .upsert({ proceso_id: id, fuente, activa }, { onConflict: "proceso_id,fuente" });
-  if (error) return;
+  if (!(await guardarFuente(supabase, [id], activa))) return;
   if (activa && organizacionActiva(organizacion)) {
     const { data: proceso } = await supabase.from("procesos").select("id, organizacion_id, radicado, archivado").eq("id", id).single();
     if (proceso && !proceso.archivado) {
@@ -281,13 +299,7 @@ export async function accionMasiva(_: EstadoMasivo, form: FormData): Promise<Est
   }
   if (accion === "publicaciones-activar" || accion === "publicaciones-desactivar") {
     const activa = accion === "publicaciones-activar";
-    const { error } = await supabase
-      .from("proceso_fuentes")
-      .upsert(
-        ids.map((proceso_id) => ({ proceso_id, fuente: "publicaciones", activa })),
-        { onConflict: "proceso_id,fuente" }
-      );
-    if (error) return { error: "No se pudo cambiar la fuente." };
+    if (!(await guardarFuente(supabase, ids, activa))) return { error: "No se pudo cambiar la fuente." };
     revalidatePath("/app/procesos");
     return {
       mensaje: activa

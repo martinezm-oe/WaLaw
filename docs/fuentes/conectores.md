@@ -14,6 +14,8 @@ conector.consultarProceso(radicado, { completa?, fechaUltimaConocida? })
 | `hash.ts` | Huella de cada actuación según su contenido (fecha, tipo, anotación, fecha de registro). Dos idénticas el mismo día se numeran. |
 | `cpnu.ts` | Rama Judicial (CPNU). Une las varias entradas que puede tener un radicado (instancias). |
 | `samai.ts` | Por ahora responde "no disponible" sin inventar nada (pendiente decisión de Oscar). |
+| `publicaciones.ts` | Publicaciones Procesales: fuente **complementaria** que se activa por proceso (ver `publicaciones.md`). |
+| `../vigilancia-fuentes.ts` | Consulta las fuentes complementarias activas (tabla `proceso_fuentes`) después de la principal. |
 | `../vigilancia.ts` | Consulta + guarda: actualiza el proceso, inserta actuaciones sin duplicar, registra en `consultas_log` y crea avisos. |
 
 ## Cómo ahorra consultas a la Rama
