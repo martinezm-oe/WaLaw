@@ -224,6 +224,12 @@ export default async function ProcesoPage({
               )}
             </div>
           )}
+          {p.historial_incompleto && (
+            <p className="mt-4 rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+              Este proceso tiene un historial muy largo: al registrarlo, Walaw cargó las 600 actuaciones más recientes. Las más
+              antiguas puedes consultarlas en la Consulta de Procesos de la Rama Judicial. Las nuevas siempre aparecen aquí.
+            </p>
+          )}
         </section>
 
         {/* Columna lateral */}

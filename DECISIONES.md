@@ -260,3 +260,8 @@ administradores si no tiene) y solo de bufetes activos. Respeta a quien desactiv
 El formulario de demo es público y la tabla acepta inserciones con la llave pública de Supabase. Además
 del campo trampa del formulario, la base de datos ahora rechaza más de 3 solicitudes por correo por hora y
 más de 30 por hora en total. El formulario muestra el motivo.
+
+## D50 · Aviso cuando el historial de un proceso no se cargó completo — 2026-10-28
+Al registrar un proceso, Walaw trae hasta 600 actuaciones (15 páginas) para no pasar el tiempo máximo de
+Vercel. En procesos larguísimos las más antiguas quedaban por fuera sin que el abogado lo supiera. Ahora
+se marca `historial_incompleto` y el detalle lo explica. Las actuaciones nuevas siempre se detectan.

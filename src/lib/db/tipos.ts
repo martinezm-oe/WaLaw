@@ -66,6 +66,7 @@ export type Proceso = {
   ultimo_cambio: string | null;
   archivado: boolean;
   robot_reservado_hasta: string | null;
+  historial_incompleto: boolean;
   creado_en: string;
 };
 
