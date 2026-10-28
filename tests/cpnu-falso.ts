@@ -31,6 +31,8 @@ export type EstadoFalso = {
   fallosRestantes?: number;
   /** Simula que la Rama cambió el formato de sus respuestas */
   formato?: "busqueda-renombrada" | "actuaciones-renombradas" | "campos-renombrados" | "lista-vacia";
+  /** Documentos por idRegActuacion. Si no se define, cada actuación tiene 2 documentos de ejemplo. */
+  documentos?: Record<number, { nombre: string }[]>;
   llamadas: string[];
 };
 
@@ -137,6 +139,32 @@ export async function iniciarCpnuFalso(estado: EstadoFalso) {
           cant: todas.length,
         })),
       });
+    }
+
+    // Documentos de una actuación (formato real verificado el 28-oct-2026)
+    const docs = url.pathname.match(/^\/Proceso\/DocumentosActuacion\/(\d+)$/);
+    if (docs) {
+      const idAct = Number(docs[1]);
+      const lista = estado.documentos?.[idAct] ?? [{ nombre: "01AUTO.pdf" }, { nombre: "02OFICIO_PRUEBA.pdf" }];
+      return json(
+        200,
+        lista.map((d, i) => ({
+          idRegDocumento: idAct * 10 + i + 1,
+          idConexion: 320,
+          consActuacion: 1,
+          guidDocumento_SXXIW: "00000000-0000-0000-0000-000000000000",
+          nombre: d.nombre,
+          descripcion: "Cargado el: 2026-07-21, tamaño: .59 KB",
+          tipo: "pdf",
+          fechaCarga: "2026-07-21T00:00:00",
+        }))
+      );
+    }
+    const descarga = url.pathname.match(/^\/Descarga\/Documento\/(\d+)$/);
+    if (descarga) {
+      res.writeHead(200, { "Content-Type": "application/pdf", "Content-Disposition": `attachment; filename=documento-${descarga[1]}.pdf` });
+      res.end("%PDF-1.4\n% documento de prueba\n%%EOF\n");
+      return;
     }
 
     json(404, { StatusCode: 404 });
