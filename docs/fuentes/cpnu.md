@@ -153,3 +153,27 @@ Si la fuente falla, responde HTTP 502 con `"ok": false, "estado": "no_consultado
    empezar a filtrar como SAMAI. Mantener volumen bajo y User-Agent identificable.
 5. **Procesos privados** (`esPrivado: true`): CPNU no muestra el detalle. Avisar al abogado.
 6. **Procesos con muchas actuaciones**: el spike limita a 10 páginas (400 actuaciones) en la carga inicial.
+
+## Documentos de las actuaciones (verificado 28-oct-2026)
+
+Sonda: `.github/workflows/sonda-documentos.yml` (GitHub Actions, EE. UU.). Código: `src/lib/fuentes/cpnu-documentos.ts`.
+
+| Endpoint | Para qué | Observado |
+|---|---|---|
+| `GET /Proceso/DocumentosActuacion/{idRegActuacion}` | Lista de documentos de una actuación con `conDocumentos: true` | 200 JSON, 0,4 s |
+| `GET /Descarga/Documento/{idRegDocumento}` | El archivo (PDF). Público, sin llaves ni sesión | 200 `application/pdf`, `Content-Disposition: attachment` |
+
+Respuesta real de la lista (actuación "Auto Decide" del 21-jul-2026 del radicado de prueba):
+```json
+[{ "idRegDocumento": 4003289291, "idConexion": 320, "consActuacion": 122597128,
+   "guidDocumento_SXXIW": "23171b6d-…", "nombre": "03AUTODECIDE.pdf",
+   "descripcion": "Cargado el: 2026-07-21, tamaño: .59 KB", "tipo": "pdf", "fechaCarga": "2026-07-21T00:00:00" }]
+```
+- El "tamaño" de `descripcion` **no es confiable** (decía .59 KB y el PDF pesaba 617 KB): Walaw no lo muestra.
+- `/Descarga/DocumentoActuacion/{id}` → 404 (no existe).
+
+Cómo lo usa Walaw:
+- **Solo a pedido**: la lista se pide cuando el abogado toca "Ver documentos" (`/api/actuaciones/{id}/documentos`,
+  con la sesión del usuario, así la seguridad RLS impide ver actuaciones de otro bufete). El robot diario no la pide.
+- **No guarda copias**: el botón "Descargar" enlaza directo a `/Descarga/Documento/{id}` de la Rama.
+- Si la Rama falla: un reintento y luego mensaje "no respondió" con "Intentar de nuevo". Nunca inventa documentos.

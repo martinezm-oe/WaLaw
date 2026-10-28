@@ -17,6 +17,8 @@
    Alternativa: plantilla de Excel → carga masiva.
    Extra: Procesos → **¿Cuáles me faltan?** → pegar la lista del bufete → ver cuáles no están → "Registrar los que faltan".
 3. **Ver actuaciones** (2 min): abrir un proceso → línea de tiempo, partes, términos, notas internas.
+   En una actuación con documentos (p. ej. un auto) toca **Ver documentos** → **Descargar**: baja el PDF oficial de
+   la Rama Judicial sin salir de Walaw (no se guardan copias). Si la Rama está lenta, "Intentar de nuevo".
    En **Fuentes vigiladas** activa **Publicaciones procesales**: Walaw busca en los estados del despacho los
    documentos con el número del proceso y los muestra con **Abrir documento** (el PDF oficial de la Rama).
    Ojo: ese portal es lento en horas de oficina; actívalo en uno o dos procesos **antes** de la demo

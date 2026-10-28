@@ -62,6 +62,10 @@ const TEMAS: Tema[] = [
         r: "Si eres administrador del bufete, entra a Consultas (en el menú o con el botón “Monitor de consultas” de Inicio). Ahí ves cuántos procesos se consultaron hoy, cuáles no se pudieron consultar, las consultas de los últimos 30 días por día y por fuente, qué porcentaje salió bien y un estimado del tiempo que el equipo se ahorró (3 minutos por proceso consultado).",
       },
       {
+        p: "¿Cómo veo los documentos de una actuación (autos, oficios)?",
+        r: "En el detalle del proceso, las actuaciones que tienen documentos muestran “Ver documentos”. Al tocarlo, Walaw consulta en ese momento la Rama Judicial y te muestra la lista con el botón “Descargar”, que baja el PDF oficial directamente de la Rama. Walaw no guarda copias. Si la Rama no responde, toca “Intentar de nuevo” en unos minutos.",
+      },
+      {
         p: "¿Por qué no aparece una actuación que ya está en el expediente?",
         r: "Walaw solo ve lo que el despacho publica en la Consulta de Procesos de la Rama Judicial. Si el juzgado no la ha registrado ahí (o la publica tarde), Walaw no puede verla. Los procesos con reserva tampoco aparecen.",
       },

@@ -25,7 +25,8 @@
     "e2e:tarde": "node e2e/revision-tarde.mjs",
     "e2e:consultas": "node e2e/consultas.mjs",
     "e2e:semana": "node e2e/semana.mjs",
-    "e2e:fuentes": "node e2e/fuentes.mjs"
+    "e2e:fuentes": "node e2e/fuentes.mjs",
+    "e2e:documentos": "node e2e/documentos.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

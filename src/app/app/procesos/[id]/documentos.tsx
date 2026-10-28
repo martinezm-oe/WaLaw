@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ExternalLink, FileText, Loader2 } from "lucide-react";
+import { ChevronDown, Download, FileText, Loader2 } from "lucide-react";
 import { useId, useState } from "react";
 
 type Documento = { id: number; nombre: string; descripcion: string | null; url: string };
@@ -89,8 +89,8 @@ export function DocumentosActuacion({ actuacionId }: { actuacionId: string }) {
                       rel="noopener noreferrer"
                       className="inline-flex shrink-0 items-center gap-1 font-medium text-primary hover:underline"
                     >
-                      Abrir <ExternalLink className="size-3.5" aria-hidden />
-                      <span className="sr-only">{d.nombre} (se abre en la Rama Judicial, en otra pestaña)</span>
+                      <Download className="size-3.5" aria-hidden /> Descargar
+                      <span className="sr-only">{d.nombre} (desde la Rama Judicial)</span>
                     </a>
                   </li>
                 ))}
