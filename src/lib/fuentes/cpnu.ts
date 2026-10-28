@@ -54,6 +54,23 @@ export function limpiar(s: string | null | undefined): string | null {
 
 const soloFecha = (s: string | null | undefined) => (s ? s.slice(0, 10) : null);
 
+/** Texto con el que empiezan los errores de formato (la sonda diaria de GitHub lo busca para alertar). */
+export const PREFIJO_FORMATO = "La Rama Judicial cambió el formato de su respuesta";
+
+/**
+ * Si la Rama cambia el formato (renombra campos, cambia la estructura), es peor seguir “como si nada”:
+ * el proceso se vería “Al día” sin actuaciones nuevas. Mejor fallar y marcarlo como “No consultado”.
+ */
+export class FormatoInesperado extends Error {
+  constructor(detalle: string) {
+    super(`${PREFIJO_FORMATO} (${detalle}). Walaw no lo consultó para no mostrar datos incompletos.`);
+  }
+}
+function exigir(condicion: unknown, detalle: string): asserts condicion {
+  if (!condicion) throw new FormatoInesperado(detalle);
+}
+const esFecha = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s);
+
 // CPNU_BASE_URL solo se usa en desarrollo/pruebas para apuntar a un CPNU falso
 export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CPNU_BASE_URL || CPNU_BASE): Conector {
   return {
@@ -69,7 +86,9 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
           const r = await cliente.get<{ procesos?: CpnuEntrada[] }>(
             `/Procesos/Consulta/NumeroRadicacion?numero=${radicado}&SoloActivos=false&pagina=1`
           );
-          entradas = (r.procesos ?? []).filter((p) => p.llaveProceso === radicado);
+          exigir(r && Array.isArray(r.procesos), "la búsqueda por radicado no trae la lista de procesos");
+          entradas = r.procesos.filter((p) => p.llaveProceso === radicado);
+          for (const e of entradas) exigir(typeof e.idProceso === "number", "un proceso llegó sin su identificador");
         } catch (err) {
           // CPNU responde 404 cuando el radicado no existe
           if (err instanceof ErrorFuente && err.status === 404) entradas = [];
@@ -126,7 +145,18 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
             const r = await cliente.get<{ actuaciones?: CpnuActuacion[]; paginacion?: Paginacion }>(
               `/Proceso/Actuaciones/${entrada.idProceso}?pagina=${pagina}`
             );
-            crudas.push(...(r.actuaciones ?? []));
+            exigir(r && Array.isArray(r.actuaciones), "la lista de actuaciones no llegó");
+            // Alguna actuación suelta puede venir incompleta, pero si NINGUNA trae nombre o fecha,
+            // es que la Rama cambió esos campos
+            if (r.actuaciones.length > 0) {
+              exigir(r.actuaciones.some((a) => typeof a.actuacion === "string"), "las actuaciones llegaron sin nombre");
+              exigir(r.actuaciones.some((a) => esFecha(a.fechaActuacion)), "las actuaciones llegaron sin fecha");
+            }
+            // Si la Rama dice que hubo una última actuación, la página 1 no puede venir vacía
+            if (pagina === 1 && entrada.fechaUltimaActuacion) {
+              exigir(r.actuaciones.length > 0, "el proceso tiene actuaciones pero la lista llegó vacía");
+            }
+            crudas.push(...r.actuaciones);
             if (pagina >= (r.paginacion?.cantidadPaginas ?? 1)) break;
           }
         }
@@ -151,7 +181,9 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
         return { estado: "ok", datos, actuaciones, ...fin() };
       } catch (err) {
         const mensaje =
-          err instanceof ErrorFuente
+          err instanceof FormatoInesperado
+            ? err.message
+            : err instanceof ErrorFuente
             ? `${err.message}${err.status && err.status >= 500 ? " (la Rama Judicial está caída o saturada)" : ""}`
             : err instanceof Error
               ? err.message

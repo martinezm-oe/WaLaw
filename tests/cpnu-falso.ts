@@ -29,6 +29,8 @@ export type EstadoFalso = {
   forzarStatus?: number;
   /** Cuántas veces responder con forzarStatus antes de recuperarse */
   fallosRestantes?: number;
+  /** Simula que la Rama cambió el formato de sus respuestas */
+  formato?: "busqueda-renombrada" | "actuaciones-renombradas" | "campos-renombrados" | "lista-vacia";
   llamadas: string[];
 };
 
@@ -56,6 +58,7 @@ export async function iniciarCpnuFalso(estado: EstadoFalso) {
       const numero = url.searchParams.get("numero") ?? "";
       if (/^0+$/.test(numero)) return json(404, { StatusCode: 404, Message: "Error de prueba." });
       const p = estado.procesos[numero];
+      if (estado.formato === "busqueda-renombrada") return json(200, { resultados: [] });
       return json(200, {
         tipoConsulta: "NumeroRadicacion",
         procesos: p
@@ -106,6 +109,11 @@ export async function iniciarCpnuFalso(estado: EstadoFalso) {
       const pagina = Number(url.searchParams.get("pagina") ?? 1);
       const todas = e[1].actuaciones;
       const trozo = todas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+      if (estado.formato === "actuaciones-renombradas") return json(200, { registros: trozo });
+      if (estado.formato === "lista-vacia") return json(200, { actuaciones: [], paginacion: { cantidadPaginas: 1 } });
+      if (estado.formato === "campos-renombrados") {
+        return json(200, { actuaciones: trozo.map((a) => ({ fecha: a.fechaActuacion, nombre: a.actuacion })), paginacion: { cantidadPaginas: 1 } });
+      }
       return json(200, {
         paginacion: {
           cantidadRegistros: todas.length,
