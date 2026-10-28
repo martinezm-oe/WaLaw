@@ -149,6 +149,12 @@ const est3 = await rest(`procesos?organizacion_id=eq.${muerta.org}&select=estado
 esperar(cerro3, "si la Rama nunca vuelve, el robot se rinde ordenadamente y cierra el día");
 esperar(est3.every((p) => p.estado_consulta === "error" && p.intentos_fallidos === 4), "quedan 'No consultado' tras 4 intentos (sin inventar datos)");
 esperar(est3.every((p) => /503/.test(p.error_consulta ?? "")), "el motivo del error queda guardado");
+const RESEND = process.env.RESEND_FALSO ?? "http://127.0.0.1:4449";
+const correosMuerta = ((await (await fetch(`${RESEND}/__correos`)).json()) ?? []).filter((c) => c.to.includes(`muerta.${t}@prueba.co`));
+esperar(
+  correosMuerta.some((c) => c.subject === "Walaw · Hoy no pudimos consultar 2 de tus procesos" && c.html.includes("revísalos directamente")),
+  "aunque no hubo actuaciones nuevas, le llega un correo diciendo qué procesos revisar a mano"
+);
 await fetch(`${SB}/auth/v1/admin/users/${muerta.usuario.id}`, { method: "DELETE", headers: H });
 await rest(`organizaciones?id=eq.${muerta.org}`, { method: "DELETE" });
 

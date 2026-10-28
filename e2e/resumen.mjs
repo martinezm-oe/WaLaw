@@ -64,8 +64,13 @@ for (let i = 0; i < 60; i++) {
 }
 
 const correos = await (await fetch(`${RESEND}/__correos`)).json();
-const deAna = correos.find((c) => c.to.includes(ana.email));
-const deCarla = correos.find((c) => c.to.includes(`carla.sem.${t}@prueba.co`));
+// (Ese mismo día también puede salir el correo diario, p. ej. con procesos "No consultado": se busca el resumen por su asunto)
+const deAna = correos.find((c) => c.to.includes(ana.email) && c.subject.startsWith("Walaw · Resumen semanal"));
+const deCarla = correos.find((c) => c.to.includes(`carla.sem.${t}@prueba.co`) && c.subject.startsWith("Walaw · Tu semana"));
+esperar(
+  correos.some((c) => c.to.includes(ana.email) && c.subject.startsWith("Walaw · Hoy no pudimos consultar")),
+  "el admin también recibe el aviso del proceso que no se pudo consultar"
+);
 esperar(deAna?.subject === "Walaw · Resumen semanal de tu bufete", "el admin recibe el resumen del bufete");
 const txt = (deAna?.html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
 esperar(/Procesos vigilados 3/.test(txt), "total de procesos vigilados");

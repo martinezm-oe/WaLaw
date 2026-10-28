@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import type { Organizacion, Usuario } from "@/lib/db/tipos";
+import { fechaBogota } from "@/lib/suscripcion";
 import { createClient } from "@/lib/supabase/server";
+
+export { fechaBogota, organizacionActiva } from "@/lib/suscripcion";
 
 export type Sesion = {
   userId: string;
@@ -39,20 +42,6 @@ export const obtenerSesion = cache(async (): Promise<Sesion> => {
   return { userId: user.id, email: user.email ?? resto.email, perfil: resto, organizacion };
 });
 
-/**
- * ¿El bufete puede usar la vigilancia? Igual que `organizacion_activa()` en la base de datos:
- * suscripción activa o prueba vigente. Si no, el robot no lo consulta y tampoco se permite
- * consultar a mano (los datos ya guardados se siguen pudiendo ver).
- */
-export function organizacionActiva(org: Organizacion, ahora = new Date()) {
-  if (org.estado_suscripcion === "activa") return !org.suscripcion_hasta || org.suscripcion_hasta >= fechaBogota(ahora);
-  return org.estado_suscripcion === "prueba" && new Date(org.fecha_fin_prueba).getTime() > ahora.getTime();
-}
-
-/** Fecha de hoy en Colombia, AAAA-MM-DD */
-export function fechaBogota(ahora = new Date()) {
-  return ahora.toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
-}
 
 /** Días que le quedan a una suscripción pagada con fecha de vencimiento (null si no vence). */
 export function diasDeSuscripcion(org: Organizacion, ahora = new Date()) {

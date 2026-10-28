@@ -249,3 +249,9 @@ procesos antes de las 8:00. Si algún día no alcanza (muchos procesos o la Rama
 correo esperaba a que terminara y podía llegar tarde. Ahora, desde las 7:40 a. m., el cierre del día
 (correos) sale en paralelo y el robot sigue: lo que encuentre después aparece en la app de inmediato y va
 en el correo del día siguiente. Sigue habiendo un solo cierre por día. Probado con `e2e/robot-tarde.mjs`.
+
+## D48 · El correo diario avisa los procesos que no se pudieron consultar — 2026-10-28
+Si la Rama Judicial no respondía para un proceso, el abogado no recibía nada y podía creer que no hubo
+movimiento. Ahora el correo diario incluye "Estos procesos no se pudieron consultar hoy — revísalos
+directamente", y sale aunque no haya actuaciones nuevas. Lo recibe el responsable del proceso (o los
+administradores si no tiene) y solo de bufetes activos. Respeta a quien desactivó los correos.
