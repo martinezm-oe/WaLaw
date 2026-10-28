@@ -20,7 +20,7 @@ export type Monitor = {
   porFuente: FuenteConsultas[];
 };
 
-export const NOMBRE_FUENTE: Record<string, string> = { cpnu: "Rama Judicial (CPNU)", samai: "SAMAI" };
+export const NOMBRE_FUENTE: Record<string, string> = { cpnu: "Rama Judicial (CPNU)", samai: "SAMAI", publicaciones: "Publicaciones procesales" };
 
 function restarDias(fecha: string, n: number) {
   return new Date(Date.parse(`${fecha}T12:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);

@@ -42,7 +42,7 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
   let ultimaLlamada = 0;
   let llamadas = 0;
 
-  async function get<T>(ruta: string): Promise<T> {
+  async function pedir(ruta: string, tipo: "json" | "texto"): Promise<unknown> {
     let ultimoError: ErrorFuente | null = null;
     for (let intento = 0; intento <= reintentos; intento++) {
       if (intento > 0) await esperar(esperaBaseMs * 2 ** (intento - 1));
@@ -54,7 +54,7 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
       let res: Response;
       try {
         res = await fetch(base + ruta, {
-          headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+          headers: { Accept: tipo === "json" ? "application/json" : "text/html", "User-Agent": USER_AGENT },
           signal: AbortSignal.timeout(timeoutMs),
           cache: "no-store",
         });
@@ -63,7 +63,7 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
         continue;
       }
 
-      if (res.ok) return (await res.json()) as T;
+      if (res.ok) return tipo === "json" ? await res.json() : await res.text();
 
       const cuerpo = (await res.text().catch(() => "")).slice(0, 200);
       ultimoError = new ErrorFuente(`La fuente respondió HTTP ${res.status}`, res.status, cuerpo);
@@ -73,5 +73,9 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
     throw ultimoError!;
   }
 
-  return { get, llamadas: () => llamadas };
+  const get = <T>(ruta: string) => pedir(ruta, "json") as Promise<T>;
+  /** Para fuentes que publican páginas web (HTML) en vez de una API */
+  const getTexto = (ruta: string) => pedir(ruta, "texto") as Promise<string>;
+
+  return { get, getTexto, llamadas: () => llamadas };
 }

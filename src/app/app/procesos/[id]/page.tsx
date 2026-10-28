@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, FileText, Trash2 } from "lucide-react";
+import { Archive, ArchiveRestore, ExternalLink, FileText, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Actuacion, Nota, Proceso } from "@/lib/db/tipos";
+import type { Actuacion, Nota, Proceso, ProcesoFuente } from "@/lib/db/tipos";
 import { fechaCorta, fechaHora, haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
 import { mensajeLimite } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
@@ -20,13 +20,16 @@ import {
   agregarNota,
   archivarProceso,
   borrarNota,
+  cambiarFuente,
   consultarAhora,
   eliminarProceso,
   guardarDatosProceso,
 } from "../acciones";
-import { BotonConfirmar, BotonConsultar, BotonEnviar, MarcarLeidos } from "./cliente";
+import { BotonConfirmar, BotonConsultar, BotonEnviar, InterruptorFuente, MarcarLeidos } from "./cliente";
 
 export const metadata: Metadata = { title: "Proceso" };
+// "Consultar ahora" y activar una fuente consultan en vivo a la Rama Judicial
+export const maxDuration = 60;
 
 const FUENTES = { cpnu: "Rama Judicial (CPNU)", samai: "SAMAI (Consejo de Estado)" };
 
@@ -61,7 +64,7 @@ export default async function ProcesoPage({
   const activa = organizacionActiva(organizacion);
   const supabase = await createClient();
 
-  const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: avisos }] = await Promise.all([
+  const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: avisos }, { data: fuentesExtra }] = await Promise.all([
     supabase.from("procesos").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("actuaciones")
@@ -73,6 +76,7 @@ export default async function ProcesoPage({
     supabase.from("notas").select("*, autor:usuarios(nombre)").eq("proceso_id", id).order("creada_en", { ascending: false }),
     supabase.from("usuarios").select("id, nombre").order("nombre"),
     supabase.from("notificaciones").select("actuacion_id").eq("proceso_id", id).eq("usuario_id", perfil.id).eq("leida", false),
+    supabase.from("proceso_fuentes").select("*").eq("proceso_id", id),
   ]);
   if (!proceso) notFound();
   const p = proceso as Proceso;
@@ -82,6 +86,7 @@ export default async function ProcesoPage({
   const esNueva = (a: Actuacion) => sinLeer.has(a.id) || (a.es_nueva && new Date(a.creada_en).getTime() > hace7dias);
   const nuevas = lista.filter(esNueva).length;
   const partes = separarPartes(p.partes);
+  const publicaciones = ((fuentesExtra ?? []) as ProcesoFuente[]).find((f) => f.fuente === "publicaciones");
 
   // Se muestran las 40 más recientes (y todas las nuevas); el resto con "Ver todas"
   const LIMITE = 40;
@@ -203,6 +208,17 @@ export default async function ProcesoPage({
                             </p>
                             <p className="mt-0.5 font-medium">{a.actuacion}</p>
                             {a.anotacion && <p className="text-sm text-muted-foreground">{a.anotacion}</p>}
+                            {a.enlace && (
+                              <a
+                                href={a.enlace}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                              >
+                                Abrir documento <ExternalLink className="size-3.5" aria-hidden />
+                                <span className="sr-only">(se abre en la Rama Judicial, en otra pestaña)</span>
+                              </a>
+                            )}
                             {termino && (
                               <p className="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300">
                                 Término: {fechaCorta(a.fecha_inicio_termino)} → {fechaCorta(a.fecha_fin_termino)}
@@ -258,6 +274,40 @@ export default async function ProcesoPage({
                     </div>
                   ))}
               </dl>
+            </CardContent>
+          </Card>
+
+          <Card className="gap-4 py-4" aria-labelledby="titulo-fuentes">
+            <CardHeader className="px-4">
+              <CardTitle id="titulo-fuentes" className="text-base">
+                Fuentes vigiladas
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-4 px-4 text-sm">
+              <div>
+                <p className="font-medium">{FUENTES[p.fuente]}</p>
+                <p className="text-xs text-muted-foreground">Fuente principal · siempre activa</p>
+              </div>
+              <form action={cambiarFuente} className="grid gap-1">
+                <input type="hidden" name="id" value={p.id} />
+                <input type="hidden" name="fuente" value="publicaciones" />
+                <input type="hidden" name="activa" value={publicaciones?.activa ? "0" : "1"} />
+                <InterruptorFuente activa={Boolean(publicaciones?.activa)} nombre="Publicaciones procesales" deshabilitado={!activa && !publicaciones?.activa} />
+                <p className="text-xs text-muted-foreground">
+                  Estados, edictos y traslados que publica el despacho. Walaw busca los documentos con el número de este proceso.
+                </p>
+                {publicaciones?.activa && publicaciones.estado_consulta === "ok" && (
+                  <p className="text-xs text-muted-foreground">Revisada {fechaHora(publicaciones.ultima_consulta)}</p>
+                )}
+                {publicaciones?.activa && publicaciones.estado_consulta === "pendiente" && (
+                  <p className="text-xs text-muted-foreground">Se revisará en la próxima revisión del robot.</p>
+                )}
+                {publicaciones?.activa && publicaciones.estado_consulta === "error" && (
+                  <p className="text-xs text-destructive">
+                    No se pudo revisar: {publicaciones.error_consulta} Walaw lo reintenta en la próxima revisión.
+                  </p>
+                )}
+              </form>
             </CardContent>
           </Card>
 

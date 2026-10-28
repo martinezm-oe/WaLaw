@@ -12,6 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 import { createClient } from "@/lib/supabase/server";
 import { actualizarProceso } from "@/lib/vigilancia";
+import { actualizarFuentesComplementarias } from "@/lib/vigilancia-fuentes";
 
 export type EstadoRegistro = { error?: string } | null;
 
@@ -150,6 +151,35 @@ export async function consultarAhora(form: FormData) {
 // Detalle del proceso
 // ---------------------------------------------------------------------
 
+/**
+ * Activa o desactiva una fuente complementaria (Publicaciones Procesales) en un proceso.
+ * Al activarla se revisa de una vez (últimos días, sin avisos la primera vez).
+ */
+export async function cambiarFuente(form: FormData) {
+  const { organizacion } = await obtenerSesion();
+  const id = String(form.get("id"));
+  const fuente = String(form.get("fuente"));
+  const activa = form.get("activa") === "1";
+  if (fuente !== "publicaciones") return;
+  const supabase = await createClient();
+  // Con la sesión del usuario: RLS y el disparador garantizan que el proceso sea de su bufete
+  const { error } = await supabase
+    .from("proceso_fuentes")
+    .upsert({ proceso_id: id, fuente, activa }, { onConflict: "proceso_id,fuente" });
+  if (error) return;
+  if (activa && organizacionActiva(organizacion)) {
+    const { data: proceso } = await supabase.from("procesos").select("id, organizacion_id, radicado, archivado").eq("id", id).single();
+    if (proceso && !proceso.archivado) {
+      try {
+        await actualizarFuentesComplementarias(createAdminClient(), proceso, { soloFuente: "publicaciones" });
+      } catch {
+        // El robot lo vuelve a intentar en la próxima revisión
+      }
+    }
+  }
+  revalidatePath(`/app/procesos/${id}`);
+}
+
 export async function guardarDatosProceso(form: FormData) {
   await obtenerSesion();
   const id = String(form.get("id"));
@@ -221,7 +251,8 @@ export type EstadoMasivo = { mensaje?: string; error?: string } | null;
 export async function accionMasiva(_: EstadoMasivo, form: FormData): Promise<EstadoMasivo> {
   const { perfil, organizacion } = await obtenerSesion();
   const ids = form.getAll("ids").map(String).filter((x) => /^[0-9a-f-]{36}$/.test(x));
-  const accion = String(form.get("accion") ?? "");
+  let accion = String(form.get("accion") ?? "");
+  if (accion === "fuentes") accion = String(form.get("fuente_accion") ?? "");
   if (ids.length === 0) return { error: "Selecciona al menos un proceso." };
   const supabase = await createClient();
   const uno = ids.length === 1;
@@ -247,6 +278,22 @@ export async function accionMasiva(_: EstadoMasivo, form: FormData): Promise<Est
     if (error) return { error: "No se pudo actualizar." };
     revalidatePath("/app/procesos");
     return { mensaje: hecho(accion === "archivar" ? "archivado" : "reactivado") };
+  }
+  if (accion === "publicaciones-activar" || accion === "publicaciones-desactivar") {
+    const activa = accion === "publicaciones-activar";
+    const { error } = await supabase
+      .from("proceso_fuentes")
+      .upsert(
+        ids.map((proceso_id) => ({ proceso_id, fuente: "publicaciones", activa })),
+        { onConflict: "proceso_id,fuente" }
+      );
+    if (error) return { error: "No se pudo cambiar la fuente." };
+    revalidatePath("/app/procesos");
+    return {
+      mensaje: activa
+        ? `Publicaciones procesales activada en ${n}. Walaw la revisa en la próxima revisión (madrugada y 3:00 p. m.).`
+        : `Publicaciones procesales desactivada en ${n}.`,
+    };
   }
   if (accion === "eliminar") {
     if (perfil.rol !== "admin") return { error: "Solo el administrador puede eliminar procesos." };

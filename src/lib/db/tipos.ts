@@ -5,6 +5,8 @@
 
 export type Rol = "admin" | "abogado";
 export type Fuente = "cpnu" | "samai";
+/** Fuentes que se pueden activar además de la principal (tabla proceso_fuentes) */
+export type FuenteComplementaria = "publicaciones";
 export type EstadoConsulta = "ok" | "error" | "pendiente" | "no_encontrado";
 export type Plan = "prueba" | "basico" | "profesional" | "firma";
 export type EstadoSuscripcion = "prueba" | "activa" | "vencida" | "cancelada";
@@ -84,6 +86,22 @@ export type Actuacion = {
   id_fuente: number | null;
   hash: string;
   es_nueva: boolean;
+  /** null = fuente principal; "publicaciones" = Publicaciones Procesales */
+  origen: FuenteComplementaria | null;
+  /** Enlace público al documento (fuentes complementarias) */
+  enlace: string | null;
+  creada_en: string;
+};
+
+export type ProcesoFuente = {
+  id: string;
+  organizacion_id: string;
+  proceso_id: string;
+  fuente: FuenteComplementaria;
+  activa: boolean;
+  estado_consulta: "ok" | "error" | "pendiente";
+  error_consulta: string | null;
+  ultima_consulta: string | null;
   creada_en: string;
 };
 

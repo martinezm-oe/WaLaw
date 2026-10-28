@@ -18,6 +18,33 @@ export function BotonConsultar() {
   );
 }
 
+/** Interruptor (switch) que envía su formulario: activar/desactivar una fuente del proceso. */
+export function InterruptorFuente({ activa, nombre, deshabilitado }: { activa: boolean; nombre: string; deshabilitado?: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      role="switch"
+      aria-checked={activa}
+      disabled={pending || deshabilitado}
+      className="flex w-full items-center justify-between gap-3 rounded-md py-1 text-left font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-60"
+    >
+      <span>{nombre}</span>
+      <span className="flex items-center gap-2 text-xs font-normal text-muted-foreground">
+        {pending ? (activa ? "Desactivando…" : "Revisando…") : activa ? "Activa" : "Inactiva"}
+        <span
+          aria-hidden
+          className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors ${activa ? "bg-primary" : "bg-muted-foreground/30"}`}
+        >
+          <span
+            className={`absolute top-0.5 size-4 rounded-full bg-background shadow transition-transform ${activa ? "translate-x-4" : "translate-x-0.5"}`}
+          />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function BotonEnviar({ children, ...props }: React.ComponentProps<typeof Button>) {
   const { pending } = useFormStatus();
   return (
