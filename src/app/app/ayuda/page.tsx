@@ -73,6 +73,17 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Puedo pegar una lista de radicados?",
+        r: (
+          <>
+            Sí. En <Link href="/app/procesos/pegar">Pegar radicados</Link> copia la lista desde Excel, Word, un correo o
+            WhatsApp (uno por línea, o separados por espacio o coma; con o sin guiones). Walaw quita los repetidos y los que ya
+            tienes, los busca en la Rama Judicial y al final te muestra un informe que puedes descargar en Excel: cuáles se
+            encontraron, cuáles no y por qué se saltó cada uno.
+          </>
+        ),
+      },
+      {
         p: "¿Cómo subo muchos procesos con Excel?",
         r: (
           <>

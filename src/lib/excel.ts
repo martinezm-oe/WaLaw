@@ -320,3 +320,25 @@ export async function exportarRegistro(abogados: FilaRegistro[], sinResponsable:
   detalle.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, detalle.rowCount), column: 6 } };
   return aBuffer(libro);
 }
+
+// ---------------------------------------------------------------------
+// Informe de una carga de radicados pegados
+// ---------------------------------------------------------------------
+
+export type FilaInformeCarga = { radicado: string; resultado: string; despacho: string; partes: string; detalle: string };
+
+export async function exportarInformeCarga(filas: FilaInformeCarga[]) {
+  const { libro } = await libroTabla(
+    "Informe de la carga",
+    [
+      { titulo: "Radicado", clave: "radicado", ancho: 28 },
+      { titulo: "Resultado", clave: "resultado", ancho: 36 },
+      { titulo: "Despacho", clave: "despacho", ancho: 44 },
+      { titulo: "Partes", clave: "partes", ancho: 60 },
+      { titulo: "Detalle", clave: "detalle", ancho: 50 },
+    ],
+    filas,
+    "Informe de la carga de radicados"
+  );
+  return aBuffer(libro);
+}
