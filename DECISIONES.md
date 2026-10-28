@@ -242,3 +242,10 @@ el conector valida la forma de cada respuesta; si cambió, el proceso queda "No 
 día (8:23 a. m.) un radicado público con el mismo conector: si el formato cambió, el flujo falla y GitHub
 le envía un correo a Oscar; si la Rama solo está caída, deja una advertencia (pasa seguido). El horario
 diario empieza a funcionar cuando el código llegue a `main` (release).
+
+## D47 · Los correos salen a las 7:40 aunque el robot no haya terminado — 2026-10-28
+El robot revisa ~20 procesos por eslabón de 45 s (con pausas para no saturar a la Rama): unos 6.000
+procesos antes de las 8:00. Si algún día no alcanza (muchos procesos o la Rama muy lenta), antes el
+correo esperaba a que terminara y podía llegar tarde. Ahora, desde las 7:40 a. m., el cierre del día
+(correos) sale en paralelo y el robot sigue: lo que encuentre después aparece en la app de inmediato y va
+en el correo del día siguiente. Sigue habiendo un solo cierre por día. Probado con `e2e/robot-tarde.mjs`.

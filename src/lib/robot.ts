@@ -45,6 +45,17 @@ export function aunSePuedeReintentar(ahora = new Date()) {
   return h < HORA_LIMITE_REINTENTOS.h || (h === HORA_LIMITE_REINTENTOS.h && m < HORA_LIMITE_REINTENTOS.m);
 }
 
+/** A esta hora (Bogotá) salen los correos aunque el robot no haya terminado: deben llegar antes de las 8:00. */
+const HORA_CORREOS = { h: 7, m: 40 };
+
+export function yaEsHoraDeLosCorreos(ahora = new Date()) {
+  // Solo pruebas: "HH:MM" (con "24:00" nunca llega la hora y el día se cierra al terminar, como siempre)
+  const forzada = process.env.ROBOT_HORA_CORREOS;
+  const [hl, ml] = forzada ? forzada.split(":").map(Number) : [HORA_CORREOS.h, HORA_CORREOS.m];
+  const { h, m } = horaBogota(ahora);
+  return h > hl || (h === hl && m >= ml);
+}
+
 export async function correrEslabon(
   db: SupabaseClient,
   opciones: { eslabon: number; presupuestoMs?: number; ahora?: () => Date; reintentar?: boolean }
