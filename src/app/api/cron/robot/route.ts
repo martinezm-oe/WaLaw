@@ -1,6 +1,6 @@
 import { after, NextResponse, type NextRequest } from "next/server";
 
-import { cerrarDia, correrEslabon } from "@/lib/robot";
+import { cerrarDia, correrEslabon, yaEsHoraDeLosCorreos } from "@/lib/robot";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -46,10 +46,16 @@ export async function GET(request: NextRequest) {
     siguiente.searchParams.set("eslabon", String(eslabon + 1));
     if (resultado.siguiente === "terminado" || eslabon + 1 >= MAX_ESLABONES) siguiente.searchParams.set("accion", "cerrar");
     else if (resultado.siguiente === "esperar") siguiente.searchParams.set("esperar", "1");
+    const llamar = (url: URL) =>
+      fetch(url, { headers: { authorization: `Bearer ${secreto}` }, signal: AbortSignal.timeout(15_000) }).catch(() => {});
+    // Si se hizo tarde y aún queda trabajo, los correos salen ya (en su propio eslabón) y la cadena sigue:
+    // lo que se encuentre después va en el correo del día siguiente. El cierre es uno solo por día.
+    const cierreAnticipado = siguiente.searchParams.get("accion") !== "cerrar" && yaEsHoraDeLosCorreos();
     // El siguiente eslabón responde enseguida (202), así que esta espera es corta
-    await fetch(siguiente, { headers: { authorization: `Bearer ${secreto}` }, signal: AbortSignal.timeout(15_000) }).catch(
-      () => {}
-    );
+    await Promise.all([
+      llamar(siguiente),
+      cierreAnticipado ? llamar(new URL(`/api/cron/robot?eslabon=${eslabon + 1}&accion=cerrar`, base)) : null,
+    ]);
   });
 
   return NextResponse.json({ iniciado: true, eslabon }, { status: 202 });
