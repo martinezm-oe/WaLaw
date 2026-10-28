@@ -233,3 +233,12 @@ Derecho de supresión (Ley 1581): en Ajustes, el administrador puede borrar el b
 las cuentas de su equipo. Para evitar accidentes hay que escribir el nombre exacto del bufete y se
 recomienda descargar antes los reportes. De paso, la pantalla de ingreso ahora explica cuando un enlace
 del correo (recuperar contraseña) ya venció, en vez de no decir nada.
+
+## D46 · Si la Rama cambia su formato, el robot lo dice (y GitHub avisa) — 2026-10-28
+Revisando el conector encontré que si la Rama Judicial renombraba campos de su respuesta, el robot no
+fallaba: dejaba el proceso "Al día" sin actuaciones nuevas. Un abogado creería que no pasó nada. Ahora
+el conector valida la forma de cada respuesta; si cambió, el proceso queda "No consultado" con el motivo
+"La Rama Judicial cambió el formato de su respuesta…". Además, un vigía en GitHub Actions consulta cada
+día (8:23 a. m.) un radicado público con el mismo conector: si el formato cambió, el flujo falla y GitHub
+le envía un correo a Oscar; si la Rama solo está caída, deja una advertencia (pasa seguido). El horario
+diario empieza a funcionar cuando el código llegue a `main` (release).

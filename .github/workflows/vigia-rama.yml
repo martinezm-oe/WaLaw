@@ -1,0 +1,30 @@
+# Vigía diario de la Rama Judicial: consulta un radicado público con el mismo conector del robot.
+# Si la Rama cambia el formato de sus respuestas, este flujo FALLA y GitHub le avisa a Oscar por correo.
+# Si la Rama solo está caída, deja una advertencia (pasa seguido; el robot ya reintenta).
+# Nota: GitHub solo corre los horarios desde la rama principal (main), es decir, después del release.
+name: Vigía de la Rama Judicial
+
+on:
+  schedule:
+    - cron: "23 13 * * *" # 8:23 a. m. hora de Colombia, después del robot de la madrugada
+  workflow_dispatch:
+  push:
+    branches: ["develop", "feature/**"]
+    paths: ["src/lib/fuentes/**", "scripts/vigia-cpnu.ts", ".github/workflows/vigia-rama.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Consultar la Rama Judicial con el conector del robot
+        run: npx tsx scripts/vigia-cpnu.ts

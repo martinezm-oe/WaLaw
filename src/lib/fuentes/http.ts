@@ -6,7 +6,7 @@
  *  - pausa mínima entre llamadas a la misma fuente
  */
 
-export const USER_AGENT = "WalawBot/1.0 (+https://walaw.vercel.app; vigilancia de procesos judiciales)";
+export const USER_AGENT = "WalawBot/1.0 (+https://walaw-ten.vercel.app; vigilancia de procesos judiciales)";
 
 export class ErrorFuente extends Error {
   constructor(

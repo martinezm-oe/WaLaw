@@ -22,6 +22,7 @@ beforeEach(() => {
   estado.llamadas = [];
   estado.forzarStatus = undefined;
   estado.fallosRestantes = undefined;
+  estado.formato = undefined;
 });
 
 describe("conector CPNU", () => {
@@ -127,5 +128,22 @@ describe("utilidades", () => {
     const a = { fecha: "2026-07-21", actuacion: "Memorial", anotacion: "x", fechaRegistro: "2026-07-21" };
     const [h1, h2] = asignarHashes("cpnu", [a, { ...a }]);
     expect(h1.hash).not.toBe(h2.hash);
+  });
+
+  describe("si la Rama cambia el formato, no se finge que todo está bien", () => {
+    for (const formato of ["busqueda-renombrada", "actuaciones-renombradas", "campos-renombrados", "lista-vacia"] as const) {
+      it(`${formato}: queda como error con un motivo claro`, async () => {
+        estado.formato = formato;
+        const r = await conector().consultarProceso(RADICADO, { completa: true });
+        expect(r.estado).toBe("error");
+        if (r.estado === "error") expect(r.error).toMatch(/^La Rama Judicial cambió el formato de su respuesta/);
+      });
+    }
+
+    it("una actuación suelta sin fecha no tumba el proceso", async () => {
+      estado.procesos[RADICADO].actuaciones[3] = { ...estado.procesos[RADICADO].actuaciones[3], fechaActuacion: "" };
+      const r = await conector().consultarProceso(RADICADO, { completa: true });
+      expect(r.estado).toBe("ok");
+    });
   });
 });
