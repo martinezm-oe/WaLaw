@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-28 10:50 COT — quedaron listas la segunda revisión del día (3:00 p. m.) y el monitor de Consultas; siguiente: P0 #6 resumen semanal en la app.
+> Última sesión automática: 2026-10-28 11:00 COT — quedó terminado todo el P0: segunda revisión a las 3:00 p. m., monitor de Consultas y "Tu semana"; siguiente: P1 #7 (varias fuentes por proceso).
 
-> Última actualización: 2026-10-28 10:50 COT. Siguiente en la lista: P0 #6 (resumen semanal dentro de la app), luego P1 #7 (varias fuentes por proceso).
+> Última actualización: 2026-10-28 11:00 COT. P0 completo. Siguiente en la lista: P1 #7 (varias fuentes por proceso), #8 (documentos), #9 (bienvenida guiada), #10 (simulador de precios).
 
 ## PENDIENTES DE OSCAR
 
@@ -88,5 +88,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Buscador en Avisos (P0 #3) | hecha (28-oct) | `feature/buscador-avisos` | Buscador (radicado con o sin guiones, alias, despacho, partes, texto de la actuación), se combina con "Sin leer"; grupos Hoy / Ayer / Anteriores. `npm run e2e:avisos` (18 pruebas). |
 | Dos revisiones al día (P0 #4) | hecha (28-oct) | `feature/dos-revisiones` | Segundo cron a las **3:00 p. m.** (`/api/cron/robot-tarde`): vuelve a consultar lo revisado antes del mediodía, reintenta hasta las 5:30 p. m., lo nuevo aparece en Avisos y sale en el correo de la mañana siguiente (la tarde no envía correos). Panel del dueño muestra la tarde aparte. Migración `…008` (columna `turno`). `npm run e2e:tarde` (17 pruebas) + 6 unitarias. |
 | Monitor de consultas (P0 #5) | hecha (28-oct) | `feature/monitor-consultas` | **Consultas** (solo admin, en el menú y botón "Monitor de consultas" en Inicio): revisión de hoy (consultados, no consultados, sin consultar), últimos 30 días (consultas, % exitosas, tiempo ahorrado a 3 min por proceso), gráfica por día con leyenda/tooltip/tabla y consultas por fuente. Migración `…009` (función `consultas_por_dia` con RLS del bufete). `npm run e2e:consultas` (22 pruebas) + 3 unitarias + 4 SQL. |
-| Resumen semanal en la app (P0 #6) | en curso (2026-10-28 10:52 COT) | `feature/resumen-semanal-app` | Sesión autónoma. |
+| Resumen semanal en la app (P0 #6) | hecha (28-oct) | `feature/resumen-semanal-app` | **Tu semana** (`/app/semana`, acceso desde Inicio y desde el correo del lunes): cambios que recibiste, cambios en el bufete, consultas y tiempo ganado de los últimos 7 días, tus procesos con movimiento; el admin ve además el resumen del bufete. Correo y página usan la misma lógica (`src/lib/resumen-semana.ts`). `npm run e2e:semana` (19 pruebas) + 2 unitarias. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |

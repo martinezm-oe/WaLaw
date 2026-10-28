@@ -54,6 +54,10 @@ const TEMAS: Tema[] = [
         r: "No. Walaw te dice qué cambió para que sepas dónde mirar. Los términos se cuentan según la ley y lo que publique el despacho, no según la hora del aviso. Si un proceso aparece como “No consultado”, revísalo directamente en la Rama.",
       },
       {
+        p: "¿Dónde veo el resumen de mi semana?",
+        r: "En Inicio, toca “Tu semana”. Ahí ves los cambios que recibiste en los últimos 7 días, tus procesos con movimiento, cuántas consultas hizo Walaw y el tiempo que te ahorró. Si eres administrador, también el resumen del bufete. Los lunes te llega lo mismo por correo.",
+      },
+      {
         p: "¿Cómo sé si Walaw sí está consultando mis procesos?",
         r: "Si eres administrador del bufete, entra a Consultas (en el menú o con el botón “Monitor de consultas” de Inicio). Ahí ves cuántos procesos se consultaron hoy, cuáles no se pudieron consultar, las consultas de los últimos 30 días por día y por fuente, qué porcentaje salió bien y un estimado del tiempo que el equipo se ahorró (3 minutos por proceso consultado).",
       },
