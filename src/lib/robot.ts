@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Proceso } from "@/lib/db/tipos";
 import { enviarCorreosDiarios } from "@/lib/correos/diario";
+import { enviarAvisosFinDePrueba } from "@/lib/correos/fin-prueba";
 import { enviarResumenesSemanales, esLunesEnBogota } from "@/lib/correos/semanal";
 import { actualizarProceso } from "@/lib/vigilancia";
 
@@ -139,13 +140,15 @@ export async function cerrarDia(db: SupabaseClient): Promise<{ yaCerrado: boolea
   const correos = await enviarCorreosDiarios(db);
   // Los lunes, además, el resumen semanal (mismo cron: Vercel Hobby solo permite uno al día)
   const semanal = esLunesEnBogota() ? await enviarResumenesSemanales(db) : null;
+  // Avisos de fin de la prueba gratis (3 días antes, el día y el día siguiente)
+  const finPrueba = await enviarAvisosFinDePrueba(db);
   await db
     .from("robot_ejecuciones")
     .update({
       fin: new Date().toISOString(),
-      procesados: correos.enviados + (semanal?.enviados ?? 0),
+      procesados: correos.enviados + (semanal?.enviados ?? 0) + finPrueba.enviados,
       nuevas: correos.avisos,
-      errores: correos.error || semanal?.error ? 1 : 0,
+      errores: correos.error || semanal?.error || finPrueba.error ? 1 : 0,
     })
     .eq("id", cierre.id);
   return { yaCerrado: false, correos };
