@@ -1,0 +1,220 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+import { Encabezado } from "@/components/app/encabezado";
+import { EstadoProceso } from "@/components/app/estado-proceso";
+
+export const metadata: Metadata = { title: "Ayuda" };
+
+type Tema = { id: string; titulo: string; preguntas: { p: string; r: React.ReactNode }[] };
+
+const TEMAS: Tema[] = [
+  {
+    id: "robot",
+    titulo: "Cómo vigila Walaw tus procesos",
+    preguntas: [
+      {
+        p: "¿Cuándo revisa Walaw mis procesos?",
+        r: (
+          <>
+            Todas las madrugadas, desde las 4:00 a. m. (hora de Colombia), Walaw consulta cada proceso en la Consulta de Procesos
+            de la Rama Judicial. Si la Rama falla, lo reintenta hasta las 7:15 a. m. Antes de las 8:00 a. m. te llega el correo
+            con lo nuevo.
+          </>
+        ),
+      },
+      {
+        p: "¿Qué significa cada estado de un proceso?",
+        r: (
+          <ul className="grid gap-2">
+            <li className="flex items-start gap-2">
+              <EstadoProceso estado="ok" /> Walaw lo consultó bien en la última revisión.
+            </li>
+            <li className="flex items-start gap-2">
+              <EstadoProceso estado="pendiente" /> Recién registrado: aún no se ha hecho su primera consulta.
+            </li>
+            <li className="flex items-start gap-2">
+              <EstadoProceso estado="error" /> La Rama Judicial no respondió. Walaw lo reintenta solo; el motivo aparece en el
+              proceso. Mientras tanto, revisa ese proceso directamente en la Rama.
+            </li>
+            <li className="flex items-start gap-2">
+              <EstadoProceso estado="no_encontrado" /> La Rama no tiene un proceso con ese radicado. Revisa los 23 dígitos y la
+              fuente.
+            </li>
+          </ul>
+        ),
+      },
+      {
+        p: "¿Qué es una actuación “Nueva”?",
+        r: "Es una actuación que Walaw detectó en una revisión diaria y que no estaba antes. Se resalta durante 7 días. Cuando registras un proceso, su historial completo se carga sin marcarse como nuevo, para no llenarte de avisos.",
+      },
+      {
+        p: "¿Walaw reemplaza revisar el expediente?",
+        r: "No. Walaw te dice qué cambió para que sepas dónde mirar. Los términos se cuentan según la ley y lo que publique el despacho, no según la hora del aviso. Si un proceso aparece como “No consultado”, revísalo directamente en la Rama.",
+      },
+      {
+        p: "¿Por qué no aparece una actuación que ya está en el expediente?",
+        r: "Walaw solo ve lo que el despacho publica en la Consulta de Procesos de la Rama Judicial. Si el juzgado no la ha registrado ahí (o la publica tarde), Walaw no puede verla. Los procesos con reserva tampoco aparecen.",
+      },
+    ],
+  },
+  {
+    id: "procesos",
+    titulo: "Registrar y organizar procesos",
+    preguntas: [
+      {
+        p: "¿Cómo registro un proceso?",
+        r: (
+          <>
+            En <Link href="/app/procesos/nuevo">Procesos → Registrar proceso</Link>, pega el radicado de 23 dígitos (puede tener
+            guiones o espacios) y dale un nombre interno para reconocerlo, por ejemplo “Ejecutivo Banco X”. Walaw lo consulta de
+            inmediato.
+          </>
+        ),
+      },
+      {
+        p: "¿Cómo subo muchos procesos con Excel?",
+        r: (
+          <>
+            En <Link href="/app/procesos/nuevo">Registrar proceso</Link> descarga la plantilla, pega tus radicados en la columna
+            “Radicado” y súbela. Importante: la columna del radicado debe estar en formato <strong>Texto</strong>; si Excel lo
+            convierte en número, lo daña (aparece como 1,10013E+22) y Walaw te avisará en qué filas pasó.
+          </>
+        ),
+      },
+      {
+        p: "¿Archivar o eliminar?",
+        r: "Archiva los procesos terminados: dejan de vigilarse y no cuentan en el límite de tu plan, pero conservan su historial y puedes reactivarlos. Eliminar borra el proceso con todas sus actuaciones y notas, y solo lo puede hacer el administrador.",
+      },
+      {
+        p: "¿Quién recibe los avisos de un proceso?",
+        r: "El responsable asignado al proceso. Si no tiene responsable, los reciben los administradores del bufete. Puedes cambiar el responsable en el detalle del proceso o a varios a la vez desde la lista.",
+      },
+      {
+        p: "¿Puedo dejar notas en un proceso?",
+        r: "Sí. En el detalle de cada proceso hay notas internas: solo las ve tu equipo, nunca se publican.",
+      },
+    ],
+  },
+  {
+    id: "equipo",
+    titulo: "Equipo, correo y celular",
+    preguntas: [
+      {
+        p: "¿Cómo invito a otra persona del bufete?",
+        r: (
+          <>
+            El administrador entra a <Link href="/app/equipo">Equipo</Link>, escribe el correo y da clic en Invitar. Si el correo
+            no llega, Walaw muestra un enlace para copiarlo y enviarlo por WhatsApp. La invitación vence en 7 días.
+          </>
+        ),
+      },
+      {
+        p: "¿Puedo dejar de recibir el correo diario?",
+        r: (
+          <>
+            Sí, en <Link href="/app/ajustes">Ajustes</Link> desmarca “Recibir correo diario”. Los avisos seguirán apareciendo en
+            la app.
+          </>
+        ),
+      },
+      {
+        p: "¿Cómo instalo Walaw en el celular?",
+        r: (
+          <ul className="grid gap-1">
+            <li>
+              <strong>iPhone:</strong> abre Walaw en Safari, toca el botón Compartir y luego “Agregar a pantalla de inicio”.
+            </li>
+            <li>
+              <strong>Android:</strong> abre Walaw en Chrome, toca el menú (⋮) y luego “Instalar aplicación” o “Agregar a la
+              pantalla principal”.
+            </li>
+          </ul>
+        ),
+      },
+    ],
+  },
+  {
+    id: "cuenta",
+    titulo: "Plan, datos y cuenta",
+    preguntas: [
+      {
+        p: "¿Qué pasa cuando termina la prueba gratis?",
+        r: (
+          <>
+            Walaw deja de vigilar los procesos y de enviar avisos, y te lo dice claramente. Tus datos siguen guardados y los
+            puedes ver y descargar. Para seguir, elige un <Link href="/planes">plan</Link>.
+          </>
+        ),
+      },
+      {
+        p: "¿Cuántos procesos y personas puedo tener?",
+        r: (
+          <>
+            Depende del plan; en <Link href="/app/procesos">Procesos</Link> y <Link href="/app/equipo">Equipo</Link> ves cuántos
+            usas. Los procesos archivados no cuentan.
+          </>
+        ),
+      },
+      {
+        p: "¿Cómo descargo mi información?",
+        r: (
+          <>
+            En <Link href="/app/reportes">Reportes</Link> puedes descargar en Excel tus procesos, las actuaciones de un periodo y
+            el informe por abogado.
+          </>
+        ),
+      },
+      {
+        p: "¿Quién ve la información de mi bufete?",
+        r: (
+          <>
+            Solo las personas de tu bufete. La base de datos impide que un bufete vea datos de otro. Más detalles en la{" "}
+            <Link href="/privacidad">política de tratamiento de datos</Link>.
+          </>
+        ),
+      },
+      {
+        p: "¿Cómo elimino la cuenta del bufete?",
+        r: "El administrador puede hacerlo en Ajustes → Eliminar el bufete. Se borran todos los datos y las cuentas del equipo; descarga antes los reportes si quieres conservar algo.",
+      },
+    ],
+  },
+];
+
+export default function AyudaPage() {
+  return (
+    <>
+      <Encabezado titulo="Ayuda" descripcion="Respuestas rápidas sobre cómo funciona Walaw." />
+      <nav aria-label="Temas de ayuda" className="mb-6 flex flex-wrap gap-2">
+        {TEMAS.map((t) => (
+          <a key={t.id} href={`#${t.id}`} className="rounded-full border px-3 py-1 text-sm hover:bg-accent">
+            {t.titulo}
+          </a>
+        ))}
+      </nav>
+      <div className="grid max-w-3xl gap-8">
+        {TEMAS.map((t) => (
+          <section key={t.id} id={t.id} className="scroll-mt-6">
+            <h2 className="mb-3 text-lg font-semibold tracking-tight">{t.titulo}</h2>
+            <div className="divide-y rounded-xl border">
+              {t.preguntas.map((q) => (
+                <details key={q.p} className="group p-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
+                    {q.p}
+                    <span className="text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>
+                      +
+                    </span>
+                  </summary>
+                  <div className="mt-2 text-sm text-muted-foreground [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 hover:[&_a]:underline">
+                    {q.r}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

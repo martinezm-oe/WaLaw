@@ -58,6 +58,7 @@ for (const [ruta, nombre] of [
   ["/app/equipo", "Equipo"],
   ["/app/reportes", "Reportes"],
   ["/app/ajustes", "Ajustes"],
+  ["/app/ayuda", "Ayuda"],
 ]) {
   await auditar(ruta, nombre);
 }
