@@ -58,15 +58,22 @@ const ESTADO_ROBOT: Record<ResumenDia["estado"], { texto: string; clase: string 
   no_corrio: { texto: "No corrió", clase: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-100" },
 };
 
+const ESTADO_TARDE: Record<ResumenDia["tarde"]["estado"], { texto: string; clase: string }> = {
+  completa: { texto: "Completa", clase: ESTADO_ROBOT.completo.clase },
+  pendiente: { texto: "En curso / pendiente", clase: ESTADO_ROBOT.pendiente.clase },
+  sin_cerrar: { texto: "Sin cerrar", clase: ESTADO_ROBOT.sin_cerrar.clase },
+  no_corrio: { texto: "No corrió", clase: ESTADO_ROBOT.no_corrio.clase },
+};
+
 const hora = (iso: string | null) =>
   iso ? new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" }) : "—";
 
-/** Lo que hizo el robot cada madrugada de la última semana. */
+/** Lo que hizo el robot cada día de la última semana: madrugada (con correos) y tarde (solo avisos). */
 function EstadoRobot({ dias, noConsultados }: { dias: ResumenDia[]; noConsultados: number }) {
   return (
     <Card className="mb-6">
       <CardHeader>
-        <CardTitle className="text-base">Robot de la madrugada (últimos 7 días)</CardTitle>
+        <CardTitle className="text-base">Robot: revisión de la madrugada y de la tarde (últimos 7 días)</CardTitle>
         <CardDescription>
           Ahora mismo hay <strong>{noConsultados}</strong> {noConsultados === 1 ? "proceso" : "procesos"} “No consultado” en todos los
           bufetes.
@@ -87,6 +94,19 @@ function EstadoRobot({ dias, noConsultados }: { dias: ResumenDia[]; noConsultado
               {d.errorCorreo && (
                 <span className="text-xs font-medium text-red-700 dark:text-red-300">Error al enviar correos: revisa Resend</span>
               )}
+              <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 pl-0 sm:pl-[6.75rem]" data-revision="tarde">
+                <span className="text-xs text-muted-foreground">Tarde:</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO_TARDE[d.tarde.estado].clase}`}>
+                  {ESTADO_TARDE[d.tarde.estado].texto}
+                </span>
+                {d.tarde.consultas > 0 && (
+                  <span className="text-muted-foreground">
+                    {d.tarde.fin ? `hasta ${hora(d.tarde.fin)} · ` : ""}
+                    {d.tarde.consultas} consultas
+                    {d.tarde.errores > 0 && ` · ${d.tarde.errores} con error`} · {d.tarde.nuevas} nuevas
+                  </span>
+                )}
+              </span>
             </li>
           ))}
         </ul>
@@ -108,7 +128,7 @@ export default async function PanelDuenoPage() {
     todasLasFilas((desde, hasta) =>
       db
         .from("robot_ejecuciones")
-        .select("dia, eslabon, inicio, fin, procesados, nuevas, errores, nota")
+        .select("dia, eslabon, inicio, fin, procesados, nuevas, errores, nota, turno")
         .gte("dia", hace6)
         .order("id")
         .range(desde, hasta)
