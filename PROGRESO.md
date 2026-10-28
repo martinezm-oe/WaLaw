@@ -82,4 +82,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Robustez del robot | hecha | `feature/vigia-formato-cpnu`, `feature/correo-a-tiempo`, `feature/historial-recortado` | Detecta cambios de formato de la Rama (vigía diario en GitHub), correos a las 7:40 aunque no haya terminado, aviso de historial incompleto (>600). |
 | Correos que cuidan al abogado | hecha | `feature/correo-no-consultados`, `feature/correo-fin-prueba` | El correo diario avisa los procesos que no se pudieron consultar; avisos de fin de prueba (3 días, el día y el siguiente). |
 | Anti-spam en demo | hecha | `feature/limite-demo` | Máx. 3 solicitudes por correo/hora y 30/hora en total (en la base de datos). |
+| Pegar radicados en lote (P0 #1) | en curso (2026-10-28 09:40 COT) | `feature/pegar-radicados` | Sesión autónoma. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |
