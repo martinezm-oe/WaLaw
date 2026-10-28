@@ -11,11 +11,19 @@ export const maxDuration = 60;
 
 const POR_LOTE = 3;
 
+/** Si la pantalla manda `{ ids: [...] }`, solo se consultan esos (p. ej. los de una carga pegada). */
+async function leerIds(request: Request): Promise<string[] | null> {
+  const cuerpo = await request.json().catch(() => null);
+  const ids = (cuerpo as { ids?: unknown } | null)?.ids;
+  if (!Array.isArray(ids)) return null;
+  return ids.filter((x): x is string => typeof x === "string" && /^[0-9a-f-]{36}$/.test(x)).slice(0, 500);
+}
+
 /**
  * Hace la primera consulta de los procesos "pendientes" del bufete, de a pocos
  * para no pasar el tiempo límite. La pantalla la llama en bucle mostrando el avance.
  */
-export async function POST() {
+export async function POST(request: Request) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -28,14 +36,13 @@ export async function POST() {
     return NextResponse.json({ error: "Suscripción vencida", procesados: 0, restantes: 0, resultados: [] }, { status: 403 });
   }
 
+  const ids = await leerIds(request);
+  if (ids && ids.length === 0) return NextResponse.json({ procesados: 0, restantes: 0, resultados: [] });
+
   // Con la sesión del usuario: solo ve los de su bufete
-  const { data: pendientes } = await supabase
-    .from("procesos")
-    .select("*")
-    .eq("estado_consulta", "pendiente")
-    .eq("archivado", false)
-    .order("creado_en")
-    .limit(POR_LOTE);
+  let consulta = supabase.from("procesos").select("*").eq("estado_consulta", "pendiente").eq("archivado", false);
+  if (ids) consulta = consulta.in("id", ids);
+  const { data: pendientes } = await consulta.order("creado_en").limit(POR_LOTE);
 
   const admin = createAdminClient();
   const resultados = [];
@@ -47,11 +54,13 @@ export async function POST() {
     }
   }
 
-  const { count: restantes } = await supabase
+  let cuenta = supabase
     .from("procesos")
     .select("id", { count: "exact", head: true })
     .eq("estado_consulta", "pendiente")
     .eq("archivado", false);
+  if (ids) cuenta = cuenta.in("id", ids);
+  const { count: restantes } = await cuenta;
 
   return NextResponse.json({ procesados: resultados.length, restantes: restantes ?? 0, resultados });
 }

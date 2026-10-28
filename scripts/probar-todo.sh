@@ -15,6 +15,7 @@ correr "Base de datos (SQL)"   bash scripts/probar-db.sh
 correr "Unitarias (vitest)"    npx vitest run
 correr "Acceso e invitaciones" node e2e/auth.mjs
 correr "Registro de procesos"  node e2e/procesos.mjs
+correr "Pegar radicados"      node e2e/pegar.mjs
 correr "Detalle del proceso"   node e2e/detalle.mjs
 correr "Robot diario"          node e2e/robot.mjs
 correr "Avisos y correo"       node e2e/notificaciones.mjs

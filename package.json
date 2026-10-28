@@ -18,7 +18,8 @@
     "e2e:resumen": "node e2e/resumen.mjs",
     "e2e:dashboard": "node e2e/dashboard.mjs",
     "e2e:reportes": "node e2e/reportes.mjs",
-    "e2e:landing": "node e2e/landing.mjs"
+    "e2e:landing": "node e2e/landing.mjs",
+    "e2e:pegar": "node e2e/pegar.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

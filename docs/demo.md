@@ -12,7 +12,9 @@
 
 ## Guion (lo que muestras)
 1. **Registro** (1 min): crear cuenta → bufete con 15 días de prueba.
-2. **Cargar procesos** (2 min): plantilla de Excel → carga masiva → barra de avance.
+2. **Cargar procesos** (2 min): Registrar procesos → **Pegar radicados** → pegar una lista copiada de Excel → Revisar →
+   Registrar y buscar → informe final (encontrados, no encontrados, inválidos) y descargarlo en Excel.
+   Alternativa: plantilla de Excel → carga masiva.
 3. **Ver actuaciones** (2 min): abrir un proceso → línea de tiempo, partes, términos, notas internas.
 4. **Notificación** (1 min): muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
    que llega antes de las 8:00 a. m. con solo lo nuevo).
