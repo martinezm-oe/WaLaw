@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { correoConfigurado, enviarCorreosEnLote, esc, plantillaCorreo, type Correo } from "@/lib/correo";
 import { radicadoLegible, titulo } from "@/lib/formato";
+import { resumirSemana } from "@/lib/resumen-semana";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 
 import { urlApp } from "./diario";
@@ -62,7 +63,9 @@ export async function enviarResumenesSemanales(db: SupabaseClient): Promise<{ en
   for (const u of ((usuarios ?? []) as UsuarioMin[]).filter((x) => x.recibir_correos)) {
     const delBufete = listaProcesos.filter((p) => p.organizacion_id === u.organizacion_id);
     if (delBufete.length === 0) continue;
-    const mios = delBufete.filter((p) => p.responsable_id === u.id && porProceso.has(p.id));
+    const companeros = ((usuarios ?? []) as UsuarioMin[]).filter((x) => x.organizacion_id === u.organizacion_id);
+    const r = resumirSemana({ procesos: delBufete, nuevasPorProceso: porProceso, usuarios: companeros, yo: u.id, hace30: hace30dias });
+    const mios = r.mios.map((m) => m.proceso);
     const primerNombre = u.nombre.split(" ")[0];
 
     // Sección personal (todos)
@@ -71,7 +74,6 @@ export async function enviarResumenesSemanales(db: SupabaseClient): Promise<{ en
         ? `<p style="margin:0 0 8px"><strong>Tus procesos con movimiento esta semana</strong></p>` +
           tabla(
             mios
-              .sort((a, b) => (porProceso.get(b.id) ?? 0) - (porProceso.get(a.id) ?? 0))
               .map((p) =>
                 fila(
                   `<a href="${base}/app/procesos/${p.id}" style="color:#1e2a4a">${esc(nombreDe(p))}</a>`,
@@ -84,15 +86,8 @@ export async function enviarResumenesSemanales(db: SupabaseClient): Promise<{ en
 
     let general = "";
     if (u.rol === "admin") {
-      const conMovimiento = delBufete.filter((p) => porProceso.has(p.id));
-      const totalNuevas = conMovimiento.reduce((s, p) => s + (porProceso.get(p.id) ?? 0), 0);
-      const quietos = delBufete.filter((p) => p.fecha_ultima_actuacion && p.fecha_ultima_actuacion < hace30dias);
-      const noConsultados = delBufete.filter((p) => p.estado_consulta === "error");
-      const sinResponsable = delBufete.filter((p) => !p.responsable_id);
-      const companeros = ((usuarios ?? []) as UsuarioMin[]).filter((x) => x.organizacion_id === u.organizacion_id);
-      const porAbogado = companeros
-        .map((c) => ({ c, n: conMovimiento.filter((p) => p.responsable_id === c.id).length }))
-        .filter((x) => x.n > 0);
+      const { conMovimiento, totalNuevas, quietos, noConsultados, sinResponsable } = r;
+      const porAbogado = r.porAbogado.map((x) => ({ c: x.usuario, n: x.procesos }));
 
       general =
         `<p style="margin:24px 0 8px"><strong>Resumen del bufete</strong></p>` +
@@ -111,7 +106,6 @@ export async function enviarResumenesSemanales(db: SupabaseClient): Promise<{ en
         (quietos.length > 0
           ? `<p style="margin:20px 0 8px"><strong>Llevan más de 30 días quietos</strong></p><ul style="padding-left:18px;margin:0;font-size:14px">` +
             quietos
-              .sort((a, b) => (a.fecha_ultima_actuacion ?? "").localeCompare(b.fecha_ultima_actuacion ?? ""))
               .slice(0, 5)
               .map((p) => `<li><a href="${base}/app/procesos/${p.id}" style="color:#1e2a4a">${esc(nombreDe(p))}</a></li>`)
               .join("") +
@@ -129,7 +123,7 @@ export async function enviarResumenesSemanales(db: SupabaseClient): Promise<{ en
         `Tu semana en Walaw, ${primerNombre}`,
         personal +
           general +
-          `<p style="margin:24px 0 0"><a href="${base}/app" style="background:#1e2a4a;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Abrir Walaw</a></p>
+          `<p style="margin:24px 0 0"><a href="${base}/app/semana" style="background:#1e2a4a;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">Ver tu semana en Walaw</a></p>
            <p style="font-size:12px;color:#6b7280;margin-top:20px">Llega cada lunes. <a href="${base}/app/ajustes" style="color:#6b7280">Desactivar correos</a>.</p>`
       ),
     });

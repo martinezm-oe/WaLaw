@@ -1,4 +1,4 @@
-import { Activity, AlertTriangle, ArrowRight, Plus } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, CalendarDays, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -194,6 +194,18 @@ export default async function InicioPage() {
           <ArrowRight className="ml-auto size-4" aria-hidden />
         </Link>
       )}
+
+      <Link
+        href="/app/semana"
+        className="mt-3 flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-sm shadow-xs transition-colors hover:bg-accent"
+      >
+        <CalendarDays className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span>
+          <strong>Tu semana:</strong> {(nuevasSemana ?? 0).toLocaleString("es-CO")}{" "}
+          {nuevasSemana === 1 ? "cambio" : "cambios"} en el bufete en los últimos 7 días y el tiempo que te ahorró Walaw.
+        </span>
+        <ArrowRight className="ml-auto size-4 shrink-0" aria-hidden />
+      </Link>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr] [&>*]:min-w-0">
         <Card>
