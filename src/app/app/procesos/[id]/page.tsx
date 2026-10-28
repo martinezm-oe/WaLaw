@@ -149,7 +149,7 @@ export default async function ProcesoPage({
         </Alerta>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px] [&>*]:min-w-0">
         {/* Línea de tiempo */}
         <section className="min-w-0 lg:order-1" aria-labelledby="titulo-actuaciones">
           <div className="mb-3 flex items-baseline justify-between">
@@ -167,7 +167,7 @@ export default async function ProcesoPage({
               {p.estado_consulta === "pendiente" ? "Aún no se ha consultado este proceso." : "Sin actuaciones registradas."}
             </p>
           ) : (
-            <div className="grid gap-6">
+            <div className="grid gap-6 [&>*]:min-w-0">
               {grupos.map((g) => (
                 <div key={g.mes}>
                   <h3 className="sticky top-0 z-10 mb-2 bg-background/95 py-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase backdrop-blur">
@@ -227,7 +227,7 @@ export default async function ProcesoPage({
         </section>
 
         {/* Columna lateral */}
-        <aside className="grid content-start gap-4 lg:order-2">
+        <aside className="grid content-start gap-4 lg:order-2 [&>*]:min-w-0">
           <Card className="gap-4 py-4">
             <CardHeader className="px-4">
               <CardTitle className="text-base">Datos del proceso</CardTitle>

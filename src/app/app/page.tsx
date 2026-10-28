@@ -187,7 +187,7 @@ export default async function InicioPage() {
         </Link>
       )}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr] [&>*]:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>Actuaciones por semana</CardTitle>
@@ -207,7 +207,7 @@ export default async function InicioPage() {
             {recientes.length === 0 ? (
               <p className="text-sm text-muted-foreground">Aún no hay cambios detectados. El robot revisa cada madrugada.</p>
             ) : (
-              <ul className="grid gap-3">
+              <ul className="grid gap-3 [&>*]:min-w-0">
                 {recientes.map((p) => (
                   <li key={p.id}>
                     <Link href={`/app/procesos/${p.id}`} className="block hover:underline">
