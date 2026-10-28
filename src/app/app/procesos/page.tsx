@@ -93,6 +93,11 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
         <Button variant="outline" asChild>
           <Link href="/app/reportes">Reportes</Link>
         </Button>
+        {!verArchivados && (
+          <Button variant="outline" asChild>
+            <Link href="/app/procesos/verificar">¿Cuáles me faltan?</Link>
+          </Button>
+        )}
         <Button asChild>
           <Link href="/app/procesos/nuevo">
             <Plus aria-hidden /> Registrar proceso

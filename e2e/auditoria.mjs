@@ -53,6 +53,7 @@ for (const [ruta, nombre] of [
   ["/app/procesos", "Procesos"],
   ["/app/procesos/nuevo", "Registrar"],
   ["/app/procesos/pegar", "Pegar radicados"],
+  ["/app/procesos/verificar", "¿Cuáles me faltan?"],
   [detalle, "Detalle"],
   ["/app/procesos/no-consultados", "No consultados"],
   ["/app/notificaciones", "Avisos"],

@@ -15,6 +15,7 @@
 2. **Cargar procesos** (2 min): Registrar procesos → **Pegar radicados** → pegar una lista copiada de Excel → Revisar →
    Registrar y buscar → informe final (encontrados, no encontrados, inválidos) y descargarlo en Excel.
    Alternativa: plantilla de Excel → carga masiva.
+   Extra: Procesos → **¿Cuáles me faltan?** → pegar la lista del bufete → ver cuáles no están → "Registrar los que faltan".
 3. **Ver actuaciones** (2 min): abrir un proceso → línea de tiempo, partes, términos, notas internas.
 4. **Notificación** (1 min): muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
    que llega antes de las 8:00 a. m. con solo lo nuevo).
