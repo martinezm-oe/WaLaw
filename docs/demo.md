@@ -31,7 +31,7 @@
    Luego **Consultas** (menú, solo admin): cuántos procesos se consultaron hoy, % de éxito y horas ahorradas.
    Menciona que Walaw revisa **dos veces al día** (madrugada con correo y 3:00 p. m. con avisos en la app).
 6. **Exportar Excel** (1 min): Reportes → informe de registro.
-7. **Planes** (1 min): `/planes` → mensual/anual.
+7. **Planes** (1 min): `/planes` → **Calcula cuánto pagarías** con los procesos del abogado → mensual/anual.
 8. Cierre: "Si la Rama se cae, Walaw te lo dice; nunca te muestra información vieja como si fuera de hoy".
 
 ## Tip
