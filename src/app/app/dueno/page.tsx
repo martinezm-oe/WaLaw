@@ -5,15 +5,17 @@ import { BotonConfirmar } from "@/app/app/procesos/[id]/cliente";
 import { Encabezado } from "@/components/app/encabezado";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import type { Organizacion } from "@/lib/db/tipos";
+import type { Organizacion, SolicitudLlamada } from "@/lib/db/tipos";
 import { esDueno } from "@/lib/dueno";
 import { type FilaEjecucion, type ResumenDia, resumirRobot } from "@/lib/estado-robot";
 import { fechaCorta, fechaHora } from "@/lib/formato";
+import { HORARIOS_LLAMADA } from "@/lib/llamadas";
 import { diasDePrueba, diasDeSuscripcion, fechaBogota, obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todasLasFilas } from "@/lib/supabase/paginar";
+import { cn } from "@/lib/utils";
 
-import { activarPlan, activarSinVencimiento, extenderPrueba, suspender } from "./acciones";
+import { activarPlan, activarSinVencimiento, extenderPrueba, marcarLlamada, suspender } from "./acciones";
 
 export const metadata: Metadata = { title: "Panel del dueño" };
 export const dynamic = "force-dynamic";
@@ -135,7 +137,7 @@ export default async function PanelDuenoPage() {
     ),
     db.from("procesos").select("id", { count: "exact", head: true }).eq("estado_consulta", "error").eq("archivado", false),
   ]);
-  const [{ data: bufetes }, { data: admins }, { data: procesos }, { data: demos }] = await Promise.all([
+  const [{ data: bufetes }, { data: admins }, { data: procesos }, { data: demos }, { data: llamadasData }] = await Promise.all([
     todasLasFilas((desde, hasta) => db.from("organizaciones").select("*").order("creada_en", { ascending: false }).order("id").range(desde, hasta)),
     todasLasFilas((desde, hasta) =>
       db.from("usuarios").select("organizacion_id, nombre, email, rol").order("id").range(desde, hasta)
@@ -144,7 +146,11 @@ export default async function PanelDuenoPage() {
       db.from("procesos").select("organizacion_id").eq("archivado", false).order("id").range(desde, hasta)
     ),
     db.from("solicitudes_demo").select("*").order("creada_en", { ascending: false }).limit(30),
+    // Si la migración 011 aún no llegó, la consulta falla y la sección queda vacía
+    db.from("solicitudes_llamada").select("*, organizacion:organizaciones(nombre)").order("creada_en", { ascending: false }).limit(50),
   ]);
+  const llamadas = (llamadasData ?? []) as (SolicitudLlamada & { organizacion: { nombre: string } | null })[];
+  const llamadasPendientes = llamadas.filter((l) => !l.atendida_en).length;
 
   const procesosPor = new Map<string, number>();
   for (const p of procesos) procesosPor.set(p.organizacion_id, (procesosPor.get(p.organizacion_id) ?? 0) + 1);
@@ -234,6 +240,51 @@ export default async function PanelDuenoPage() {
           );
         })}
       </div>
+
+      <h2 className="mt-10 mb-3 text-lg font-semibold tracking-tight">
+        ¿Te llamamos?{" "}
+        <span className="text-sm font-normal text-muted-foreground">
+          ({llamadasPendientes} {llamadasPendientes === 1 ? "pendiente" : "pendientes"})
+        </span>
+      </h2>
+      {llamadas.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Nadie ha pedido una llamada todavía.</p>
+      ) : (
+        <ul className="grid gap-2">
+          {[...llamadas]
+            .sort((a, b) => Number(Boolean(a.atendida_en)) - Number(Boolean(b.atendida_en)))
+            .map((l) => (
+              <li key={l.id} className={cn("rounded-lg border p-3 text-sm", l.atendida_en && "opacity-60")}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-medium">
+                      {l.nombre}
+                      {l.organizacion ? ` · ${l.organizacion.nombre}` : ""}
+                    </p>
+                    <p className="text-muted-foreground">
+                      <a href={`tel:${l.telefono.replace(/[^0-9+]/g, "")}`} className="text-primary underline-offset-4 hover:underline">
+                        {l.telefono}
+                      </a>{" "}
+                      · {HORARIOS_LLAMADA[l.horario]} ·{" "}
+                      <a href={`mailto:${l.email}`} className="text-primary underline-offset-4 hover:underline">
+                        {l.email}
+                      </a>{" "}
+                      · {fechaHora(l.creada_en)}
+                    </p>
+                    {l.motivo && <p className="mt-1 whitespace-pre-line break-words">{l.motivo}</p>}
+                  </div>
+                  <form action={marcarLlamada}>
+                    <input type="hidden" name="id" value={l.id} />
+                    <input type="hidden" name="atendida" value={l.atendida_en ? "0" : "1"} />
+                    <Button size="sm" variant={l.atendida_en ? "ghost" : "outline"}>
+                      {l.atendida_en ? "Volver a pendiente" : "Marcar atendida"}
+                    </Button>
+                  </form>
+                </div>
+              </li>
+            ))}
+        </ul>
+      )}
 
       <h2 className="mt-10 mb-3 text-lg font-semibold tracking-tight">Solicitudes de demo</h2>
       {(demos ?? []).length === 0 ? (

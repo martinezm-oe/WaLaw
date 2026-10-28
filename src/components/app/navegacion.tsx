@@ -42,6 +42,7 @@ export function MenuLateral({ noLeidas, dueno = false, admin = false }: { noLeid
         <Link
           key={href}
           href={href}
+          data-recorrido={href}
           className={cn(
             "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
             activa(ruta, href)
@@ -68,6 +69,7 @@ export function MenuInferior({ noLeidas }: { noLeidas: number }) {
           <li key={href}>
             <Link
               href={href}
+              data-recorrido={href}
               className={cn(
                 "relative flex flex-col items-center gap-1 py-2 text-[11px] font-medium",
                 activa(ruta, href) ? "text-primary" : "text-muted-foreground"
