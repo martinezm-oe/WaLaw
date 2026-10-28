@@ -265,3 +265,9 @@ más de 30 por hora en total. El formulario muestra el motivo.
 Al registrar un proceso, Walaw trae hasta 600 actuaciones (15 páginas) para no pasar el tiempo máximo de
 Vercel. En procesos larguísimos las más antiguas quedaban por fuera sin que el abogado lo supiera. Ahora
 se marca `historial_incompleto` y el detalle lo explica. Las actuaciones nuevas siempre se detectan.
+
+## D51 · Correo automático de fin de la prueba gratis — 2026-10-28
+Para que los bufetes no se enteren tarde (y para convertir pruebas en clientes), el cierre del día avisa a
+los administradores 3 días antes, el día en que termina y el día siguiente (ya sin vigilancia). El correo
+resume lo que Walaw hizo en la prueba (procesos vigilados, actuaciones detectadas) y sugiere el plan más
+pequeño donde caben sus procesos. Si existe `CORREO_AVISOS_WALAW`, las respuestas llegan a ese correo.

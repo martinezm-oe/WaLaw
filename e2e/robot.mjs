@@ -158,6 +158,24 @@ esperar(
 await fetch(`${SB}/auth/v1/admin/users/${muerta.usuario.id}`, { method: "DELETE", headers: H });
 await rest(`organizaciones?id=eq.${muerta.org}`, { method: "DELETE" });
 
+// ---------------------------------------------------------------------
+// Escenario 4: la prueba gratis de un bufete termina en 3 días → su admin recibe el aviso
+// ---------------------------------------------------------------------
+await rest("procesos?archivado=eq.false", { method: "PATCH", body: JSON.stringify({ archivado: true }) });
+const porVencer = await bufeteConProcesos(1, "vence");
+await rest(`organizaciones?id=eq.${porVencer.org}`, {
+  method: "PATCH",
+  body: JSON.stringify({ fecha_fin_prueba: new Date(Date.now() + 3 * 86_400_000).toISOString() }),
+});
+esperar(await correrHastaCerrar(), "el robot cierra el día");
+const avisoFin = ((await (await fetch(`${RESEND}/__correos`)).json()) ?? []).find(
+  (c) => c.to.includes(`vence.${t}@prueba.co`) && c.subject === "Tu prueba de Walaw termina en 3 días"
+);
+esperar(!!avisoFin, "3 días antes de terminar la prueba, el admin recibe el aviso");
+esperar(avisoFin?.html.includes("1 proceso") && avisoFin?.html.includes("Básico"), "con lo que vigiló y el plan que le sirve");
+await fetch(`${SB}/auth/v1/admin/users/${porVencer.usuario.id}`, { method: "DELETE", headers: H });
+await rest(`organizaciones?id=eq.${porVencer.org}`, { method: "DELETE" });
+
 if (fallas) {
   console.log(`\n${fallas} prueba(s) fallaron`);
   process.exit(1);

@@ -5,7 +5,14 @@ import "server-only";
  * Si no hay RESEND_API_KEY, no falla: devuelve { enviado: false } y la app muestra
  * una alternativa (por ejemplo, el enlace de invitación para copiar).
  */
-export type Correo = { para: string | string[]; asunto: string; html: string; texto?: string };
+export type Correo = {
+  para: string | string[];
+  asunto: string;
+  html: string;
+  texto?: string;
+  /** A dónde llegan las respuestas (p. ej. el correo de Walaw para hablar de planes) */
+  responderA?: string;
+};
 
 const REMITENTE = process.env.CORREO_REMITENTE ?? "Walaw <onboarding@resend.dev>";
 
@@ -23,6 +30,7 @@ function aResend(correo: Correo) {
     subject: correo.asunto,
     html: correo.html,
     text: correo.texto,
+    ...(correo.responderA ? { reply_to: correo.responderA } : {}),
   };
 }
 
