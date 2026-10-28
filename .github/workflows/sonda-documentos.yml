@@ -20,7 +20,7 @@ permissions:
 jobs:
   sonda:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       UA: "WalawBot/1.0 (+https://walaw-ten.vercel.app; vigilancia de procesos judiciales)"
       CPNU: "https://consultaprocesos.ramajudicial.gov.co:448/api/v2"
@@ -30,7 +30,12 @@ jobs:
           set +e
           R="${{ github.event.inputs.radicado }}"; [ -z "$R" ] && R="05001310300820190045000"
           get() { echo "--- GET $1"; curl -sS -m 40 -A "$UA" -H "Accept: application/json" -o /tmp/b -w "HTTP %{http_code} | %{content_type} | %{size_download}B | %{time_total}s\n" "$CPNU$1"; head -c 1500 /tmp/b; echo; sleep 2; }
-          get "/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1"
+          # La Rama se cae a ratos (502): hasta 8 intentos, con 90 s de pausa entre uno y otro
+          for i in 1 2 3 4 5 6 7 8; do
+            get "/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1"
+            python3 -c "import json;json.load(open('/tmp/b'))" 2>/dev/null && break
+            echo "Intento $i falló; espero 90 s"; sleep 90
+          done
           ID=$(python3 -c "import json;d=json.load(open('/tmp/b'));print(d['procesos'][0]['idProceso'])")
           echo "idProceso=$ID"
           : > /tmp/conDocs.txt
