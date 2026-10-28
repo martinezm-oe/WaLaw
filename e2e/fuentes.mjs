@@ -110,6 +110,22 @@ await p.getByRole("button", { name: "Aplicar" }).click();
 esperar(await visible(p.getByText(/Publicaciones procesales activada en 1 proceso/)), "activa la fuente en los seleccionados");
 esperar((await rest(`proceso_fuentes?proceso_id=eq.${id}&select=activa`))[0].activa === true, "y queda activa en la base de datos");
 
+console.log("Robot (madrugada)");
+await fetch(`${PUBS}/__publicar?despacho=050013103008&fecha=${hoy}&nombre=${encodeURIComponent(`2019-00450 Auto Robot ${t}.pdf`)}`, { method: "POST" });
+await rest(`proceso_fuentes?proceso_id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ ultimo_intento: null }) });
+await fetch(`${BASE}/api/cron/robot?eslabon=0`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+let delRobot = [];
+for (let i = 0; i < 60 && delRobot.length === 0; i++) {
+  await new Promise((r) => setTimeout(r, 2000));
+  delRobot = await rest(`actuaciones?proceso_id=eq.${id}&actuacion=ilike.*robot%20${t}*&select=es_nueva,origen`);
+}
+esperar(delRobot.length === 1 && delRobot[0].es_nueva && delRobot[0].origen === "publicaciones", "el robot revisa Publicaciones después de la CPNU y guarda lo nuevo");
+// Dejar que la cadena del robot termine (si no, se cruzaría con la prueba del robot que corre después)
+for (let i = 0; i < 60; i++) {
+  if ((await rest("robot_ejecuciones?nota=eq.dia_cerrado&select=id")).length > 0) break;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+
 console.log("Monitor de consultas");
 await p.goto(`${BASE}/app/consultas`);
 esperar(await visible(p.getByText("Publicaciones procesales", { exact: true })), "el monitor cuenta las consultas a Publicaciones");

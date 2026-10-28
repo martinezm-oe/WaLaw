@@ -102,6 +102,7 @@ export type ProcesoFuente = {
   estado_consulta: "ok" | "error" | "pendiente";
   error_consulta: string | null;
   ultima_consulta: string | null;
+  ultimo_intento: string | null;
   creada_en: string;
 };
 

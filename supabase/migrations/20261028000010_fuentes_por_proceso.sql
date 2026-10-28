@@ -14,6 +14,8 @@ create table public.proceso_fuentes (
   estado_consulta  text not null default 'pendiente' check (estado_consulta in ('ok', 'error', 'pendiente')),
   error_consulta   text,
   ultima_consulta  timestamptz,
+  -- Último intento del robot (bien o mal): cada revisión intenta una sola vez por fila
+  ultimo_intento   timestamptz,
   creada_en        timestamptz not null default now(),
   unique (proceso_id, fuente)
 );
@@ -45,3 +47,55 @@ grant select, insert, update, delete on public.proceso_fuentes to service_role;
 alter table public.actuaciones
   add column origen text check (origen in ('publicaciones')),
   add column enlace text check (enlace ~ '^https://');
+
+-- ---------------------------------------------------------------------
+-- Cola del robot: toma (y marca como intentadas) las fuentes complementarias activas que no se han
+-- intentado desde p_corte. Se ordenan por radicado para que los procesos del mismo despacho queden
+-- seguidos y compartan una sola búsqueda. Solo procesos vigilados de bufetes con suscripción activa.
+-- ---------------------------------------------------------------------
+create or replace function public.robot_tomar_fuentes(p_limite integer, p_corte timestamptz)
+returns table (id uuid, fuente text, ultima_consulta timestamptz, proceso_id uuid, organizacion_id uuid, radicado text, responsable_id uuid)
+language plpgsql security definer set search_path = public
+as $$
+begin
+  return query
+  with tomadas as (
+    update public.proceso_fuentes f
+       set ultimo_intento = now()
+     where f.id in (
+       select c.id
+         from public.proceso_fuentes c
+         join public.procesos p on p.id = c.proceso_id
+        where c.activa
+          and not p.archivado
+          and public.organizacion_activa(p.organizacion_id)
+          and (c.ultimo_intento is null or c.ultimo_intento < p_corte)
+        order by p.radicado
+        limit p_limite
+        for update of c skip locked
+     )
+    returning f.id, f.fuente, f.ultima_consulta, f.proceso_id
+  )
+  select t.id, t.fuente, t.ultima_consulta, t.proceso_id, p.organizacion_id, p.radicado, p.responsable_id
+    from tomadas t join public.procesos p on p.id = t.proceso_id
+   order by p.radicado;
+end;
+$$;
+revoke all on function public.robot_tomar_fuentes(integer, timestamptz) from public, anon, authenticated;
+grant execute on function public.robot_tomar_fuentes(integer, timestamptz) to service_role;
+
+-- ¿Quedan fuentes complementarias por intentar en esta revisión? (para no cerrar el día antes de tiempo)
+create or replace function public.robot_fuentes_pendientes(p_corte timestamptz)
+returns integer
+language sql stable security definer set search_path = public
+as $$
+  select count(*)::integer
+    from public.proceso_fuentes c
+    join public.procesos p on p.id = c.proceso_id
+   where c.activa
+     and not p.archivado
+     and public.organizacion_activa(p.organizacion_id)
+     and (c.ultimo_intento is null or c.ultimo_intento < p_corte)
+$$;
+revoke all on function public.robot_fuentes_pendientes(timestamptz) from public, anon, authenticated;
+grant execute on function public.robot_fuentes_pendientes(timestamptz) to service_role;

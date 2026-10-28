@@ -4,9 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Proceso } from "@/lib/db/tipos";
 import { conectorPara } from "@/lib/fuentes";
-import type { ConectorPublicaciones } from "@/lib/fuentes/publicaciones";
 import type { Conector } from "@/lib/fuentes/tipos";
-import { actualizarFuentesComplementarias } from "@/lib/vigilancia-fuentes";
 
 export type ResumenActualizacion = {
   procesoId: string;
@@ -20,35 +18,17 @@ type Opciones = {
   completa?: boolean;
   /** Permite inyectar un conector (pruebas). */
   conector?: Conector;
-  /** Permite inyectar el conector de Publicaciones Procesales (pruebas). */
-  publicaciones?: ConectorPublicaciones;
 };
 
 type ProcesoAConsultar = Pick<Proceso, "id" | "organizacion_id" | "radicado" | "fuente" | "fecha_ultima_actuacion" | "responsable_id" | "intentos_fallidos">;
 
 /**
- * Consulta un proceso en su fuente y guarda el resultado.
+ * Consulta un proceso en su fuente PRINCIPAL (CPNU o SAMAI) y guarda el resultado.
  * Usa un cliente con llave de servicio (el robot escribe actuaciones y avisos).
  * Nunca inventa datos: si la fuente falla, el proceso queda en estado "error" (no consultado).
+ * (Las fuentes complementarias van aparte: ver vigilancia-fuentes.ts.)
  */
 export async function actualizarProceso(db: SupabaseClient, proceso: ProcesoAConsultar, opciones: Opciones = {}): Promise<ResumenActualizacion> {
-  const principal = await actualizarFuentePrincipal(db, proceso, opciones);
-
-  // Fuentes complementarias activas (Publicaciones Procesales…). Su falla nunca tumba la consulta principal.
-  try {
-    const extra = await actualizarFuentesComplementarias(db, proceso, { publicaciones: opciones.publicaciones });
-    if (extra.nuevas > 0) {
-      await db.from("procesos").update({ ultimo_cambio: new Date().toISOString() }).eq("id", proceso.id);
-      await crearAvisos(db, proceso, extra.insertadas);
-      return { ...principal, nuevas: principal.nuevas + extra.nuevas };
-    }
-  } catch {
-    // queda registrado en proceso_fuentes / consultas_log cuando es posible
-  }
-  return principal;
-}
-
-async function actualizarFuentePrincipal(db: SupabaseClient, proceso: ProcesoAConsultar, opciones: Opciones): Promise<ResumenActualizacion> {
   const conector = opciones.conector ?? conectorPara(proceso.fuente);
   const ahora = new Date().toISOString();
   const r = await conector.consultarProceso(proceso.radicado, {
@@ -161,7 +141,7 @@ async function actualizarFuentePrincipal(db: SupabaseClient, proceso: ProcesoACo
 }
 
 /** Avisa al responsable del proceso; si no tiene, a todos los administradores del bufete. */
-async function crearAvisos(
+export async function crearAvisos(
   db: SupabaseClient,
   proceso: Pick<Proceso, "id" | "organizacion_id" | "responsable_id">,
   actuacionIds: string[]

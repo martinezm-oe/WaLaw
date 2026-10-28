@@ -43,7 +43,7 @@ export type Hallazgo = {
 
 export type ResultadoPublicaciones =
   | { estado: "ok"; hallazgos: Hallazgo[]; publicaciones: number; llamadas: number; duracionMs: number }
-  | { estado: "error"; error: string; llamadas: number; duracionMs: number };
+  | { estado: "error"; error: string; llamadas: number; duracionMs: number; /** No alcanzó a preguntar (límite de tiempo) */ sinTiempo?: boolean };
 
 // ---------------------------------------------------------------------
 // Radicado → despacho y número del proceso
@@ -189,18 +189,20 @@ const segundosCache = () => {
 // PUBLICACIONES_BASE_URL solo se usa en desarrollo/pruebas para apuntar a una fuente falsa
 export function crearConectorPublicaciones(http: OpcionesHttp = {}, base = process.env.PUBLICACIONES_BASE_URL || PUBLICACIONES_PUBLICA) {
   // Un solo cliente para toda la ejecución: la pausa entre llamadas vale para todos los procesos
-  const cliente = crearClienteJson(base, { timeoutMs: 20_000, reintentos: 2, esperaBaseMs: 1_500, pausaMs: 500, ...http });
+  // El portal a veces tarda más de un minuto: sin reintentos en la misma consulta (el robot vuelve en la
+  // siguiente revisión) y con un tope por llamada para no pasar del límite de 60 s de Vercel.
+  const cliente = crearClienteJson(base, { timeoutMs: 25_000, reintentos: 0, esperaBaseMs: 1_500, pausaMs: 500, ...http });
   const cache: Cache = new Map();
 
   /** Publicaciones (con sus documentos) de un despacho en un rango de fechas. */
-  async function publicacionesDelDespacho(despacho: string, desde: string, hasta: string) {
+  async function publicacionesDelDespacho(despacho: string, desde: string, hasta: string, limite?: number) {
     const clave = `${despacho}|${desde}|${hasta}`;
     const enCache = cache.get(clave);
     if (enCache && enCache.vence > Date.now()) return enCache.valor;
     const valor = (async () => {
       const publicaciones: Publicacion[] = [];
       for (let pagina = 1; pagina <= MAX_PAGINAS; pagina++) {
-        const html = await cliente.getTexto(rutaBusqueda(despacho, desde, hasta, pagina));
+        const html = await cliente.getTexto(rutaBusqueda(despacho, desde, hasta, pagina), limite);
         if (!esPaginaDelPortal(html)) throw new ErrorFuente("La página de Publicaciones Procesales cambió de formato", null);
         const { publicaciones: lote, total } = leerListado(html, despacho);
         const nuevas = lote.filter((p) => !publicaciones.some((x) => x.articleId === p.articleId));
@@ -209,7 +211,7 @@ export function crearConectorPublicaciones(http: OpcionesHttp = {}, base = proce
       }
       const conDocumentos: PublicacionConDocumentos[] = [];
       for (const p of publicaciones.slice(0, MAX_DETALLES)) {
-        const html = await cliente.getTexto(p.ruta);
+        const html = await cliente.getTexto(p.ruta, limite);
         if (!esPaginaDelPortal(html)) throw new ErrorFuente("La página de Publicaciones Procesales cambió de formato", null);
         conDocumentos.push({ ...p, documentos: leerDetalle(html) });
       }
@@ -222,13 +224,16 @@ export function crearConectorPublicaciones(http: OpcionesHttp = {}, base = proce
   }
 
   /** Busca los documentos publicados para un radicado en los últimos `dias` días. */
-  async function consultarRadicado(radicado: string, opciones: { dias: number; hoy?: string }): Promise<ResultadoPublicaciones> {
+  async function consultarRadicado(
+    radicado: string,
+    opciones: { dias: number; hoy?: string; /** epoch ms: hora máxima para terminar */ limite?: number }
+  ): Promise<ResultadoPublicaciones> {
     const inicio = Date.now();
     const llamadasAntes = cliente.llamadas();
     const hasta = opciones.hoy ?? hoyEnBogota();
     const desde = fechaMenosDias(hasta, opciones.dias);
     try {
-      const pubs = await publicacionesDelDespacho(despachoDeRadicado(radicado), desde, hasta);
+      const pubs = await publicacionesDelDespacho(despachoDeRadicado(radicado), desde, hasta, opciones.limite);
       const hallazgos: Hallazgo[] = [];
       for (const p of pubs) {
         for (const d of p.documentos) {
@@ -250,9 +255,13 @@ export function crearConectorPublicaciones(http: OpcionesHttp = {}, base = proce
             ? `Publicaciones Procesales respondió con error (HTTP ${err.status}).`
             : err.message.includes("formato")
               ? err.message + "."
-              : "Publicaciones Procesales no respondió."
+              : err.detalle === "sin tiempo" || /a tiempo/.test(err.detalle ?? "")
+                ? "Publicaciones Procesales no respondió a tiempo."
+                : "Publicaciones Procesales no respondió."
           : "Error inesperado al leer Publicaciones Procesales.";
-      return { estado: "error", error: mensaje, llamadas: cliente.llamadas() - llamadasAntes, duracionMs: Date.now() - inicio };
+      const llamadas = cliente.llamadas() - llamadasAntes;
+      const sinTiempo = err instanceof ErrorFuente && err.detalle === "sin tiempo" && llamadas === 0;
+      return { estado: "error", error: mensaje, llamadas, duracionMs: Date.now() - inicio, ...(sinTiempo ? { sinTiempo } : {}) };
     }
   }
 

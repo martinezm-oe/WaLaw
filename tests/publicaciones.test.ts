@@ -146,10 +146,16 @@ describe("conector Publicaciones Procesales (portal falso)", () => {
     const c = conector();
     const r = await c.consultarRadicado(RADICADO, { dias: 5, hoy: HOY });
     expect(r).toMatchObject({ estado: "error", error: "Publicaciones Procesales respondió con error (HTTP 502)." });
-    expect(estado.llamadas).toHaveLength(3); // 1 + 2 reintentos
+    expect(estado.llamadas).toHaveLength(1); // sin reintentos: el robot vuelve en la siguiente revisión
     estado.forzarStatus = undefined;
     const r2 = await c.consultarRadicado(RADICADO, { dias: 5, hoy: HOY });
     expect(r2.estado).toBe("ok");
+  });
+
+  it("no pasa del límite de tiempo: si no alcanza, no pregunta y lo dice", async () => {
+    const r = await conector().consultarRadicado(RADICADO, { dias: 5, hoy: HOY, limite: Date.now() + 500 });
+    expect(r).toMatchObject({ estado: "error", sinTiempo: true, llamadas: 0 });
+    expect(estado.llamadas).toHaveLength(0);
   });
 
   it("si el portal cambia de formato, lo dice (no responde 'sin novedades')", async () => {

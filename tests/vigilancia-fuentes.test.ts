@@ -10,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { crearConectorCpnu } from "@/lib/fuentes/cpnu";
 import { crearConectorPublicaciones } from "@/lib/fuentes/publicaciones";
 import { actualizarProceso } from "@/lib/vigilancia";
+import { actualizarFuentesComplementarias, revisarFuentesPendientes } from "@/lib/vigilancia-fuentes";
 
 import { actuacionesDeEjemplo, iniciarCpnuFalso, type EstadoFalso } from "./cpnu-falso";
 import { iniciarPublicacionesFalso, publicacion, type EstadoPublicacionesFalso } from "./publicaciones-falso";
@@ -38,9 +39,13 @@ describe.skipIf(!esLocal)("fuentes complementarias de un proceso (Supabase local
   let adminId: string;
   const opciones = () => ({
     conector: crearConectorCpnu({ pausaMs: 0, esperaBaseMs: 10, timeoutMs: 2000 }, servidorCpnu.base),
-    // Conector nuevo en cada consulta: sin caché entre pasos de la prueba
-    publicaciones: crearConectorPublicaciones({ pausaMs: 0, esperaBaseMs: 10, timeoutMs: 2000, reintentos: 0 }, servidorPubs.base),
   });
+  // Conector nuevo en cada consulta: sin caché entre pasos de la prueba
+  const pubsConector = () => crearConectorPublicaciones({ pausaMs: 0, esperaBaseMs: 10, timeoutMs: 2000 }, servidorPubs.base);
+  const revisar = () => actualizarFuentesComplementarias(db, proceso, { publicaciones: pubsConector() });
+  // Como el robot: todo lo no intentado desde "hace un momento"
+  const robot = (limite = Date.now() + 10_000) =>
+    revisarFuentesPendientes(db, { corte: new Date(Date.now() - 1), empezarHasta: Date.now() + 3_000, limite, publicaciones: pubsConector() });
   const pubsDelProceso = async () =>
     (await db.from("actuaciones").select("*").eq("proceso_id", proceso.id).eq("origen", "publicaciones").order("fecha", { ascending: false })).data!;
   const filaFuente = async () => (await db.from("proceso_fuentes").select("*").eq("proceso_id", proceso.id).single()).data!;
@@ -78,17 +83,18 @@ describe.skipIf(!esLocal)("fuentes complementarias de un proceso (Supabase local
     if (adminId) await db.auth.admin.deleteUser(adminId);
   });
 
-  it("sin la fuente activada no se consulta Publicaciones", async () => {
+  it("sin la fuente activada no se consulta Publicaciones (y la principal nunca la consulta)", async () => {
     pubs.llamadas = [];
     await actualizarProceso(db, proceso, opciones());
+    await revisar();
     expect(pubs.llamadas).toHaveLength(0);
     expect(await pubsDelProceso()).toHaveLength(0);
   });
 
   it("primera revisión: trae lo de los últimos días como historial, sin avisos", async () => {
     await db.from("proceso_fuentes").insert({ proceso_id: proceso.id, fuente: "publicaciones" });
-    const r = await actualizarProceso(db, proceso, opciones());
-    expect(r).toMatchObject({ estado: "ok", nuevas: 0 });
+    const r = await revisar();
+    expect(r).toMatchObject({ errores: 0, nuevas: 0 });
     const lista = await pubsDelProceso();
     expect(lista.map((a) => a.actuacion)).toEqual(["Auto fija fecha", "Auto requiere"]); // la de hace 40 días no
     expect(lista.every((a) => !a.es_nueva && a.con_documentos && a.enlace.startsWith("https://publicacionesprocesales."))).toBe(true);
@@ -101,26 +107,38 @@ describe.skipIf(!esLocal)("fuentes complementarias de un proceso (Supabase local
     expect(count).toBe(5);
   });
 
-  it("documento nuevo publicado: se guarda una vez y avisa", async () => {
+  it("robot: documento nuevo publicado se guarda una vez y avisa; cada fila se intenta una vez por revisión", async () => {
     pubs.despachos[DESPACHO].unshift(publicacion(hace(0), ["2019-00450 Sentencia Primera Instancia.pdf"]));
-    const r = await actualizarProceso(db, proceso, opciones());
-    expect(r).toMatchObject({ estado: "ok", nuevas: 1 });
+    const r = await robot();
+    expect(r).toMatchObject({ procesados: 1, nuevas: 1, errores: 0 });
     const [nueva] = await pubsDelProceso();
     expect(nueva).toMatchObject({ actuacion: "Sentencia primera instancia", es_nueva: true, fecha: hace(0) });
     expect(await avisos()).toBe(1);
     expect((await db.from("procesos").select("ultimo_cambio").eq("id", proceso.id).single()).data!.ultimo_cambio).not.toBeNull();
 
+    // En la misma revisión no se vuelve a tomar
+    expect(await revisarFuentesPendientes(db, { corte: new Date(Date.now() - 60_000), empezarHasta: Date.now() + 1_000, limite: Date.now() + 5_000, publicaciones: pubsConector() })).toMatchObject({ procesados: 0, quedaTrabajo: false });
     // Repetir no duplica ni vuelve a avisar
-    await actualizarProceso(db, proceso, opciones());
+    await revisar();
     expect(await pubsDelProceso()).toHaveLength(3);
     expect(await avisos()).toBe(1);
+  });
+
+  it("robot sin tiempo: no pregunta y deja la fila para el siguiente eslabón", async () => {
+    pubs.llamadas = [];
+    const r = await robot(Date.now() + 200);
+    expect(r).toMatchObject({ procesados: 0, quedaTrabajo: true });
+    expect(pubs.llamadas).toHaveLength(0);
+    expect((await filaFuente()).ultimo_intento).toBeNull();
   });
 
   it("Publicaciones caída: el proceso sigue consultado (la principal respondió) y el error queda registrado", async () => {
     pubs.forzarStatus = 503;
     const r = await actualizarProceso(db, proceso, opciones());
+    const extra = await revisar();
     pubs.forzarStatus = undefined;
     expect(r.estado).toBe("ok");
+    expect(extra.errores).toBe(1);
     expect((await db.from("procesos").select("estado_consulta").eq("id", proceso.id).single()).data!.estado_consulta).toBe("ok");
     const f = await filaFuente();
     expect(f.estado_consulta).toBe("error");
@@ -133,7 +151,8 @@ describe.skipIf(!esLocal)("fuentes complementarias de un proceso (Supabase local
   it("desactivada: deja de consultarse y el historial se conserva", async () => {
     await db.from("proceso_fuentes").update({ activa: false }).eq("proceso_id", proceso.id);
     pubs.llamadas = [];
-    await actualizarProceso(db, proceso, opciones());
+    await revisar();
+    await robot();
     expect(pubs.llamadas).toHaveLength(0);
     expect(await pubsDelProceso()).toHaveLength(3);
   });

@@ -20,13 +20,21 @@ o en lote desde la lista de procesos).
   `2019-450`, `201900450`, el radicado completo…). **No lee los PDF** ni guarda copias: solo nombre, fecha y enlace.
 - Limitación honesta: si el despacho solo publica el listado del estado en un PDF (sin un documento por
   proceso), Walaw no lo detecta. Por eso es complementaria y la CPNU sigue siendo la principal.
-- Tiempos medidos: 0,8–1,2 s por búsqueda o detalle. Una búsqueda de 28 días tardó 54 s y devolvió 502
-  una vez (el portal es lento a ratos): por eso los rangos son cortos (15 días al activar, 5 días en cada revisión).
+- Tiempos medidos el 28-oct: a las 11:40 a. m., 0,8–1,2 s por búsqueda o detalle; a las 12:00 m. el portal
+  estaba lentísimo para todos (la página de inicio sola tardaba 19 s y una búsqueda 50–75 s o más).
+  **El portal es lento en horas de oficina.** Por eso:
+  - Publicaciones va **aparte** de la CPNU: el robot la revisa cuando termina la CPNU, con tope de 25 s por
+    llamada y sin pasar de los 55 s del eslabón (Vercel corta a los 60 s). Un portal lento nunca retrasa la CPNU.
+  - Cada proceso se intenta **una vez por revisión** (madrugada y 3:00 p. m.); si no respondió, se vuelve a intentar
+    en la siguiente. Si un eslabón no alcanzó ni a preguntar, la fila queda para el siguiente eslabón.
+  - Al activarla o con "Consultar ahora" se espera como máximo ~25–30 s; si no responde, la tarjeta lo dice y el robot
+    la revisa de madrugada (cuando el portal suele estar rápido).
+  - Rangos cortos: 15 días al activar, 5 días en cada revisión.
 
 ## Respeto con la fuente
 
 - Una búsqueda por **despacho** y rango, reutilizada 10 minutos (caché): diez procesos del mismo juzgado = 1 búsqueda.
-- Pausa de 0,5 s entre llamadas, 20 s máximo por llamada, 2 reintentos con espera creciente (1,5 s y 3 s).
+- Pausa de 0,5 s entre llamadas, 25 s máximo por llamada y **sin reintentos inmediatos** (el reintento es en la siguiente revisión).
 - Máximo 3 páginas de resultados y 40 detalles por búsqueda.
 - Si la página no tiene la forma esperada, se registra "cambió de formato" (no "sin novedades").
 

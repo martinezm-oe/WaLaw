@@ -77,3 +77,26 @@ delete from public.actuaciones where hash = 'pub:prueba';
 select pg_temp.esperar((select count(*) from public.proceso_fuentes where proceso_id = current_setting('prueba.proc_a')::uuid) = 1, 'antes de eliminar');
 delete from public.proceso_fuentes;
 select 'FUENTES POR PROCESO OK';
+
+-- Cola del robot (llave de servicio): toma cada fuente activa una sola vez por revisión
+insert into public.proceso_fuentes (proceso_id, fuente) values (current_setting('prueba.proc_a')::uuid, 'publicaciones');
+select pg_temp.esperar(public.robot_fuentes_pendientes(now() - interval '1 hour') = 1, 'el robot sabe que hay una fuente pendiente');
+select pg_temp.esperar((select count(*) from public.robot_tomar_fuentes(10, now() - interval '1 hour')) = 1, 'el robot toma la fuente activa');
+select pg_temp.esperar(public.robot_fuentes_pendientes(now() - interval '1 hour') = 0, 'y ya no queda pendiente');
+select pg_temp.esperar((select count(*) from public.robot_tomar_fuentes(10, now() - interval '1 hour')) = 0, 'y no la vuelve a tomar en la misma revisión');
+update public.proceso_fuentes set ultimo_intento = now() - interval '1 day';
+update public.procesos set archivado = true where id = current_setting('prueba.proc_a')::uuid;
+select pg_temp.esperar((select count(*) from public.robot_tomar_fuentes(10, now() - interval '1 hour')) = 0, 'no toma fuentes de procesos archivados');
+update public.procesos set archivado = false where id = current_setting('prueba.proc_a')::uuid;
+update public.proceso_fuentes set activa = false;
+select pg_temp.esperar((select count(*) from public.robot_tomar_fuentes(10, now() - interval '1 hour')) = 0, 'no toma fuentes desactivadas');
+select pg_temp.como('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  perform public.robot_tomar_fuentes(10, now());
+  raise exception 'FALLÓ: un usuario usó la cola del robot';
+exception when insufficient_privilege then
+  raise notice 'ok  solo el robot usa su cola';
+end $$;
+reset role;
+delete from public.proceso_fuentes;
+select 'COLA DE FUENTES OK';
