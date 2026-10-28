@@ -26,6 +26,7 @@ correr "Bufete grande (+1000)" node e2e/volumen.mjs
 correr "Panel del dueño"       node e2e/dueno.mjs
 correr "Límites del plan"      node e2e/limites.mjs
 correr "Eliminar bufete"       node e2e/eliminar.mjs
+correr "Celular (nombres largos)" node e2e/movil.mjs
 correr "Página pública"        node e2e/landing.mjs
 correr "Auditoría (a11y, PWA)" node e2e/auditoria.mjs
 echo

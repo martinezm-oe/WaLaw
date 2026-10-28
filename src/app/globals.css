@@ -80,5 +80,8 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Textos sin espacios (enlaces, códigos de la Rama, nombres larguísimos) parten línea en vez de
+       ensanchar la página en el celular. Solo se parten cuando no caben. */
+    overflow-wrap: anywhere;
   }
 }

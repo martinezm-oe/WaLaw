@@ -94,7 +94,7 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
           </p>
         </div>
       ) : (
-        <div className="grid gap-6">
+        <div className="grid gap-6 [&>*]:min-w-0">
           {grupos.map((g) => (
             <section key={g.dia}>
               <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{g.dia}</h2>
