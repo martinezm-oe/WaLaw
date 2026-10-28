@@ -5,10 +5,13 @@
  * Radicados disponibles (datos de ejemplo, no reales):
  *   05001310300820190045000 → 95 actuaciones
  *   11001310300120200012300 → 3 actuaciones
+ * También levanta Publicaciones Procesales FALSO en el 4450 (PUBLICACIONES_BASE_URL=http://127.0.0.1:4450):
+ *   despacho 050013103008 publica documentos del 2019-00450 (radicado 05001310300820190045000)
  */
 import http from "node:http";
 
 import { actuacionesDeEjemplo, iniciarCpnuFalso, type EstadoFalso } from "./cpnu-falso";
+import { atenderPublicaciones, publicacion, type EstadoPublicacionesFalso } from "./publicaciones-falso";
 
 const estado: EstadoFalso = {
   procesos: {
@@ -96,3 +99,37 @@ http
     });
   })
   .listen(4449, "127.0.0.1", () => console.log("Resend falso en http://127.0.0.1:4449"));
+
+// ---------------------------------------------------------------------
+// Publicaciones Procesales FALSO (puerto 4450)
+//   POST /__publicar?despacho=050013103008&fecha=AAAA-MM-DD&nombre=2019-00450 Auto.pdf → nueva publicación
+//   POST /__caida?status=502 (y status=0 para recuperarse)
+// ---------------------------------------------------------------------
+const hoyBogota = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+const haceDias = (n: number) => new Date(Date.now() - n * 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+const publicaciones: EstadoPublicacionesFalso = {
+  despachos: {
+    "050013103008": [
+      publicacion(haceDias(3), ["estado del día.pdf", "2019-00450 Auto Fija Fecha Audiencia.pdf", "2021-00077 Auto Admite.pdf"]),
+      publicacion(haceDias(8), ["2019-00450 Auto Requiere Al Demandante.pdf"]),
+    ],
+  },
+  llamadas: [],
+};
+http
+  .createServer((req, res) => {
+    const u = new URL(req.url ?? "/", "http://x");
+    if (req.method === "POST" && u.pathname === "/__publicar") {
+      const despacho = u.searchParams.get("despacho") ?? "";
+      (publicaciones.despachos[despacho] ??= []).unshift(
+        publicacion(u.searchParams.get("fecha") ?? hoyBogota(), [u.searchParams.get("nombre") ?? "documento.pdf"])
+      );
+      return res.writeHead(200).end("ok");
+    }
+    if (req.method === "POST" && u.pathname === "/__caida") {
+      publicaciones.forzarStatus = Number(u.searchParams.get("status")) || undefined;
+      return res.writeHead(200).end("ok");
+    }
+    if (!atenderPublicaciones(publicaciones, req, res)) res.writeHead(404).end();
+  })
+  .listen(4450, "127.0.0.1", () => console.log("Publicaciones Procesales falso en http://127.0.0.1:4450"));
