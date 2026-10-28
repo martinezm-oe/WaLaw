@@ -7,6 +7,7 @@ import { enviarCorreosDiarios } from "@/lib/correos/diario";
 import { enviarAvisosFinDePrueba } from "@/lib/correos/fin-prueba";
 import { enviarResumenesSemanales, esLunesEnBogota } from "@/lib/correos/semanal";
 import { actualizarProceso } from "@/lib/vigilancia";
+import { hayFuentesPendientes, revisarFuentesPendientes } from "@/lib/vigilancia-fuentes";
 
 /**
  * Robot diario de Walaw.
@@ -75,6 +76,8 @@ export async function correrEslabon(
     turno?: Turno;
     /** Solo tarde: se consultan los procesos cuya última consulta fue antes de este instante */
     corte?: Date;
+    /** false en los eslabones que ya gastaron su tiempo esperando reintentos */
+    fuentesComplementarias?: boolean;
   }
 ): Promise<ResultadoEslabon> {
   const inicio = Date.now();
@@ -92,12 +95,13 @@ export async function correrEslabon(
     .single();
 
   let quedaTrabajo = false;
+  const corteDelTurno = turno === "tarde" ? (opciones.corte ?? corteTarde(ahora())) : inicioDelDiaBogota(ahora());
   // Se deja margen (~12 s) para que el último lote alcance a terminar dentro de los 60 s
   while (Date.now() - inicio < presupuesto) {
     const { data: lote, error } = await db.rpc("robot_tomar_procesos", {
       p_limite: POR_LOTE,
       // Mañana: lo no consultado hoy. Tarde: lo no consultado desde el corte (normalmente el mediodía).
-      p_inicio_dia: (turno === "tarde" ? (opciones.corte ?? corteTarde(ahora())) : inicioDelDiaBogota(ahora())).toISOString(),
+      p_inicio_dia: corteDelTurno.toISOString(),
       p_reintentar: reintentar,
       p_max_intentos: MAX_INTENTOS_DIA,
       // Solo en pruebas se acorta la espera entre reintentos
@@ -123,6 +127,24 @@ export async function correrEslabon(
         r.errores++;
       }
     }
+  }
+
+  // Terminada la fuente principal, las complementarias (Publicaciones Procesales) con el tiempo que quede.
+  // Van después para que un portal lento nunca retrase la revisión de la CPNU.
+  if (!quedaTrabajo && opciones.fuentesComplementarias !== false && Date.now() - inicio >= presupuesto) {
+    // La CPNU gastó todo el tiempo: si hay Publicaciones pendientes, las hace el siguiente eslabón
+    quedaTrabajo = await hayFuentesPendientes(db, corteDelTurno);
+  } else if (!quedaTrabajo && opciones.fuentesComplementarias !== false) {
+    const extra = await revisarFuentesPendientes(db, {
+      corte: corteDelTurno,
+      empezarHasta: inicio + presupuesto,
+      // Vercel corta a los 60 s: ninguna llamada pasa de los 55 s del eslabón
+      limite: inicio + presupuesto + 10_000,
+    });
+    r.procesados += extra.procesados;
+    r.nuevas += extra.nuevas;
+    r.errores += extra.errores;
+    quedaTrabajo = extra.quedaTrabajo;
   }
 
   if (quedaTrabajo) {

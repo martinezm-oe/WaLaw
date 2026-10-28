@@ -52,6 +52,12 @@ Entre 20 y 40 procesos por eslabón según lo rápida que esté la Rama → 500 
 **Capacidad**: entre ~6.000 y ~12.000 procesos entre las 4:00 y las 7:40 a. m. Si Walaw se acerca a esa
 cifra, la siguiente mejora es consultar 2–3 procesos en paralelo (con cuidado de no saturar a la Rama).
 
+**Publicaciones Procesales** (si el proceso la tiene activa): cuando ya no queda nada de la CPNU en el turno,
+el mismo eslabón sigue con la cola `robot_tomar_fuentes` (una vez por proceso y por revisión, ordenada por
+radicado para que los procesos del mismo juzgado compartan 1 búsqueda durante 10 minutos) + 1 llamada por
+publicación de los últimos 5 días. Tope de 25 s por llamada y 55 s por eslabón. Si falla, el proceso no queda
+"no consultado". Los eslabones que esperan reintentos de la CPNU no la tocan. Ver `docs/fuentes/publicaciones.md`.
+
 ## Pruebas
 `npm run e2e:tarde` (`e2e/revision-tarde.mjs`), 17 pruebas: la tarde repite lo de la mañana una sola vez, en
 varios eslabones; no repite lo consultado después del mediodía; crea avisos sin enviar correos; no se repite si

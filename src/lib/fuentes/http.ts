@@ -42,20 +42,23 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
   let ultimaLlamada = 0;
   let llamadas = 0;
 
-  async function get<T>(ruta: string): Promise<T> {
+  /** `limite` (epoch ms, opcional): ninguna llamada pasa de esa hora; si no alcanza el tiempo, error "sin tiempo" */
+  async function pedir(ruta: string, tipo: "json" | "texto", limite?: number): Promise<unknown> {
     let ultimoError: ErrorFuente | null = null;
     for (let intento = 0; intento <= reintentos; intento++) {
       if (intento > 0) await esperar(esperaBaseMs * 2 ** (intento - 1));
       const espera = ultimaLlamada + pausaMs - Date.now();
       if (espera > 0) await esperar(espera);
+      const restante = limite === undefined ? timeoutMs : Math.min(timeoutMs, limite - Date.now());
+      if (restante < 1_000) throw new ErrorFuente("No alcanzó el tiempo para consultar la fuente", null, "sin tiempo");
       ultimaLlamada = Date.now();
       llamadas++;
 
       let res: Response;
       try {
         res = await fetch(base + ruta, {
-          headers: { Accept: "application/json", "User-Agent": USER_AGENT },
-          signal: AbortSignal.timeout(timeoutMs),
+          headers: { Accept: tipo === "json" ? "application/json" : "text/html", "User-Agent": USER_AGENT },
+          signal: AbortSignal.timeout(restante),
           cache: "no-store",
         });
       } catch (err) {
@@ -63,7 +66,7 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
         continue;
       }
 
-      if (res.ok) return (await res.json()) as T;
+      if (res.ok) return tipo === "json" ? await res.json() : await res.text();
 
       const cuerpo = (await res.text().catch(() => "")).slice(0, 200);
       ultimoError = new ErrorFuente(`La fuente respondió HTTP ${res.status}`, res.status, cuerpo);
@@ -73,5 +76,9 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
     throw ultimoError!;
   }
 
-  return { get, llamadas: () => llamadas };
+  const get = <T>(ruta: string) => pedir(ruta, "json") as Promise<T>;
+  /** Para fuentes que publican páginas web (HTML) en vez de una API */
+  const getTexto = (ruta: string, limite?: number) => pedir(ruta, "texto", limite) as Promise<string>;
+
+  return { get, getTexto, llamadas: () => llamadas };
 }

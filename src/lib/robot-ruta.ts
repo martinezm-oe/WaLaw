@@ -53,7 +53,14 @@ export function crearRutaRobot(turno: Turno) {
       // Este eslabón viene a esperar a que los fallidos cumplan sus 10 minutos antes de reintentar
       if (esperar) await new Promise((r) => setTimeout(r, Number(process.env.ROBOT_ESPERA_MS) || ESPERA_REINTENTO_MS));
 
-      const resultado = await correrEslabon(db, { eslabon, presupuestoMs: esperar ? 8_000 : undefined, turno, corte });
+      const resultado = await correrEslabon(db, {
+        eslabon,
+        presupuestoMs: esperar ? 8_000 : undefined,
+        turno,
+        corte,
+        // Este eslabón ya esperó 40 s: no le alcanza para Publicaciones Procesales (va en el siguiente)
+        fuentesComplementarias: !esperar,
+      });
 
       const siguiente = new URL(RUTA[turno], base);
       siguiente.searchParams.set("eslabon", String(eslabon + 1));

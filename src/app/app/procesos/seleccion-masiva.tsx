@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, ArchiveRestore, Trash2, UserCheck, X } from "lucide-react";
+import { Archive, ArchiveRestore, Newspaper, Trash2, UserCheck, X } from "lucide-react";
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
 
 import { Alerta } from "@/components/ui/alerta";
@@ -97,6 +97,20 @@ export function SeleccionMasiva({
               <Archive aria-hidden /> Archivar
             </Button>
           )}
+          <div className="flex min-w-0 basis-full items-center gap-2 sm:basis-auto">
+            <select
+              name="fuente_accion"
+              className="h-9 min-w-0 flex-1 rounded-md border bg-transparent px-2 text-sm"
+              aria-label="Publicaciones procesales"
+              defaultValue="publicaciones-activar"
+            >
+              <option value="publicaciones-activar">Activar Publicaciones procesales</option>
+              <option value="publicaciones-desactivar">Desactivar Publicaciones procesales</option>
+            </select>
+            <Button size="sm" variant="outline" name="accion" value="fuentes" disabled={cargando}>
+              <Newspaper aria-hidden /> Aplicar
+            </Button>
+          </div>
           {esAdmin && (
             <Button
               size="sm"

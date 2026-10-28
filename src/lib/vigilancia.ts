@@ -20,16 +20,15 @@ type Opciones = {
   conector?: Conector;
 };
 
+type ProcesoAConsultar = Pick<Proceso, "id" | "organizacion_id" | "radicado" | "fuente" | "fecha_ultima_actuacion" | "responsable_id" | "intentos_fallidos">;
+
 /**
- * Consulta un proceso en su fuente y guarda el resultado.
+ * Consulta un proceso en su fuente PRINCIPAL (CPNU o SAMAI) y guarda el resultado.
  * Usa un cliente con llave de servicio (el robot escribe actuaciones y avisos).
  * Nunca inventa datos: si la fuente falla, el proceso queda en estado "error" (no consultado).
+ * (Las fuentes complementarias van aparte: ver vigilancia-fuentes.ts.)
  */
-export async function actualizarProceso(
-  db: SupabaseClient,
-  proceso: Pick<Proceso, "id" | "organizacion_id" | "radicado" | "fuente" | "fecha_ultima_actuacion" | "responsable_id" | "intentos_fallidos">,
-  opciones: Opciones = {}
-): Promise<ResumenActualizacion> {
+export async function actualizarProceso(db: SupabaseClient, proceso: ProcesoAConsultar, opciones: Opciones = {}): Promise<ResumenActualizacion> {
   const conector = opciones.conector ?? conectorPara(proceso.fuente);
   const ahora = new Date().toISOString();
   const r = await conector.consultarProceso(proceso.radicado, {
@@ -142,7 +141,7 @@ export async function actualizarProceso(
 }
 
 /** Avisa al responsable del proceso; si no tiene, a todos los administradores del bufete. */
-async function crearAvisos(
+export async function crearAvisos(
   db: SupabaseClient,
   proceso: Pick<Proceso, "id" | "organizacion_id" | "responsable_id">,
   actuacionIds: string[]
