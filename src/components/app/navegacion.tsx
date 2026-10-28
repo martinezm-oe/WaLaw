@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, FileSpreadsheet, FolderOpen, Home, Settings, ShieldCheck, Users } from "lucide-react";
+import { Bell, CircleHelp, FileSpreadsheet, FolderOpen, Home, Settings, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,6 +13,7 @@ export const SECCIONES = [
   { href: "/app/equipo", etiqueta: "Equipo", icono: Users },
   { href: "/app/reportes", etiqueta: "Reportes", icono: FileSpreadsheet, soloEscritorio: true },
   { href: "/app/ajustes", etiqueta: "Ajustes", icono: Settings },
+  { href: "/app/ayuda", etiqueta: "Ayuda", icono: CircleHelp, soloEscritorio: true },
 ] as const;
 
 function activa(ruta: string, href: string) {

@@ -65,6 +65,9 @@ export default async function AjustesPage() {
         <Button variant="outline" asChild className="md:hidden">
           <Link href="/app/reportes">Reportes en Excel</Link>
         </Button>
+        <Button variant="outline" asChild className="md:hidden">
+          <Link href="/app/ayuda">Ayuda</Link>
+        </Button>
         {esDueno(email) && (
           <Button variant="outline" asChild className="md:hidden">
             <Link href="/app/dueno">Panel del dueño</Link>
