@@ -37,6 +37,7 @@ correr "Límites del plan"      node e2e/limites.mjs
 correr "Eliminar bufete"       node e2e/eliminar.mjs
 correr "Celular (nombres largos)" node e2e/movil.mjs
 correr "Página pública"        node e2e/landing.mjs
+correr "Simulador de precios"  node e2e/simulador.mjs
 correr "Auditoría (a11y, PWA)" node e2e/auditoria.mjs
 echo
 if [ ${#fallas[@]} -eq 0 ]; then echo "TODO PASÓ"; else echo "Fallaron: ${fallas[*]}"; exit 1; fi

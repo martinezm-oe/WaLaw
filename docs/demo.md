@@ -40,3 +40,7 @@ Abre la app en tu celular e **instálala** (menú ⋮ → *Instalar app*) para m
 ## Si el abogado pregunta "¿y si necesito ayuda?"
 Ayuda → **¿Te llamamos?**: deja su celular y el horario. La solicitud aparece en tu **Panel del dueño**
 (sección "¿Te llamamos?", con el teléfono para marcar con un toque) y, si configuraste `CORREO_AVISOS_WALAW` y Resend, te llega un correo.
+
+## Si pregunta "¿cuánto me cuesta?"
+Abre `/planes` → **Calcula cuánto pagarías**: escribe sus procesos y personas; muestra el plan que le sirve, el valor
+mensual o anual, el costo por proceso y las horas al mes que le tomaría revisarlos a mano. (Precios sugeridos: pendiente 8.)
