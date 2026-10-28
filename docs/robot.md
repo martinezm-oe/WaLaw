@@ -1,11 +1,24 @@
-# Robot diario
+# Robot diario (dos revisiones al día)
 
 | Qué | Dónde |
 |---|---|
-| Programación | `vercel.json` → `0 9 * * *` (UTC) = **4:00 a. m. hora Colombia**. En el plan Hobby, Vercel lo lanza en algún momento entre las 4:00 y las 4:59. |
-| Ruta | `GET /api/cron/robot` (protegida con `CRON_SECRET`; Vercel la envía sola) |
-| Lógica | `src/lib/robot.ts` + `src/lib/vigilancia.ts` |
-| Base de datos | `robot_tomar_procesos()`, `robot_ejecuciones` (migración `…003_robot.sql`) |
+| Programación | `vercel.json` → madrugada `0 9 * * *` (UTC) = **4:00 a. m. hora Colombia**; tarde `0 20 * * *` (UTC) = **3:00 p. m.**. En el plan Hobby, Vercel lanza cada una en algún momento dentro de esa hora (4:00–4:59 y 3:00–3:59). |
+| Rutas | `GET /api/cron/robot` (madrugada) y `GET /api/cron/robot-tarde` (tarde), protegidas con `CRON_SECRET` (Vercel lo envía solo) |
+| Lógica | `src/lib/robot-ruta.ts` (la cadena de eslabones, igual para los dos turnos) + `src/lib/robot.ts` + `src/lib/vigilancia.ts` |
+| Base de datos | `robot_tomar_procesos()`, `robot_ejecuciones` (migraciones `…003_robot.sql` y `…008_revision_tarde.sql`, que agrega la columna `turno`) |
+
+## La revisión de la tarde (3:00 p. m.)
+Funciona igual que la de la madrugada (eslabones, reservas, reintentos), con estas diferencias:
+- **Qué consulta**: los procesos cuya última consulta fue **antes del mediodía** de hoy. Lo que alguien consultó a mano
+  después del mediodía no se repite. (Si se lanza antes del mediodía —solo en pruebas o a mano— el corte es el momento
+  en que arrancó, para no consultar en bucle.)
+- **Reintentos**: hasta las **5:30 p. m.**
+- **Sin correos**: al terminar solo anota `tarde_cerrada` (una vez por día). Lo nuevo queda en **Avisos** al instante y,
+  como aún no se ha enviado por correo, sale en el **correo diario de la mañana siguiente**. Así se cuida el límite de
+  100 correos/día del plan gratis de Resend.
+- **Si Vercel la lanza dos veces**, la segunda no hace nada (ya está `tarde_cerrada`).
+- **Carga para la Rama**: duplica las consultas diarias (~4 llamadas por proceso al día). Se mantienen las pausas de
+  300 ms entre llamadas. Si la Rama se queja o se satura, basta con quitar el segundo cron de `vercel.json`.
 
 ## Cómo trabaja
 1. Vercel llama a la ruta. Esta responde de inmediato ("recibido") y trabaja en segundo plano.
@@ -25,8 +38,9 @@
    de GitHub **"Vigía de la Rama Judicial"** lo revisa cada día a las 8:23 a. m. y falla (avisando por correo).
 
 ## Cómo saber si corrió
-En la app, **Panel del dueño → Robot de la madrugada**: por cada día de la última semana muestra si
-cerró, a qué hora, cuántas consultas, errores, actuaciones nuevas y correos, y si falló el envío.
+En la app, **Panel del dueño → Robot**: por cada día de la última semana muestra si la madrugada
+cerró, a qué hora, cuántas consultas, errores, actuaciones nuevas y correos, y si falló el envío; y en una
+segunda línea, lo mismo de la revisión de la tarde (sin correos).
 
 ## Qué NO consulta
 - Procesos archivados.
@@ -39,6 +53,10 @@ Entre 20 y 40 procesos por eslabón según lo rápida que esté la Rama → 500 
 cifra, la siguiente mejora es consultar 2–3 procesos en paralelo (con cuidado de no saturar a la Rama).
 
 ## Pruebas
+`npm run e2e:tarde` (`e2e/revision-tarde.mjs`), 17 pruebas: la tarde repite lo de la mañana una sola vez, en
+varios eslabones; no repite lo consultado después del mediodía; crea avisos sin enviar correos; no se repite si
+Vercel la lanza dos veces; y el correo de la mañana siguiente incluye lo que encontró.
+
 `node e2e/robot.mjs` (con Supabase local + CPNU falso), 17 pruebas:
 cadena de eslabones, cada proceso una sola vez, archivados fuera, 401 sin secreto, cierre único,
 Rama caída y recuperada (reintentos), Rama caída toda la madrugada (4 intentos y se rinde ordenadamente).

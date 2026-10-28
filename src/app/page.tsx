@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 const PASOS = [
   { n: "1", titulo: "Registra tus radicados", texto: "Uno por uno o todos de una vez con un Excel. Walaw trae de inmediato el historial del proceso." },
-  { n: "2", titulo: "Walaw revisa cada madrugada", texto: "Desde las 4:00 a. m. consulta la Rama Judicial proceso por proceso y detecta las actuaciones nuevas." },
+  { n: "2", titulo: "Walaw revisa dos veces al día", texto: "Desde las 4:00 a. m. consulta la Rama Judicial proceso por proceso y detecta las actuaciones nuevas. A las 3:00 p. m. vuelve a revisar." },
   { n: "3", titulo: "Recibe solo lo nuevo", texto: "Antes de las 8:00 a. m. cada abogado recibe un correo con lo que cambió en sus procesos. Si no hubo cambios, no te molestamos." },
 ];
 
@@ -103,8 +103,8 @@ export default function Home() {
               Entérate de lo que pasó en tus procesos antes de las 8:00 a. m.
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              Walaw revisa cada madrugada tus procesos en la Rama Judicial y te avisa solo lo que cambió. Sin entrar radicado por
-              radicado.
+              Walaw revisa tus procesos en la Rama Judicial cada madrugada y otra vez en la tarde, y te avisa solo lo que cambió.
+              Sin entrar radicado por radicado.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button size="lg" asChild>
