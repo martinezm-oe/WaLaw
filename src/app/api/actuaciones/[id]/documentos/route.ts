@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
+import type { Organizacion } from "@/lib/db/tipos";
 import { consultarDocumentosActuacion } from "@/lib/fuentes/cpnu-documentos";
+import { organizacionActiva } from "@/lib/suscripcion";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Sin sesión" }, { status: 401 });
+
+  // Con la prueba o la suscripción vencida, Walaw no consulta a la Rama (igual que el robot)
+  const { data: perfil } = await supabase.from("usuarios").select("organizacion:organizaciones(*)").eq("id", user.id).single();
+  const org = (perfil as { organizacion: Organizacion } | null)?.organizacion;
+  if (!org || !organizacionActiva(org)) {
+    return NextResponse.json({ error: "Tu prueba o suscripción venció. Renuévala para ver los documentos." }, { status: 403 });
+  }
 
   const { data: act } = await supabase
     .from("actuaciones")

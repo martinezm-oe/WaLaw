@@ -134,6 +134,19 @@ esperar(desborde <= 0, "sin scroll horizontal a 390 px");
 await m.screenshot({ path: path.join(CAPTURAS, "documentos-celular.png") });
 await movil.close();
 
+console.log("Prueba vencida");
+const [{ organizacion_id }] = await rest(`procesos?id=eq.${procesoId}&select=organizacion_id`);
+await rest(`organizaciones?id=eq.${organizacion_id}`, {
+  method: "PATCH",
+  body: JSON.stringify({ fecha_fin_prueba: new Date(Date.now() - 86_400_000).toISOString() }),
+});
+const vencida = await p.request.get(`${BASE}/api/actuaciones/${conDocs[3].id}/documentos`);
+esperar(vencida.status() === 403, "con la prueba vencida no consulta documentos a la Rama (403)");
+await p.goto(`${BASE}/app/procesos/${procesoId}`);
+const cuarta = conBoton.nth(3);
+await cuarta.getByRole("button", { name: "Ver documentos" }).click();
+esperar(await visible(cuarta.getByText(/Tu prueba o suscripción venció/)), "y lo explica en pantalla");
+
 await navegador.close();
 console.log(fallas === 0 ? "\nTODO OK" : `\n${fallas} FALLAS`);
 process.exit(fallas === 0 ? 0 : 1);
