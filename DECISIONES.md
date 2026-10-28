@@ -255,3 +255,8 @@ Si la Rama Judicial no respondía para un proceso, el abogado no recibía nada y
 movimiento. Ahora el correo diario incluye "Estos procesos no se pudieron consultar hoy — revísalos
 directamente", y sale aunque no haya actuaciones nuevas. Lo recibe el responsable del proceso (o los
 administradores si no tiene) y solo de bufetes activos. Respeta a quien desactivó los correos.
+
+## D49 · Freno contra spam en solicitudes de demo — 2026-10-28
+El formulario de demo es público y la tabla acepta inserciones con la llave pública de Supabase. Además
+del campo trampa del formulario, la base de datos ahora rechaza más de 3 solicitudes por correo por hora y
+más de 30 por hora en total. El formulario muestra el motivo.

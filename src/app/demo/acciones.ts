@@ -30,7 +30,11 @@ export async function solicitarDemo(_: EstadoDemo, form: FormData): Promise<Esta
   const { error } = await supabase
     .from("solicitudes_demo")
     .insert({ nombre, email, telefono, bufete, procesos_aprox: procesos, mensaje });
-  if (error) return { error: "No se pudo enviar. Intenta de nuevo en un momento." };
+  if (error) {
+    // El freno contra spam de la base de datos explica el motivo; lo demás es un error genérico
+    if (error.message.startsWith("Demasiadas solicitudes")) return { error: error.message };
+    return { error: "No se pudo enviar. Intenta de nuevo en un momento." };
+  }
 
   // Aviso a Walaw (si está configurado)
   const aviso = process.env.CORREO_AVISOS_WALAW;
