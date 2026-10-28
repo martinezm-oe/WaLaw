@@ -20,6 +20,7 @@ correr "¿Cuáles me faltan?"     node e2e/verificar.mjs
 correr "Detalle del proceso"   node e2e/detalle.mjs
 correr "Robot diario"          node e2e/robot.mjs
 correr "Avisos y correo"       node e2e/notificaciones.mjs
+correr "Buscador de avisos"    node e2e/avisos-buscar.mjs
 correr "Resumen semanal"       node e2e/resumen.mjs
 correr "Tablero"               node e2e/dashboard.mjs
 correr "Reportes"              node e2e/reportes.mjs
