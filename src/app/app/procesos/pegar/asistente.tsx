@@ -70,9 +70,18 @@ function ListaOmitidos({ omitidos }: { omitidos: Omitido[] }) {
   );
 }
 
-export function AsistentePegar({ usuarios, yo }: { usuarios: Usuario[]; yo: string }) {
+export function AsistentePegar({
+  usuarios,
+  yo,
+  textoInicial = "",
+}: {
+  usuarios: Usuario[];
+  yo: string;
+  /** Radicados ya cargados en la caja (p. ej. desde "¿Cuáles me faltan?") */
+  textoInicial?: string;
+}) {
   const [paso, setPaso] = useState<Paso>("carga");
-  const [texto, setTexto] = useState("");
+  const [texto, setTexto] = useState(textoInicial);
   const [fuente, setFuente] = useState("cpnu");
   const [responsable, setResponsable] = useState(yo);
   const [revision, setRevision] = useState<Revision | null>(null);

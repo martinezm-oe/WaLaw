@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ClipboardPaste } from "lucide-react";
+import { ClipboardPaste, ListChecks } from "lucide-react";
 import Link from "next/link";
 
 import { Encabezado } from "@/components/app/encabezado";
@@ -32,10 +32,15 @@ export default async function NuevoProcesoPage() {
               repetidos, los busca en la Rama Judicial y te entrega un informe.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-2 sm:flex-row">
             <Button asChild>
               <Link href="/app/procesos/pegar">
                 <ClipboardPaste aria-hidden /> Pegar radicados
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/app/procesos/verificar">
+                <ListChecks aria-hidden /> ¿Cuáles me faltan?
               </Link>
             </Button>
           </CardContent>

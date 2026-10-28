@@ -160,3 +160,52 @@ export async function estadoDeLaCarga(ids: string[]): Promise<FilaInforme[]> {
   const orden = new Map(validos.map((id, i) => [id, i]));
   return filas.sort((a, b) => (orden.get(a.id) ?? 0) - (orden.get(b.id) ?? 0));
 }
+
+export type FilaVerificacion = {
+  radicado: string;
+  estado: "vigilado" | "archivado" | "no_registrado";
+  /** Proceso del bufete (si está registrado) */
+  id?: string;
+  alias?: string | null;
+  despacho?: string | null;
+};
+
+export type Verificacion = {
+  error?: string;
+  filas: FilaVerificacion[];
+  invalidos: { valor: string; motivo: string }[];
+  repetidos: number;
+  excedentes: number;
+};
+
+/** "¿Cuáles me faltan?": dice cuáles de los radicados pegados ya vigila el bufete y cuáles no. No registra nada. */
+export async function verificarRadicados(texto: string): Promise<Verificacion> {
+  await obtenerSesion();
+  const lectura = leerRadicadosPegados(String(texto ?? "").slice(0, 200_000));
+  const supabase = await createClient();
+  const registrados = new Map<string, { id: string; alias: string | null; despacho: string | null; archivado: boolean }>();
+  for (let i = 0; i < lectura.validos.length; i += 200) {
+    const { data, error } = await supabase
+      .from("procesos")
+      .select("id, radicado, alias, despacho, archivado")
+      .in("radicado", lectura.validos.slice(i, i + 200));
+    if (error) return { error: "No se pudo verificar. Intenta de nuevo.", filas: [], invalidos: [], repetidos: 0, excedentes: 0 };
+    for (const p of data ?? []) {
+      const previo = registrados.get(p.radicado as string);
+      // Si está en las dos fuentes, cuenta como vigilado si alguna está activa
+      if (previo && !previo.archivado) continue;
+      registrados.set(p.radicado as string, {
+        id: p.id as string,
+        alias: (p.alias as string | null) ?? null,
+        despacho: (p.despacho as string | null) ?? null,
+        archivado: Boolean(p.archivado),
+      });
+    }
+  }
+  const filas: FilaVerificacion[] = lectura.validos.map((radicado) => {
+    const p = registrados.get(radicado);
+    if (!p) return { radicado, estado: "no_registrado" };
+    return { radicado, estado: p.archivado ? "archivado" : "vigilado", id: p.id, alias: p.alias, despacho: p.despacho };
+  });
+  return { filas, invalidos: lectura.invalidos, repetidos: lectura.repetidos.length, excedentes: lectura.excedentes };
+}

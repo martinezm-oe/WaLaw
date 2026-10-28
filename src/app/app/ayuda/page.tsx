@@ -84,6 +84,16 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Cómo sé cuáles procesos me faltan por registrar?",
+        r: (
+          <>
+            En <Link href="/app/procesos/verificar">¿Cuáles me faltan?</Link> pega tu lista de radicados (la de tu Excel de
+            control, por ejemplo). Walaw te dice cuáles ya vigila, cuáles están archivados y cuáles no están registrados, sin
+            registrar nada. Con el botón “Registrar los que faltan” los agregas en un paso.
+          </>
+        ),
+      },
+      {
         p: "¿Cómo subo muchos procesos con Excel?",
         r: (
           <>
