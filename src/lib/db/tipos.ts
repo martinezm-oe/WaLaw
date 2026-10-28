@@ -29,6 +29,8 @@ export type Usuario = {
   email: string;
   rol: Rol;
   recibir_correos: boolean;
+  /** null = mostrarle el recorrido de bienvenida (undefined si la migración 011 aún no llega) */
+  bienvenida_vista_en?: string | null;
   creado_en: string;
 };
 
@@ -135,5 +137,20 @@ export type ConsultaLog = {
   error: string | null;
   duracion_ms: number | null;
   actuaciones_nuevas: number;
+  creada_en: string;
+};
+
+export type HorarioLlamada = "manana" | "tarde" | "cualquiera";
+
+export type SolicitudLlamada = {
+  id: string;
+  organizacion_id: string;
+  usuario_id: string | null;
+  nombre: string;
+  email: string;
+  telefono: string;
+  horario: HorarioLlamada;
+  motivo: string | null;
+  atendida_en: string | null;
   creada_en: string;
 };
