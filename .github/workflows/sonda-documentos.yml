@@ -29,7 +29,7 @@ jobs:
         run: |
           set +e
           R="${{ github.event.inputs.radicado }}"; [ -z "$R" ] && R="05001310300820190045000"
-          get() { echo "--- GET $1"; curl -sS -m 40 -A "$UA" -H "Accept: application/json" -o /tmp/b -w "HTTP %{http_code} | %{content_type} | %{size_download}B | %{time_total}s\n" "$CPNU$1"; head -c 1500 /tmp/b; echo; sleep 2; }
+          get() { echo "--- GET $1"; curl -sS -m 90 -A "$UA" -H "Accept: application/json" -o /tmp/b -w "HTTP %{http_code} | %{content_type} | %{size_download}B | %{time_total}s\n" "$CPNU$1"; head -c 1500 /tmp/b; echo; sleep 2; }
           # La Rama se cae a ratos (502): hasta 8 intentos, con 90 s de pausa entre uno y otro
           for i in 1 2 3 4 5 6 7 8; do
             get "/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1"
@@ -40,7 +40,10 @@ jobs:
           echo "idProceso=$ID"
           : > /tmp/conDocs.txt
           for P in 1 2; do
-            curl -sS -m 40 -A "$UA" -o /tmp/a.json "$CPNU/Proceso/Actuaciones/$ID?pagina=$P"
+            for i in 1 2 3 4; do
+              curl -sS -m 90 -A "$UA" -o /tmp/a.json "$CPNU/Proceso/Actuaciones/$ID?pagina=$P" && python3 -c "import json;json.load(open('/tmp/a.json'))" 2>/dev/null && break
+              echo "Actuaciones pág. $P intento $i falló; espero 60 s"; sleep 60
+            done
             python3 -c "import json;d=json.load(open('/tmp/a.json'));[print(a['idRegActuacion'],a['fechaActuacion'][:10],a['actuacion']) for a in d['actuaciones'] if a.get('conDocumentos')]" >> /tmp/conDocs.txt
             sleep 2
           done
