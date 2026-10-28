@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CircleHelp, FileSpreadsheet, FolderOpen, Home, Settings, ShieldCheck, Users } from "lucide-react";
+import { Activity, Bell, CircleHelp, FileSpreadsheet, FolderOpen, Home, Settings, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -30,9 +30,12 @@ function Contador({ n }: { n: number }) {
 }
 
 /** Menú lateral (computador). */
-export function MenuLateral({ noLeidas, dueno = false }: { noLeidas: number; dueno?: boolean }) {
+export function MenuLateral({ noLeidas, dueno = false, admin = false }: { noLeidas: number; dueno?: boolean; admin?: boolean }) {
   const ruta = usePathname();
-  const secciones = dueno ? [...SECCIONES, { href: "/app/dueno", etiqueta: "Panel del dueño", icono: ShieldCheck }] : SECCIONES;
+  const secciones: { href: string; etiqueta: string; icono: typeof Home }[] = [...SECCIONES];
+  // El monitor de consultas es solo para el administrador del bufete (va después de Reportes)
+  if (admin) secciones.splice(secciones.findIndex((s) => s.href === "/app/reportes") + 1, 0, { href: "/app/consultas", etiqueta: "Consultas", icono: Activity });
+  if (dueno) secciones.push({ href: "/app/dueno", etiqueta: "Panel del dueño", icono: ShieldCheck });
   return (
     <nav className="grid gap-1">
       {secciones.map(({ href, etiqueta, icono: Icono }) => (

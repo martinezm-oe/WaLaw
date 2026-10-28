@@ -59,6 +59,7 @@ for (const [ruta, nombre] of [
   ["/app/notificaciones", "Avisos"],
   ["/app/equipo", "Equipo"],
   ["/app/reportes", "Reportes"],
+  ["/app/consultas", "Consultas"],
   ["/app/ajustes", "Ajustes"],
   ["/app/ayuda", "Ayuda"],
 ]) {

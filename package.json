@@ -22,7 +22,8 @@
     "e2e:pegar": "node e2e/pegar.mjs",
     "e2e:verificar": "node e2e/verificar.mjs",
     "e2e:avisos": "node e2e/avisos-buscar.mjs",
-    "e2e:tarde": "node e2e/revision-tarde.mjs"
+    "e2e:tarde": "node e2e/revision-tarde.mjs",
+    "e2e:consultas": "node e2e/consultas.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

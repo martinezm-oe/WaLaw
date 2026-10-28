@@ -43,7 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
       <aside className="hidden border-r bg-muted/30 md:flex md:flex-col md:gap-6 md:p-4">
         <Logo href="/app" className="px-2" />
-        <MenuLateral noLeidas={noLeidas ?? 0} dueno={esDueno(email)} />
+        <MenuLateral noLeidas={noLeidas ?? 0} dueno={esDueno(email)} admin={perfil.rol === "admin"} />
         <div className="mt-auto grid gap-2 border-t pt-4">
           <div className="px-2 text-sm">
             <p className="truncate font-medium">{perfil.nombre}</p>
