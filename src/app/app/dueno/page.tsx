@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Organizacion } from "@/lib/db/tipos";
 import { esDueno } from "@/lib/dueno";
+import { type FilaEjecucion, type ResumenDia, resumirRobot } from "@/lib/estado-robot";
 import { fechaCorta, fechaHora } from "@/lib/formato";
-import { diasDePrueba, diasDeSuscripcion, obtenerSesion, organizacionActiva } from "@/lib/sesion";
+import { diasDePrueba, diasDeSuscripcion, fechaBogota, obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 
@@ -50,12 +51,70 @@ function Estado({ org }: { org: Organizacion }) {
   );
 }
 
+const ESTADO_ROBOT: Record<ResumenDia["estado"], { texto: string; clase: string }> = {
+  completo: { texto: "Completo", clase: "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-100" },
+  pendiente: { texto: "En curso / pendiente", clase: "bg-sky-50 text-sky-800 dark:bg-sky-950 dark:text-sky-100" },
+  sin_cerrar: { texto: "Sin cerrar (no salieron correos)", clase: "bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100" },
+  no_corrio: { texto: "No corrió", clase: "bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-100" },
+};
+
+const hora = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit", timeZone: "America/Bogota" }) : "—";
+
+/** Lo que hizo el robot cada madrugada de la última semana. */
+function EstadoRobot({ dias, noConsultados }: { dias: ResumenDia[]; noConsultados: number }) {
+  return (
+    <Card className="mb-6">
+      <CardHeader>
+        <CardTitle className="text-base">Robot de la madrugada (últimos 7 días)</CardTitle>
+        <CardDescription>
+          Ahora mismo hay <strong>{noConsultados}</strong> {noConsultados === 1 ? "proceso" : "procesos"} “No consultado” en todos los
+          bufetes.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <ul className="divide-y text-sm">
+          {dias.map((d) => (
+            <li key={d.dia} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+              <span className="w-24 font-medium">{fechaCorta(d.dia)}</span>
+              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${ESTADO_ROBOT[d.estado].clase}`}>{ESTADO_ROBOT[d.estado].texto}</span>
+              {d.consultas > 0 && (
+                <span className="text-muted-foreground">
+                  {hora(d.inicio)}–{hora(d.fin)} · {d.consultas} consultas
+                  {d.errores > 0 && ` · ${d.errores} con error`} · {d.nuevas} nuevas · {d.correos} correos
+                </span>
+              )}
+              {d.errorCorreo && (
+                <span className="text-xs font-medium text-red-700 dark:text-red-300">Error al enviar correos: revisa Resend</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default async function PanelDuenoPage() {
   const { email } = await obtenerSesion();
   // Para cualquier otra persona esta página no existe
   if (!esDueno(email)) notFound();
 
   const db = createAdminClient();
+  const hoy = fechaBogota();
+  const hace6 = new Date(Date.parse(`${hoy}T12:00:00Z`) - 6 * 86_400_000).toISOString().slice(0, 10);
+  const horaHoy = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "America/Bogota" }));
+  const [{ data: ejecuciones }, { count: noConsultados }] = await Promise.all([
+    todasLasFilas((desde, hasta) =>
+      db
+        .from("robot_ejecuciones")
+        .select("dia, eslabon, inicio, fin, procesados, nuevas, errores, nota")
+        .gte("dia", hace6)
+        .order("id")
+        .range(desde, hasta)
+    ),
+    db.from("procesos").select("id", { count: "exact", head: true }).eq("estado_consulta", "error").eq("archivado", false),
+  ]);
   const [{ data: bufetes }, { data: admins }, { data: procesos }, { data: demos }] = await Promise.all([
     todasLasFilas((desde, hasta) => db.from("organizaciones").select("*").order("creada_en", { ascending: false }).order("id").range(desde, hasta)),
     todasLasFilas((desde, hasta) =>
@@ -81,6 +140,9 @@ export default async function PanelDuenoPage() {
         descripcion={`${lista.length} ${lista.length === 1 ? "bufete" : "bufetes"} · ${activos} con vigilancia activa · solo tú ves esta página`}
       />
 
+      <EstadoRobot dias={resumirRobot(ejecuciones as FilaEjecucion[], hoy, horaHoy)} noConsultados={noConsultados ?? 0} />
+
+      <h2 className="mb-3 text-lg font-semibold tracking-tight">Bufetes</h2>
       <div className="grid gap-4">
         {lista.map((org) => {
           const equipo = equipoPor.get(org.id) ?? [];

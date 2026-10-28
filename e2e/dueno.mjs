@@ -73,6 +73,16 @@ esperar(!(await pc.getByRole("link", { name: "Panel del dueño" }).isVisible()),
 const r404 = await pc.goto(`${BASE}/app/dueno`);
 esperar(r404.status() === 404, "si un cliente abre /app/dueno, la página no existe (404)");
 
+// Un día de robot de ejemplo (ayer): 120 consultas, 2 con error, 5 nuevas y 3 correos
+const ayer = new Date(Date.now() - 86_400_000).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+const filasRobot = await rest("robot_ejecuciones", {
+  method: "POST",
+  body: JSON.stringify([
+    { dia: ayer, eslabon: 0, procesados: 120, nuevas: 5, errores: 2, fin: new Date().toISOString(), nota: "terminado" },
+    { dia: ayer, eslabon: -1, procesados: 3, nuevas: 5, errores: 0, fin: new Date().toISOString(), nota: "dia_cerrado" },
+  ]),
+});
+
 // El dueño sí
 const pd = await entrar(dueno.email);
 await pd.getByRole("link", { name: "Panel del dueño" }).click();
@@ -81,6 +91,9 @@ const tarjeta = pd.getByRole("group", { name: `Bufete Cliente ${t}`, exact: true
 esperar(await visible(tarjeta), "el dueño ve el bufete nuevo en el panel");
 esperar(await visible(tarjeta.getByText(/Prueba · 1[45] días/)), "muestra que está en prueba y cuántos días le quedan");
 esperar(await visible(pd.getByText(`Firma ${t}`, { exact: false })), "ve las solicitudes de demo");
+esperar(await visible(pd.getByText("Robot de la madrugada (últimos 7 días)")), "ve el estado del robot de la última semana");
+esperar(await visible(pd.getByText(/120 consultas · 2 con error · 5 nuevas · 3 correos/)), "con lo que hizo cada madrugada");
+await rest(`robot_ejecuciones?id=in.(${filasRobot.map((f) => f.id).join(",")})`, { method: "DELETE" });
 
 // Activar Profesional por 3 meses
 await tarjeta.getByLabel("Pagó").selectOption("profesional");
