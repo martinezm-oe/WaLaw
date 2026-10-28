@@ -15,7 +15,18 @@
 4. Orden: primero los nunca consultados, luego los consultados hace más tiempo.
 5. **Si la Rama falla**, el proceso queda "No consultado" (conserva sus datos) y se reintenta hasta 4 veces,
    con 10 minutos entre intentos, **hasta las 7:15 a. m.** Después se cierra el día.
-6. **Cierre del día** (una sola vez, garantizado por la base de datos): ahí se envían los correos diarios.
+6. **Cierre del día** (una sola vez, garantizado por la base de datos): ahí se envían los correos diarios
+   (y los lunes, el resumen semanal).
+7. **Si se hace tarde**: desde las **7:40 a. m.** el cierre sale en paralelo aunque queden procesos, para
+   que el correo llegue antes de las 8:00. La cadena sigue; lo que encuentre después se ve en la app y va
+   en el correo del día siguiente.
+8. **Si la Rama cambia el formato** de sus respuestas, el conector no lo disimula: el proceso queda
+   "No consultado" con el motivo "La Rama Judicial cambió el formato de su respuesta…". Además el flujo
+   de GitHub **"Vigía de la Rama Judicial"** lo revisa cada día a las 8:23 a. m. y falla (avisando por correo).
+
+## Cómo saber si corrió
+En la app, **Panel del dueño → Robot de la madrugada**: por cada día de la última semana muestra si
+cerró, a qué hora, cuántas consultas, errores, actuaciones nuevas y correos, y si falló el envío.
 
 ## Qué NO consulta
 - Procesos archivados.
@@ -23,7 +34,9 @@
 
 ## Cuántas consultas hace
 ~2 llamadas por proceso al día (3 si hubo movimiento), con 300 ms de pausa entre llamadas.
-Unos 40 procesos por eslabón → 500 procesos ≈ 13 eslabones ≈ 10 minutos.
+Entre 20 y 40 procesos por eslabón según lo rápida que esté la Rama → 500 procesos ≈ 10–20 minutos.
+**Capacidad**: entre ~6.000 y ~12.000 procesos entre las 4:00 y las 7:40 a. m. Si Walaw se acerca a esa
+cifra, la siguiente mejora es consultar 2–3 procesos en paralelo (con cuidado de no saturar a la Rama).
 
 ## Pruebas
 `node e2e/robot.mjs` (con Supabase local + CPNU falso), 17 pruebas:
@@ -31,4 +44,5 @@ cadena de eslabones, cada proceso una sola vez, archivados fuera, 401 sin secret
 Rama caída y recuperada (reintentos), Rama caída toda la madrugada (4 intentos y se rinde ordenadamente).
 
 ## Variables solo para pruebas (NO poner en Vercel)
-`ROBOT_PRESUPUESTO_MS`, `ROBOT_ESPERA_MS`, `ROBOT_SEGUNDOS_REINTENTO`, `ROBOT_REINTENTAR_SIEMPRE`.
+`ROBOT_PRESUPUESTO_MS`, `ROBOT_ESPERA_MS`, `ROBOT_SEGUNDOS_REINTENTO`, `ROBOT_REINTENTAR_SIEMPRE`,
+`ROBOT_HORA_CORREOS` (en pruebas `24:00` = nunca; `e2e/robot-tarde.mjs` se corre con `00:00`).
