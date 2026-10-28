@@ -2,6 +2,7 @@
  * Levanta el CPNU falso en el puerto 4448 para probar la app completa en local:
  *   npx tsx tests/servidor-cpnu-falso.ts
  *   CPNU_BASE_URL=http://127.0.0.1:4448 npm start
+ * Cada actuación "con documentos" tiene 2 documentos de ejemplo (POST /__documentos para cambiarlos).
  * Radicados disponibles (datos de ejemplo, no reales):
  *   05001310300820190045000 → 95 actuaciones
  *   11001310300120200012300 → 3 actuaciones
@@ -56,6 +57,14 @@ iniciarCpnuFalso(estado).then(({ base }) => {
         const u = new URL(req.url, "http://x");
         estado.forzarStatus = Number(u.searchParams.get("status") ?? 502) || undefined;
         estado.fallosRestantes = Number(u.searchParams.get("veces") ?? 3);
+        res.writeHead(200).end("ok");
+        return;
+      }
+      // Control: documentos de una actuación (POST /__documentos?id=<idRegActuacion>&nombres=a.pdf,b.pdf; sin nombres = ninguno)
+      if (req.method === "POST" && req.url?.startsWith("/__documentos")) {
+        const u = new URL(req.url, "http://x");
+        const nombres = (u.searchParams.get("nombres") ?? "").split(",").filter(Boolean);
+        (estado.documentos ??= {})[Number(u.searchParams.get("id"))] = nombres.map((nombre) => ({ nombre }));
         res.writeHead(200).end("ok");
         return;
       }

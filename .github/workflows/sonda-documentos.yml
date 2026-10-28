@@ -1,0 +1,76 @@
+# Sonda de documentos de actuaciones (CPNU).
+# Averigua, desde un servidor de GitHub (EE. UU., como Vercel), cómo entrega la Rama Judicial la lista
+# de documentos de una actuación y si el enlace de descarga es público. Pocas llamadas, con pausas.
+# Se puede correr a mano: Actions → "Sonda de documentos CPNU" → Run workflow.
+name: Sonda de documentos CPNU
+
+on:
+  workflow_dispatch:
+    inputs:
+      radicado:
+        description: "Radicado de 23 dígitos (opcional)"
+        required: false
+  push:
+    branches: ["feature/documentos-actuaciones"]
+    paths: [".github/workflows/sonda-documentos.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UA: "WalawBot/1.0 (+https://walaw-ten.vercel.app; vigilancia de procesos judiciales)"
+      CPNU: "https://consultaprocesos.ramajudicial.gov.co:448/api/v2"
+    steps:
+      - name: Documentos de actuaciones
+        run: |
+          set +e
+          R="${{ github.event.inputs.radicado }}"; [ -z "$R" ] && R="05001310300820190045000"
+          get() { echo "--- GET $1"; curl -sS -m 90 -A "$UA" -H "Accept: application/json" -o /tmp/b -w "HTTP %{http_code} | %{content_type} | %{size_download}B | %{time_total}s\n" "$CPNU$1"; head -c 1500 /tmp/b; echo; sleep 2; }
+          # La Rama se cae a ratos (502): hasta 8 intentos, con 90 s de pausa entre uno y otro
+          for i in 1 2 3 4 5 6 7 8; do
+            get "/Procesos/Consulta/NumeroRadicacion?numero=$R&SoloActivos=false&pagina=1"
+            python3 -c "import json;json.load(open('/tmp/b'))" 2>/dev/null && break
+            echo "Intento $i falló; espero 90 s"; sleep 90
+          done
+          ID=$(python3 -c "import json;d=json.load(open('/tmp/b'));print(d['procesos'][0]['idProceso'])")
+          echo "idProceso=$ID"
+          : > /tmp/conDocs.txt
+          for P in 1 2; do
+            for i in 1 2 3 4; do
+              curl -sS -m 90 -A "$UA" -o /tmp/a.json "$CPNU/Proceso/Actuaciones/$ID?pagina=$P" && python3 -c "import json;json.load(open('/tmp/a.json'))" 2>/dev/null && break
+              echo "Actuaciones pág. $P intento $i falló; espero 60 s"; sleep 60
+            done
+            python3 -c "import json;d=json.load(open('/tmp/a.json'));[print(a['idRegActuacion'],a['fechaActuacion'][:10],a['actuacion']) for a in d['actuaciones'] if a.get('conDocumentos')]" >> /tmp/conDocs.txt
+            sleep 2
+          done
+          echo "=== Actuaciones con documentos:"; head -5 /tmp/conDocs.txt
+          for ACT in $(head -2 /tmp/conDocs.txt | cut -d' ' -f1); do
+            for RUTA in "/Proceso/DocumentosActuacion/$ACT" "/Proceso/Actuacion/Documentos/$ACT" "/Proceso/Documentos/$ACT"; do
+              get "$RUTA"
+              cp /tmp/b /tmp/docs.json
+              DOC=$(python3 -c "
+          import json
+          try:
+            d=json.load(open('/tmp/docs.json'))
+            l=d if isinstance(d,list) else (d.get('documentos') or d.get('Documentos') or [])
+            print(l[0].get('idRegDocumento') or l[0].get('idDocumento') or '')
+          except Exception: print('')
+          ")
+              if [ -n "$DOC" ]; then
+                echo "=== Probar descarga del documento $DOC (solo encabezados y primeros bytes)"
+                for D in "/Descarga/Documento/$DOC" "/Descarga/DocumentoActuacion/$DOC"; do
+                  echo "--- GET $D"
+                  curl -sS -m 60 -A "$UA" -r 0-511 -D /tmp/h -o /tmp/pdf -w "HTTP %{http_code} | %{content_type} | %{size_download}B\n" "$CPNU$D"
+                  grep -iE "^(content-type|content-disposition|content-length|content-range):" /tmp/h
+                  head -c 8 /tmp/pdf | od -c | head -1
+                  sleep 2
+                done
+                break 2
+              fi
+            done
+          done
+          exit 0

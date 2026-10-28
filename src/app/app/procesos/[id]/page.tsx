@@ -26,6 +26,7 @@ import {
   guardarDatosProceso,
 } from "../acciones";
 import { BotonConfirmar, BotonConsultar, BotonEnviar, InterruptorFuente, MarcarLeidos } from "./cliente";
+import { DocumentosActuacion } from "./documentos";
 
 export const metadata: Metadata = { title: "Proceso" };
 // "Consultar ahora" y activar una fuente consultan en vivo a la Rama Judicial
@@ -200,7 +201,7 @@ export default async function ProcesoPage({
                                   Nueva
                                 </span>
                               )}
-                              {a.con_documentos && (
+                              {a.con_documentos && !a.enlace && (
                                 <span className="inline-flex items-center gap-1" title="La actuación tiene documentos en la Rama Judicial">
                                   <FileText className="size-3" aria-hidden /> Con documentos
                                 </span>
@@ -218,6 +219,9 @@ export default async function ProcesoPage({
                                 Abrir documento <ExternalLink className="size-3.5" aria-hidden />
                                 <span className="sr-only">(se abre en la Rama Judicial, en otra pestaña)</span>
                               </a>
+                            )}
+                            {a.con_documentos && !a.origen && p.fuente === "cpnu" && a.id_fuente !== null && (
+                              <DocumentosActuacion actuacionId={a.id} />
                             )}
                             {termino && (
                               <p className="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300">
