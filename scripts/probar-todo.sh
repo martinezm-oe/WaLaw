@@ -25,6 +25,7 @@ correr "Buscador de avisos"    node e2e/avisos-buscar.mjs
 correr "Resumen semanal"       node e2e/resumen.mjs
 correr "Tablero"               node e2e/dashboard.mjs
 correr "Reportes"              node e2e/reportes.mjs
+correr "Monitor de consultas"  node e2e/consultas.mjs
 correr "Prueba vencida"        node e2e/suscripcion.mjs
 correr "Bufete grande (+1000)" node e2e/volumen.mjs
 correr "Panel del dueño"       node e2e/dueno.mjs

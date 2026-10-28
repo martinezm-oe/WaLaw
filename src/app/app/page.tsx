@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowRight, Plus } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -156,7 +156,15 @@ export default async function InicioPage() {
 
   return (
     <>
-      <Encabezado titulo={`Hola, ${perfil.nombre.split(" ")[0]}`} descripcion="Así van los procesos de tu bufete." />
+      <Encabezado titulo={`Hola, ${perfil.nombre.split(" ")[0]}`} descripcion="Así van los procesos de tu bufete.">
+        {perfil.rol === "admin" && (
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/app/consultas">
+              <Activity aria-hidden /> Monitor de consultas
+            </Link>
+          </Button>
+        )}
+      </Encabezado>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <div className="col-span-2 rounded-xl border bg-card p-4 shadow-xs lg:col-span-1">
