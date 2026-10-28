@@ -15,6 +15,10 @@ La base de datos vive en Supabase (Postgres). La estructura está en `supabase/m
 | `notas` | Comentarios internos del bufete sobre un proceso | "Llamar al cliente el lunes" |
 | `consultas_log` | Bitácora de cada consulta del robot a la Rama Judicial: si salió bien, si falló y por qué, cuánto tardó | |
 | `solicitudes_demo` | Contactos que piden una demo desde la página pública | |
+| `proceso_fuentes` | Fuentes complementarias activadas en cada proceso (p. ej. Publicaciones procesales) | |
+| `solicitudes_llamada` | "¿Te llamamos?": abogados que piden que Walaw los llame. Las ve su bufete y el dueño de Walaw (Panel del dueño); máx. 3 al día por persona | "300 123 4567, en la tarde" |
+
+`usuarios.bienvenida_vista_en`: cuándo vio (o saltó) la persona el recorrido de bienvenida; vacío = se le muestra al entrar.
 
 ## La seguridad (lo más importante)
 Cada tabla con datos de clientes tiene **seguridad por filas (RLS)**: la base de datos misma

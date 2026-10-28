@@ -147,7 +147,7 @@ export function Recorrido({ primeraVez }: { primeraVez: boolean }) {
       {caja ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed rounded-lg ring-2 ring-primary transition-all duration-200"
+          className="pointer-events-none fixed rounded-lg ring-2 ring-primary"
           style={{
             top: caja.top - 4,
             left: caja.left - 4,

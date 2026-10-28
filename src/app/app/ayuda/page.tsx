@@ -214,6 +214,10 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Me pueden ayudar por teléfono?",
+        r: "Sí. Arriba en esta página, en “¿Te llamamos?”, deja tu número y el horario que prefieras. Te llamamos para ayudarte a cargar tus procesos o resolver dudas, normalmente el mismo día hábil.",
+      },
+      {
         p: "¿Cómo elimino la cuenta del bufete?",
         r: "El administrador puede hacerlo en Ajustes → Eliminar el bufete. Se borran todos los datos y las cuentas del equipo; descarga antes los reportes si quieres conservar algo.",
       },

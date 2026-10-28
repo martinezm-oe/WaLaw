@@ -11,7 +11,8 @@
    "Consultar ahora" más tarde.
 
 ## Guion (lo que muestras)
-1. **Registro** (1 min): crear cuenta → bufete con 15 días de prueba.
+1. **Registro** (1 min): crear cuenta → bufete con 15 días de prueba. Al entrar aparece el **recorrido de bienvenida**
+   (5 pasos: registrar, avisos, reportes y ayuda). Recórrelo con "Siguiente"; se puede repetir desde Ayuda.
 2. **Cargar procesos** (2 min): Registrar procesos → **Pegar radicados** → pegar una lista copiada de Excel → Revisar →
    Registrar y buscar → informe final (encontrados, no encontrados, inválidos) y descargarlo en Excel.
    Alternativa: plantilla de Excel → carga masiva.
@@ -35,3 +36,7 @@
 
 ## Tip
 Abre la app en tu celular e **instálala** (menú ⋮ → *Instalar app*) para mostrar que funciona como app.
+
+## Si el abogado pregunta "¿y si necesito ayuda?"
+Ayuda → **¿Te llamamos?**: deja su celular y el horario. La solicitud aparece en tu **Panel del dueño**
+(sección "¿Te llamamos?", con el teléfono para marcar con un toque) y, si configuraste `CORREO_AVISOS_WALAW` y Resend, te llega un correo.
