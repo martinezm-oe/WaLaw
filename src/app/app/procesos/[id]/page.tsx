@@ -128,7 +128,7 @@ export default async function ProcesoPage({
       )}
       {nuevo && p.estado_consulta === "ok" && (
         <Alerta tipo="exito" className="mb-4">
-          Proceso registrado. Encontramos {lista.length} actuaciones. Desde ahora Walaw lo revisa cada madrugada.
+          Proceso registrado. Encontramos {lista.length} actuaciones. Desde ahora Walaw lo revisa cada madrugada y cada tarde.
         </Alerta>
       )}
       {p.estado_consulta === "error" && (

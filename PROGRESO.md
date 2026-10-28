@@ -1,6 +1,7 @@
 # PROGRESO — Walaw
+> Última sesión automática: 2026-10-28 10:40 COT — quedó lista la segunda revisión del día (3:00 p. m.); siguiente: P0 #5 monitor de consultas.
 
-> Última actualización: 2026-10-28 10:05 COT. Siguiente en la lista: P0 #4 (dos revisiones al día), #5 (monitor de consultas), #6 (resumen semanal en la app).
+> Última actualización: 2026-10-28 10:40 COT. Siguiente en la lista: P0 #5 (monitor de consultas), #6 (resumen semanal en la app).
 
 ## PENDIENTES DE OSCAR
 
@@ -85,5 +86,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Pegar radicados en lote (P0 #1) | hecha (28-oct) | `feature/pegar-radicados` | Procesos → Registrar → **Pegar radicados**: asistente Carga → Búsqueda → Informe (encontrados, no encontrados, inválidos, repetidos, ya registrados, sin cupo), descargable en Excel. `npm run e2e:pegar` (27 pruebas) + 8 unitarias. |
 | "¿Cuáles me faltan?" (P0 #2) | hecha (28-oct) | `feature/cuales-faltan` | Procesos → **¿Cuáles me faltan?**: pega radicados y dice ya vigilado / archivado / no registrado / inválido, con filtros, copiar y "Registrar los que faltan". `npm run e2e:verificar` (20 pruebas). |
 | Buscador en Avisos (P0 #3) | hecha (28-oct) | `feature/buscador-avisos` | Buscador (radicado con o sin guiones, alias, despacho, partes, texto de la actuación), se combina con "Sin leer"; grupos Hoy / Ayer / Anteriores. `npm run e2e:avisos` (18 pruebas). |
-| Dos revisiones al día (P0 #4) | en curso (2026-10-28 10:10 COT) | `feature/dos-revisiones` | Sesión autónoma. |
+| Dos revisiones al día (P0 #4) | hecha (28-oct) | `feature/dos-revisiones` | Segundo cron a las **3:00 p. m.** (`/api/cron/robot-tarde`): vuelve a consultar lo revisado antes del mediodía, reintenta hasta las 5:30 p. m., lo nuevo aparece en Avisos y sale en el correo de la mañana siguiente (la tarde no envía correos). Panel del dueño muestra la tarde aparte. Migración `…008` (columna `turno`). `npm run e2e:tarde` (17 pruebas) + 6 unitarias. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |

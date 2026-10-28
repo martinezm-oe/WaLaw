@@ -19,6 +19,7 @@ correr "Pegar radicados"       node e2e/pegar.mjs
 correr "¿Cuáles me faltan?"     node e2e/verificar.mjs
 correr "Detalle del proceso"   node e2e/detalle.mjs
 correr "Robot diario"          node e2e/robot.mjs
+correr "Revisión de la tarde"  node e2e/revision-tarde.mjs
 correr "Avisos y correo"       node e2e/notificaciones.mjs
 correr "Buscador de avisos"    node e2e/avisos-buscar.mjs
 correr "Resumen semanal"       node e2e/resumen.mjs

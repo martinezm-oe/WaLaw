@@ -17,13 +17,19 @@ import { actualizarProceso } from "@/lib/vigilancia";
  * nunca consulten el mismo proceso.
  */
 
-import { inicioDelDiaBogota, ZONA } from "@/lib/robot-tiempo";
+import { corteTarde, inicioDelDiaBogota, type Turno, ZONA } from "@/lib/robot-tiempo";
 
-export { inicioDelDiaBogota, ZONA };
+export { corteTarde, inicioDelDiaBogota, type Turno, ZONA };
 const POR_LOTE = 5;
 const MAX_INTENTOS_DIA = 4;
-/** Después de esta hora (Bogotá) ya no se reintentan fallidos: toca enviar los correos */
-const HORA_LIMITE_REINTENTOS = { h: 7, m: 15 };
+/**
+ * Después de esta hora (Bogotá) ya no se reintentan fallidos.
+ * Mañana: toca enviar los correos. Tarde: los despachos ya cerraron; mañana se vuelve a intentar.
+ */
+const HORA_LIMITE_REINTENTOS: Record<Turno, { h: number; m: number }> = {
+  manana: { h: 7, m: 15 },
+  tarde: { h: 17, m: 30 },
+};
 
 export type ResultadoEslabon = {
   eslabon: number;
@@ -40,10 +46,11 @@ export function horaBogota(ahora = new Date()) {
   return { h, m };
 }
 
-export function aunSePuedeReintentar(ahora = new Date()) {
+export function aunSePuedeReintentar(ahora = new Date(), turno: Turno = "manana") {
   if (process.env.ROBOT_REINTENTAR_SIEMPRE === "1") return true; // solo pruebas
   const { h, m } = horaBogota(ahora);
-  return h < HORA_LIMITE_REINTENTOS.h || (h === HORA_LIMITE_REINTENTOS.h && m < HORA_LIMITE_REINTENTOS.m);
+  const limite = HORA_LIMITE_REINTENTOS[turno];
+  return h < limite.h || (h === limite.h && m < limite.m);
 }
 
 /** A esta hora (Bogotá) salen los correos aunque el robot no haya terminado: deben llegar antes de las 8:00. */
@@ -59,17 +66,28 @@ export function yaEsHoraDeLosCorreos(ahora = new Date()) {
 
 export async function correrEslabon(
   db: SupabaseClient,
-  opciones: { eslabon: number; presupuestoMs?: number; ahora?: () => Date; reintentar?: boolean }
+  opciones: {
+    eslabon: number;
+    presupuestoMs?: number;
+    ahora?: () => Date;
+    reintentar?: boolean;
+    /** "tarde" = segunda revisión del día (sin correos) */
+    turno?: Turno;
+    /** Solo tarde: se consultan los procesos cuya última consulta fue antes de este instante */
+    corte?: Date;
+  }
 ): Promise<ResultadoEslabon> {
   const inicio = Date.now();
   const presupuesto = opciones.presupuestoMs ?? (Number(process.env.ROBOT_PRESUPUESTO_MS) || 45_000);
   const ahora = opciones.ahora ?? (() => new Date());
-  const reintentar = opciones.reintentar ?? aunSePuedeReintentar(ahora());
+  const turno = opciones.turno ?? "manana";
+  const reintentar = opciones.reintentar ?? aunSePuedeReintentar(ahora(), turno);
   const r: ResultadoEslabon = { eslabon: opciones.eslabon, procesados: 0, nuevas: 0, errores: 0, siguiente: "terminado", duracionMs: 0 };
 
   const { data: ejecucion } = await db
     .from("robot_ejecuciones")
-    .insert({ eslabon: opciones.eslabon })
+    // La mañana no envía la columna (vale 'manana' por defecto): así sigue funcionando aunque falte la migración
+    .insert(turno === "tarde" ? { eslabon: opciones.eslabon, turno } : { eslabon: opciones.eslabon })
     .select("id")
     .single();
 
@@ -78,7 +96,8 @@ export async function correrEslabon(
   while (Date.now() - inicio < presupuesto) {
     const { data: lote, error } = await db.rpc("robot_tomar_procesos", {
       p_limite: POR_LOTE,
-      p_inicio_dia: inicioDelDiaBogota(ahora()).toISOString(),
+      // Mañana: lo no consultado hoy. Tarde: lo no consultado desde el corte (normalmente el mediodía).
+      p_inicio_dia: (turno === "tarde" ? (opciones.corte ?? corteTarde(ahora())) : inicioDelDiaBogota(ahora())).toISOString(),
       p_reintentar: reintentar,
       p_max_intentos: MAX_INTENTOS_DIA,
       // Solo en pruebas se acorta la espera entre reintentos
@@ -152,4 +171,26 @@ export async function cerrarDia(db: SupabaseClient): Promise<{ yaCerrado: boolea
     })
     .eq("id", cierre.id);
   return { yaCerrado: false, correos };
+}
+
+/** ¿Ya se cerró hoy la revisión de la tarde? (para no repetirla si Vercel la lanza dos veces) */
+export async function tardeYaCerrada(db: SupabaseClient, ahora = new Date()) {
+  const dia = ahora.toLocaleDateString("en-CA", { timeZone: ZONA });
+  const { data } = await db.from("robot_ejecuciones").select("id").eq("dia", dia).eq("nota", "tarde_cerrada").limit(1);
+  return (data ?? []).length > 0;
+}
+
+/**
+ * Cierre de la revisión de la tarde: una sola vez por día. NO envía correos (el plan gratis de Resend
+ * da 100 al día): las actuaciones nuevas ya quedaron como avisos en la app y, como no se han enviado
+ * por correo, salen en el correo diario de la mañana siguiente.
+ */
+export async function cerrarTarde(db: SupabaseClient): Promise<{ yaCerrada: boolean }> {
+  const dia = new Date().toLocaleDateString("en-CA", { timeZone: ZONA });
+  const { data, error } = await db
+    .from("robot_ejecuciones")
+    .insert({ dia, eslabon: -1, nota: "tarde_cerrada", turno: "tarde", fin: new Date().toISOString() })
+    .select("id")
+    .single();
+  return { yaCerrada: Boolean(error || !data) };
 }

@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/robot",
       "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/robot-tarde",
+      "schedule": "0 20 * * *"
     }
   ]
 }

@@ -9,6 +9,16 @@ export type FilaEjecucion = {
   nuevas: number;
   errores: number;
   nota: string | null;
+  /** 'manana' (madrugada, con correos) o 'tarde' (segunda revisión, sin correos). Sin dato = mañana. */
+  turno?: "manana" | "tarde" | null;
+};
+
+export type ResumenTarde = {
+  estado: "completa" | "sin_cerrar" | "no_corrio" | "pendiente";
+  fin: string | null;
+  consultas: number;
+  errores: number;
+  nuevas: number;
 };
 
 export type ResumenDia = {
@@ -21,7 +31,28 @@ export type ResumenDia = {
   nuevas: number;
   correos: number;
   errorCorreo: boolean;
+  /** Segunda revisión del día (3:00 p. m.) */
+  tarde: ResumenTarde;
 };
+
+/** La revisión de la tarde arranca entre las 3:00 y las 3:59 p. m.: antes de las 4 p. m. es normal que no haya corrido */
+const HORA_INICIO_TARDE = 16;
+
+function resumirTarde(delDia: FilaEjecucion[], esHoy: boolean, horaHoy: number): ResumenTarde {
+  const eslabones = delDia.filter((f) => f.eslabon >= 0);
+  const cierre = delDia.find((f) => f.nota === "tarde_cerrada");
+  let estado: ResumenTarde["estado"];
+  if (cierre) estado = "completa";
+  else if (eslabones.length > 0) estado = esHoy ? "pendiente" : "sin_cerrar";
+  else estado = esHoy && horaHoy < HORA_INICIO_TARDE ? "pendiente" : "no_corrio";
+  return {
+    estado,
+    fin: cierre?.fin ?? null,
+    consultas: eslabones.reduce((s, f) => s + f.procesados, 0),
+    errores: eslabones.reduce((s, f) => s + f.errores, 0),
+    nuevas: eslabones.reduce((s, f) => s + f.nuevas, 0),
+  };
+}
 
 function restarDias(fecha: string, n: number) {
   return new Date(Date.parse(`${fecha}T12:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
@@ -35,7 +66,8 @@ export function resumirRobot(filas: FilaEjecucion[], hoy: string, horaHoy: numbe
   const resultado: ResumenDia[] = [];
   for (let i = 0; i < dias; i++) {
     const dia = restarDias(hoy, i);
-    const delDia = filas.filter((f) => f.dia === dia);
+    const todasDelDia = filas.filter((f) => f.dia === dia);
+    const delDia = todasDelDia.filter((f) => f.turno !== "tarde");
     const eslabones = delDia.filter((f) => f.eslabon >= 0);
     const cierre = delDia.find((f) => f.nota === "dia_cerrado");
     const inicios = eslabones.map((f) => f.inicio).sort();
@@ -53,6 +85,7 @@ export function resumirRobot(filas: FilaEjecucion[], hoy: string, horaHoy: numbe
       nuevas: eslabones.reduce((s, f) => s + f.nuevas, 0),
       correos: cierre?.procesados ?? 0,
       errorCorreo: (cierre?.errores ?? 0) > 0,
+      tarde: resumirTarde(todasDelDia.filter((f) => f.turno === "tarde"), dia === hoy, horaHoy),
     });
   }
   return resultado;

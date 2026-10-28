@@ -78,8 +78,11 @@ const ayer = new Date(Date.now() - 86_400_000).toLocaleDateString("en-CA", { tim
 const filasRobot = await rest("robot_ejecuciones", {
   method: "POST",
   body: JSON.stringify([
-    { dia: ayer, eslabon: 0, procesados: 120, nuevas: 5, errores: 2, fin: new Date().toISOString(), nota: "terminado" },
-    { dia: ayer, eslabon: -1, procesados: 3, nuevas: 5, errores: 0, fin: new Date().toISOString(), nota: "dia_cerrado" },
+    { dia: ayer, eslabon: 0, turno: "manana", procesados: 120, nuevas: 5, errores: 2, fin: new Date().toISOString(), nota: "terminado" },
+    { dia: ayer, eslabon: -1, turno: "manana", procesados: 3, nuevas: 5, errores: 0, fin: new Date().toISOString(), nota: "dia_cerrado" },
+    // Revisión de la tarde del mismo día: 118 consultas, 1 nueva
+    { dia: ayer, eslabon: 0, turno: "tarde", procesados: 118, nuevas: 1, errores: 0, fin: new Date().toISOString(), nota: "terminado" },
+    { dia: ayer, eslabon: -1, turno: "tarde", procesados: 0, nuevas: 0, errores: 0, fin: new Date().toISOString(), nota: "tarde_cerrada" },
   ]),
 });
 
@@ -91,8 +94,9 @@ const tarjeta = pd.getByRole("group", { name: `Bufete Cliente ${t}`, exact: true
 esperar(await visible(tarjeta), "el dueño ve el bufete nuevo en el panel");
 esperar(await visible(tarjeta.getByText(/Prueba · 1[45] días/)), "muestra que está en prueba y cuántos días le quedan");
 esperar(await visible(pd.getByText(`Firma ${t}`, { exact: false })), "ve las solicitudes de demo");
-esperar(await visible(pd.getByText("Robot de la madrugada (últimos 7 días)")), "ve el estado del robot de la última semana");
+esperar(await visible(pd.getByText("Robot: revisión de la madrugada y de la tarde (últimos 7 días)")), "ve el estado del robot de la última semana");
 esperar(await visible(pd.getByText(/120 consultas · 2 con error · 5 nuevas · 3 correos/)), "con lo que hizo cada madrugada");
+esperar(await visible(pd.getByText(/118 consultas · 1 nuevas/)), "y lo que hizo cada tarde, aparte (sin correos)");
 await rest(`robot_ejecuciones?id=in.(${filasRobot.map((f) => f.id).join(",")})`, { method: "DELETE" });
 
 // Activar Profesional por 3 meses

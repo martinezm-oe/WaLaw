@@ -19,7 +19,8 @@ const TEMAS: Tema[] = [
           <>
             Todas las madrugadas, desde las 4:00 a. m. (hora de Colombia), Walaw consulta cada proceso en la Consulta de Procesos
             de la Rama Judicial. Si la Rama falla, lo reintenta hasta las 7:15 a. m. Antes de las 8:00 a. m. te llega el correo
-            con lo nuevo.
+            con lo nuevo. Hacia las 3:00 p. m. hace una segunda revisión: lo que encuentre aparece enseguida en Avisos (sin
+            correo, para no llenarte la bandeja) y va incluido en el correo de la mañana siguiente.
           </>
         ),
       },
