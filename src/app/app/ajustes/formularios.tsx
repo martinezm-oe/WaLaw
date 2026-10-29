@@ -20,9 +20,9 @@ export function FormularioPerfil({ nombre, recibirCorreos }: { nombre: string; r
       <label className="flex items-start gap-3 text-sm">
         <input type="checkbox" name="recibir_correos" defaultChecked={recibirCorreos} className="mt-0.5 size-4 accent-primary" />
         <span>
-          <span className="font-medium">Recibir correo diario</span>
+          <span className="font-medium">Recibir correos de Walaw</span>
           <span className="block text-muted-foreground">
-            Antes de las 8:00 a. m., solo si hubo movimientos en tus procesos.
+            El correo diario antes de las 8:00 a. m. (solo si hubo movimientos en tus procesos) y el resumen de los lunes.
           </span>
         </span>
       </label>
