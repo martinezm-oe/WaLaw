@@ -283,3 +283,9 @@ despacho ni notificaciones por fuera de la consulta) y lo recuerda en la tarjeta
 Con las fechas que publica el despacho (no calculadas por Walaw), el correo diario incluye "Términos que
 vencen hoy o mañana" para el responsable del proceso (o los admins). Si no hay actuaciones nuevas, el
 correo sale igual cuando hay un término por vencer. Recuerda verificarlos en el expediente.
+
+## D54 · Términos al calendario (.ics) — 2026-10-29
+Los abogados viven en su calendario. "Agregar a mi calendario" (Inicio) descarga todos los términos en curso
+y "Agregar al calendario" (detalle) uno solo, como archivo .ics estándar (Google Calendar, Outlook, iPhone):
+evento de día completo el día del vencimiento, recordatorio el día anterior y enlace al proceso. Es una
+descarga con sesión (no un enlace público suscribible): así nadie fuera del bufete puede verlos.

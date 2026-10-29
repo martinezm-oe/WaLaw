@@ -1,3 +1,4 @@
+import { CalendarPlus } from "lucide-react";
 import Link from "next/link";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,6 +64,15 @@ export async function TerminosEnCurso({ limite = 8 }: { limite?: number }) {
               );
             })}
           </ul>
+        )}
+        {terminos.length > 0 && (
+          <a
+            href="/app/terminos/calendario"
+            download
+            className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            <CalendarPlus className="size-4" aria-hidden /> Agregar a mi calendario
+          </a>
         )}
       </CardContent>
     </Card>

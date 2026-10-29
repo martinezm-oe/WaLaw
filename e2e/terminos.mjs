@@ -81,6 +81,21 @@ esperar(!(await tarjeta.getByText("Fijación en estado").isVisible()), "no muest
 esperar(!(await tarjeta.getByText("Término de proceso archivado").isVisible()), "no muestra términos de procesos archivados");
 esperar(await tarjeta.getByText("Verifícalos siempre en el expediente").isVisible(), "recuerda verificar en el expediente");
 
+// Agregar al calendario (.ics)
+esperar(await tarjeta.getByRole("link", { name: "Agregar a mi calendario" }).isVisible(), "ofrece agregar los términos al calendario");
+const ics = await p.request.get(`${BASE}/app/terminos/calendario`);
+const textoIcs = (await ics.text()).replace(/\r\n /g, "");
+esperar(ics.headers()["content-type"]?.startsWith("text/calendar"), "descarga un archivo de calendario");
+esperar((textoIcs.match(/BEGIN:VEVENT/g) ?? []).length === 2, "con los 2 términos que aún no vencen");
+esperar(textoIcs.includes("Traslado de excepciones") && textoIcs.includes("Verifícalas en el expediente"), "con el nombre del término y el recordatorio de verificar");
+await p.goto(`${BASE}/app/procesos/${activo.id}`);
+const enlace = p.getByRole("link", { name: "Agregar al calendario" }).first();
+esperar(await enlace.isVisible(), "cada término del detalle tiene 'Agregar al calendario'");
+const uno = await p.request.get(BASE + (await enlace.getAttribute("href")));
+esperar(((await uno.text()).match(/BEGIN:VEVENT/g) ?? []).length === 1, "y descarga solo ese término");
+const anonimo = await (await nav.newContext()).request.get(`${BASE}/app/terminos/calendario`, { maxRedirects: 0 });
+esperar(anonimo.status() >= 300 && anonimo.status() < 400, "sin sesión no se puede descargar (redirige a ingresar)");
+
 // El correo de la mañana recuerda los términos que vencen hoy o mañana
 const RESEND = "http://127.0.0.1:4449";
 await rest("robot_ejecuciones?id=gt.0", { method: "DELETE" });
