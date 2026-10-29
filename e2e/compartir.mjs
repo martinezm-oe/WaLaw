@@ -19,6 +19,7 @@ const rest = async (ruta, init = {}) => {
   return t ? JSON.parse(t) : null;
 };
 let fallas = 0;
+const visible = (loc, timeout = 10_000) => loc.waitFor({ timeout }).then(() => true, () => false);
 const esperar = (cond, msg) => {
   console.log(cond ? "  ok " : "  FALLÓ", msg);
   if (!cond) fallas++;
@@ -35,6 +36,8 @@ const u = await (
 ).json();
 const [pf] = await rest(`usuarios?id=eq.${u.id}&select=organizacion_id`);
 const org = pf.organizacion_id;
+// Sin el recorrido de bienvenida (lo prueba e2e/bienvenida.mjs)
+await rest(`usuarios?id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ bienvenida_vista_en: new Date().toISOString() }) });
 const [proc] = await rest("procesos", {
   method: "POST",
   body: JSON.stringify({
@@ -67,6 +70,7 @@ await p.click("button[type=submit]");
 await p.waitForURL(/\/app$/);
 await p.goto(`${BASE}/app/procesos/${proc.id}`);
 await p.getByRole("button", { name: "Compartir con el cliente" }).click();
+await p.locator("#mensaje-cliente").waitFor();
 const texto = await p.locator("#mensaje-cliente").inputValue();
 esperar(texto.includes("BANCO ANDINO S.A. contra COMERCIALIZADORA DEL NORTE"), "el mensaje presenta el proceso por sus partes");
 esperar(texto.includes("Auto que libra mandamiento de pago"), "incluye las últimas actuaciones");
@@ -77,7 +81,7 @@ await p.locator("#mensaje-cliente").fill("Mensaje editado por el abogado");
 const href2 = await p.getByRole("link", { name: "Enviar por WhatsApp" }).getAttribute("href");
 esperar(decodeURIComponent(href2.split("text=")[1]) === "Mensaje editado por el abogado", "el abogado puede editar el mensaje antes de enviarlo");
 await p.getByRole("button", { name: "Copiar" }).click();
-esperar(await p.getByRole("button", { name: "Copiado" }).isVisible(), "copiar confirma que se copió");
+esperar(await visible(p.getByRole("button", { name: "Copiado" })), "copiar confirma que se copió");
 esperar((await p.evaluate(() => navigator.clipboard.readText())) === "Mensaje editado por el abogado", "y el texto queda en el portapapeles");
 esperar((await p.evaluate(() => document.documentElement.scrollWidth)) <= 390, "en el celular no se desborda");
 
