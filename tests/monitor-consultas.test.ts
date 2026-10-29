@@ -24,8 +24,8 @@ describe("armarMonitor", () => {
     );
     expect(m.dias.at(-2)).toEqual({ dia: "2026-10-27", ok: 38, noEncontrado: 0, error: 2 });
     expect(m.dias.at(-1)).toEqual({ dia: "2026-10-28", ok: 39, noEncontrado: 1, error: 0 });
-    expect(m.totales).toEqual({ consultas: 80, ok: 77, noEncontrado: 1, error: 2, exito: 96.3, minutosAhorrados: 77 * MINUTOS_POR_CONSULTA });
-    expect(m.porFuente).toEqual([{ fuente: "cpnu", consultas: 80, ok: 77, error: 2, exito: 96.3, promedioSeg: 2 }]);
+    expect(m.totales).toEqual({ consultas: 80, ok: 77, noEncontrado: 1, error: 2, exito: 97.5, minutosAhorrados: 77 * MINUTOS_POR_CONSULTA });
+    expect(m.porFuente).toEqual([{ fuente: "cpnu", consultas: 80, ok: 77, error: 2, exito: 97.5, promedioSeg: 2 }]);
   });
 });
 

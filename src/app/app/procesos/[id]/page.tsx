@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EstadoProceso } from "@/components/app/estado-proceso";
+import { SubirAlInicio } from "@/components/app/subir-al-inicio";
 import { Alerta } from "@/components/ui/alerta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -105,6 +106,7 @@ export default async function ProcesoPage({
   return (
     <>
       {sinLeer.size > 0 && <MarcarLeidos procesoId={p.id} />}
+      {(nuevo || limite) && <SubirAlInicio />}
       <Link href="/app/procesos" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">
         ← Procesos
       </Link>
@@ -113,6 +115,18 @@ export default async function ProcesoPage({
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">{p.alias || titulo(p.despacho) || "Proceso"}</h1>
           <p className="mt-1 font-mono text-sm text-muted-foreground select-all">{radicadoLegible(p.radicado)}</p>
+          {p.alias && p.despacho && <p className="mt-1 text-sm text-muted-foreground">{titulo(p.despacho)}</p>}
+          {partes.length > 0 && (
+            <p className="mt-1 text-sm" data-prueba="partes-resumen">
+              {partes.slice(0, 2).map((pt, i) => (
+                <span key={i}>
+                  {i > 0 && <span className="text-muted-foreground"> contra </span>}
+                  <span className="break-words font-medium">{pt.nombre}</span>
+                </span>
+              ))}
+              {partes.length > 2 && <span className="text-muted-foreground"> y {partes.length - 2} más</span>}
+            </p>
+          )}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <EstadoProceso estado={p.estado_consulta} />
             {p.archivado && <span className="rounded-full bg-secondary px-2 py-0.5 font-medium">Archivado</span>}
@@ -154,6 +168,20 @@ export default async function ProcesoPage({
           La Rama Judicial marca este proceso como <strong>privado</strong>: no publica su detalle ni sus actuaciones.
         </Alerta>
       )}
+
+      {/* En el celular la columna lateral queda debajo de la línea de tiempo: atajos para no tener que bajar todo */}
+      <nav aria-label="Secciones del proceso" className="-mt-2 mb-4 flex flex-wrap gap-2 lg:hidden">
+        {[
+          ["#datos", "Datos"],
+          ...(partes.length > 0 ? [["#partes", "Partes"]] : []),
+          ["#fuentes", "Fuentes"],
+          ["#notas", `Notas${(notas ?? []).length ? ` (${(notas ?? []).length})` : ""}`],
+        ].map(([href, texto]) => (
+          <a key={href} href={href} className="rounded-full border px-3 py-1 text-sm hover:bg-secondary">
+            {texto}
+          </a>
+        ))}
+      </nav>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] [&>*]:min-w-0">
         {/* Línea de tiempo */}
@@ -254,7 +282,7 @@ export default async function ProcesoPage({
 
         {/* Columna lateral */}
         <aside className="grid content-start gap-4 lg:order-2 [&>*]:min-w-0">
-          <Card className="gap-4 py-4">
+          <Card id="datos" className="scroll-mt-4 gap-4 py-4">
             <CardHeader className="px-4">
               <CardTitle className="text-base">Datos del proceso</CardTitle>
             </CardHeader>
@@ -281,7 +309,7 @@ export default async function ProcesoPage({
             </CardContent>
           </Card>
 
-          <Card className="gap-4 py-4">
+          <Card id="fuentes" className="scroll-mt-4 gap-4 py-4">
             <CardHeader className="px-4">
               <CardTitle className="text-base">
                 Fuentes vigiladas
@@ -316,7 +344,7 @@ export default async function ProcesoPage({
           </Card>
 
           {partes.length > 0 && (
-            <Card className="gap-4 py-4">
+            <Card id="partes" className="scroll-mt-4 gap-4 py-4">
               <CardHeader className="px-4">
                 <CardTitle className="text-base">Partes</CardTitle>
               </CardHeader>
@@ -363,7 +391,7 @@ export default async function ProcesoPage({
             </CardContent>
           </Card>
 
-          <Card className="gap-4 py-4">
+          <Card id="notas" className="scroll-mt-4 gap-4 py-4">
             <CardHeader className="px-4">
               <CardTitle className="text-base">Notas internas</CardTitle>
             </CardHeader>

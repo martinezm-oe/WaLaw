@@ -95,11 +95,11 @@ esperar((await cifra("Consultados hoy")) === "1", "revisión de hoy: 1 consultad
 esperar((await cifra("No consultados")) === "1", "1 no consultado (la fuente falló)");
 esperar((await cifra("Sin consultar todavía hoy")) === "1", "1 sin consultar todavía hoy");
 esperar((await cifra("Consultas realizadas")) === "7", "7 consultas en 30 días (sin las de hace 40 días ni las de otro bufete)");
-esperar((await cifra("Consultas exitosas")) === "71,4 %", "71,4 % exitosas (5 de 7)");
+esperar((await cifra("Consultas exitosas")) === "85,7 %", "85,7 % exitosas (6 de 7: no encontrado cuenta como respuesta de la fuente)");
 esperar(await visible(p.getByText("5 con datos · 1 fallaron · 1 no encontradas")), "con el detalle de las que fallaron y no se encontraron");
 esperar((await cifra("Tiempo ahorrado")) === "15 min", "tiempo ahorrado: 5 × 3 min = 15 min");
 esperar(await visible(p.getByText("Rama Judicial (CPNU)")), "consultas por fuente");
-esperar(await visible(p.getByText("7 consultas · 71,4 % exitosas · 1 fallaron · 2 s en promedio")), "con éxito y tiempo promedio por fuente");
+esperar(await visible(p.getByText("7 consultas · 85,7 % exitosas · 1 fallaron · 2 s en promedio")), "con éxito y tiempo promedio por fuente");
 
 // Gráfica: 30 columnas, leyenda, tooltip con mouse y teclado, tabla
 const columnas = p.getByRole("button", { name: /consultados, .* no encontrados, .* no consultados/ });
