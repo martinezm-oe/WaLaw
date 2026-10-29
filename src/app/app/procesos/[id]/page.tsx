@@ -26,6 +26,8 @@ import {
   eliminarProceso,
   guardarDatosProceso,
 } from "../acciones";
+import { CompartirCliente } from "@/components/app/compartir-cliente";
+import { mensajeParaCliente } from "@/lib/compartir";
 import { BotonConfirmar, BotonConsultar, BotonEnviar, InterruptorFuente, MarcarLeidos } from "./cliente";
 import { DocumentosActuacion } from "./documentos";
 
@@ -120,12 +122,17 @@ export default async function ProcesoPage({
             <span>Consultado {fechaHora(p.ultima_consulta)}</span>
           </div>
         </div>
-        {activa && (
-          <form action={consultarAhora}>
-            <input type="hidden" name="id" value={p.id} />
-            <BotonConsultar />
-          </form>
-        )}
+        <div className="flex flex-col gap-2 sm:items-end">
+          {activa && (
+            <form action={consultarAhora}>
+              <input type="hidden" name="id" value={p.id} />
+              <BotonConsultar />
+            </form>
+          )}
+          {p.estado_consulta !== "pendiente" && p.estado_consulta !== "no_encontrado" && (
+            <CompartirCliente mensaje={mensajeParaCliente(p, lista, p.ultima_consulta)} />
+          )}
+        </div>
       </div>
 
       {limite && p.archivado && (
