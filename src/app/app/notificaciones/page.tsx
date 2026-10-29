@@ -229,6 +229,12 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                         {a.actuacion!.anotacion && <p className="truncate text-sm text-muted-foreground">{a.actuacion!.anotacion}</p>}
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           Actuación del {fechaCorta(a.actuacion!.fecha)}
+                          {a.proceso!.alias || a.proceso!.despacho ? (
+                            <>
+                              {" · "}
+                              <span className="tabular-nums">{radicadoLegible(a.proceso!.radicado)}</span>
+                            </>
+                          ) : null}
                           {g.dia === "Anteriores" && ` · aviso del ${fechaCorta(a.creada_en)}`}
                         </p>
                       </div>
@@ -259,7 +265,9 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                     </p>
                     <p className="text-sm">{r.actuacion}</p>
                     {r.anotacion && <p className="truncate text-sm text-muted-foreground">{r.anotacion}</p>}
-                    <p className="mt-0.5 text-xs text-muted-foreground">Actuación del {fechaCorta(r.fecha)}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Actuación del {fechaCorta(r.fecha)} · <span className="tabular-nums">{radicadoLegible(r.proceso.radicado)}</span>
+                    </p>
                   </div>
                 </Link>
               </li>

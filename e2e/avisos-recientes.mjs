@@ -84,7 +84,7 @@ esperar(await seccion.getByRole("heading", { name: "Mientras tanto: lo más reci
 const items = seccion.locator("li");
 esperar((await items.count()) === 8, `máximo 8 actuaciones (${await items.count()})`);
 const textos = await items.allInnerTexts();
-esperar(textos[0].includes("Fijación Banco 0") && textos[0].includes("Ejecutivo Banco Sur"), "la primera es la más reciente, con el alias del proceso");
+esperar(textos[0].includes("Fijación Banco 0") && textos[0].includes("Ejecutivo Banco Sur") && textos[0].includes("11001-31-03-001-2020-00123-00"), "la primera es la más reciente, con alias y radicado");
 esperar(textos[7].includes("Auto Pertenencia 1"), "ordenadas por fecha del juzgado");
 esperar(!textos.some((x) => x.includes("archivado")), "no muestra procesos archivados");
 esperar(!textos.some((x) => x.includes("ajena")), "no muestra actuaciones de otro bufete");
