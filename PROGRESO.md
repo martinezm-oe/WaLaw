@@ -1,5 +1,5 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-28 16:18 COT — quedaron hechas las P1 #8 (documentos de las actuaciones), #9 (bienvenida y "¿Te llamamos?") y #10 (simulador de precios): todo el P0 y el P1 está listo; siguiente: repaso de la demo (docs/demo.md).
+> Última sesión automática: 2026-10-28 20:20 COT — repaso de la demo en celular: el proceso abre arriba tras registrarlo, atajos a Partes/Notas, partes en el encabezado y % de consultas corregido; además se comprobó que la Rama responde desde Vercel.
 
 > Última actualización: 2026-10-28 16:18 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
@@ -12,7 +12,7 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
    2. *New project* → nombre `walaw`, región **São Paulo (sa-east-1)**, inventa una contraseña de base de datos y guárdala.
    3. Cuando termine de crear: *Project Settings → API*. Copia **Project URL**, **anon public** y **service_role**.
    4. Pégalas en Vercel (paso 2.4), no en el chat ni en GitHub.
-2. **Conectar el repo a Vercel** — ✅ HECHO (26-oct): producción = `develop`, Next.js, desplegado OK. La prueba 2.5 dio 502 porque la Rama Judicial estaba caída para todos (confirmado con la sonda). **Solo falta repetir la prueba 2.5 más tarde** y ver `"ok":true`.
+2. **Conectar el repo a Vercel** — ✅ HECHO (26-oct). ✅ **Prueba 2.5 confirmada (28-oct, 8 p. m.)**: desde Vercel la Rama Judicial respondió `"ok": true`. Ojo: a veces el primer intento tarda; si en la demo un proceso queda "No consultado", dale "Consultar ahora" otra vez.
    1. Entra a https://vercel.com → *Sign in with GitHub*.
    2. *Add New → Project* → elige `WaLaw` → *Import* (no cambies nada) → *Deploy*.
    3. *Settings → Git → Production Branch*: escribe `develop` y guarda (así la URL pública muestra la última versión mientras construimos; `main` queda para versiones finales).
@@ -93,5 +93,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Documentos de las actuaciones (P1 #8) | hecha (28-oct) | `feature/documentos-actuaciones` | Detalle del proceso → en cada actuación con documentos, **Ver documentos**: Walaw pide la lista a la CPNU en ese momento y muestra nombre, tipo y fecha con **Descargar** (PDF oficial de la Rama, sin copias). Endpoints verificados con una sonda en GitHub (`sonda-documentos.yml`). Si la Rama falla: mensaje e "Intentar de nuevo"; con la prueba vencida no consulta. `npm run e2e:documentos` (28 pruebas) + 4 unitarias. Ver `docs/fuentes/cpnu.md`. |
 | Bienvenida guiada y "¿Te llamamos?" (P1 #9) | hecha (28-oct) | `feature/bienvenida-guiada` | La primera vez que alguien entra: **recorrido de 5 pasos** que resalta Procesos, Avisos, Reportes y Ayuda en el menú (computador y celular; teclado, Esc para saltar; sale una sola vez y se repite desde Ayuda). Ayuda → **¿Te llamamos?** (celular, horario, motivo) → aparece en el **Panel del dueño** con "Marcar atendida" y correo a `CORREO_AVISOS_WALAW` si hay Resend. Migración `…011` (`usuarios.bienvenida_vista_en`, tabla `solicitudes_llamada` con RLS, máx. 3 al día). `npm run e2e:bienvenida` (35 pruebas) + 10 SQL. |
 | Simulador de precios (P1 #10) | hecha (28-oct) | `feature/simulador-precios` | `/planes` → **Calcula cuánto pagarías**: procesos (con atajos 50/150/400/1.000) y personas → plan que le sirve, valor mensual o anual, ahorro anual, costo por proceso y horas al mes que tomaría revisarlos a mano; resalta la tarjeta del plan; +2.000 → "Hablemos". Usa los precios de `src/lib/planes.ts` (pendiente 8). `npm run e2e:simulador` (18 pruebas) + 5 unitarias. Frecuencia por proceso no se hizo (opcional). |
-| Repaso de la demo (29-oct) | en curso (2026-10-28 19:40 COT) | `feature/repaso-demo` | Sesión automática recorriendo docs/demo.md como abogado. |
+| Repaso de la demo (28-oct noche) | hecha | `feature/repaso-demo` | Recorrido de docs/demo.md en celular y computador. 4 arreglos (ver `docs/qa.md`, sección "Repaso de la demo"): abrir arriba tras registrar, atajos Datos/Partes/Fuentes/Notas en el celular, "demandante contra demandado" en el encabezado, % de consultas exitosas. Las 28 suites en verde. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |
