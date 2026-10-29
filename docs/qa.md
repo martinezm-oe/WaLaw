@@ -83,3 +83,15 @@ consola ni desbordes. Las 30 suites en verde antes y después.
 
 Pruebas: 3 verificaciones nuevas en `npm run e2e:procesos` (partes en celular y computador, nada inventado para un
 radicado no encontrado) + 5 unitarias (`tests/formato.test.ts`).
+
+## Revisión de seguridad del código nuevo — 29-oct-2026 (sesión de mejoras)
+Se revisó lo agregado el 28 y 29 de octubre (pegar radicados e informe, documentos de actuaciones, monitor de
+consultas, fuentes por proceso, bienvenida y "¿Te llamamos?", revisión de la tarde, acciones del dueño):
+- Todas las rutas y acciones exigen sesión; las de datos usan la sesión del usuario (RLS del bufete).
+- Tablas nuevas (`proceso_fuentes`, `solicitudes_llamada`) con RLS, permisos por columna y límite anti-spam.
+- `consultas_por_dia` es SECURITY INVOKER (cuenta solo lo del bufete); las funciones del robot solo para el servidor.
+- El robot de fuentes adicionales y los documentos no consultan bufetes con la prueba o suscripción vencida.
+- Acciones del Panel del dueño (incluida "Marcar atendida") vuelven a comprobar `CORREOS_DUENOS`.
+- El cierre anticipado de las 7:40 a. m. sigue funcionando tras separar la ruta del robot (`e2e/robot-tarde.mjs`).
+Sin hallazgos.
+
