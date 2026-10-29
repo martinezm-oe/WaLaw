@@ -19,7 +19,6 @@ const rest = async (ruta, init = {}) => {
   return t ? JSON.parse(t) : null;
 };
 let fallas = 0;
-const visible = (loc, timeout = 10_000) => loc.waitFor({ timeout }).then(() => true, () => false);
 const esperar = (cond, msg) => {
   console.log(cond ? "  ok " : "  FALLÓ", msg);
   if (!cond) fallas++;
