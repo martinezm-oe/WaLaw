@@ -225,7 +225,12 @@ export default async function InicioPage() {
           </CardHeader>
           <CardContent>
             {recientes.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aún no hay cambios detectados. El robot revisa cada madrugada y cada tarde.</p>
+              <p className="text-sm text-muted-foreground">
+                Aún no hay cambios detectados. El robot revisa cada madrugada y cada tarde.{" "}
+                <Link href="/app/notificaciones" className="font-medium text-foreground underline underline-offset-4">
+                  Ver lo más reciente en tus procesos
+                </Link>
+              </p>
             ) : (
               <ul className="grid gap-3 [&>*]:min-w-0">
                 {recientes.map((p) => (

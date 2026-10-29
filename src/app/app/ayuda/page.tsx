@@ -152,8 +152,8 @@ const TEMAS: Tema[] = [
         p: "¿Puedo dejar de recibir el correo diario?",
         r: (
           <>
-            Sí, en <Link href="/app/ajustes">Ajustes</Link> desmarca “Recibir correo diario”. Los avisos seguirán apareciendo en
-            la app.
+            Sí, en <Link href="/app/ajustes">Ajustes</Link> desmarca “Recibir correos de Walaw” (deja de llegar el correo diario y el resumen de los
+            lunes). Los avisos seguirán apareciendo en la app.
           </>
         ),
       },

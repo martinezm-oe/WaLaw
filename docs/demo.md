@@ -26,7 +26,8 @@
    Ojo: ese portal es lento en horas de oficina; actívalo en uno o dos procesos **antes** de la demo
    (o la noche anterior: el robot lo revisa de madrugada). No todos los despachos nombran sus documentos con el radicado.
 4. **Notificación** (1 min): muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
-   que llega antes de las 8:00 a. m. con solo lo nuevo).
+   que llega antes de las 8:00 a. m. con solo lo nuevo). Si el bufete es nuevo y aún no hay avisos, Avisos muestra
+   "Mientras tanto: lo más reciente en tus procesos": explica que desde mañana ahí aparecerá solo lo nuevo.
 5. **Tablero** (1 min): cifras, gráfica semanal, procesos por abogado. Toca **Tu semana**: cambios recibidos,
    consultas y tiempo ganado en los últimos 7 días (lo mismo llega por correo los lunes).
    Luego **Consultas** (menú, solo admin): cuántos procesos se consultaron hoy, % de éxito y horas ahorradas.

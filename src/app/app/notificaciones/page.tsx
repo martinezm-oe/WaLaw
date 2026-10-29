@@ -27,6 +27,16 @@ const SELECT_AVISO =
   "id, leida, creada_en, proceso:procesos(id, alias, radicado, despacho), actuacion:actuaciones(fecha, actuacion, anotacion)";
 const MAX_AVISOS = 200;
 
+type Reciente = {
+  id: string;
+  fecha: string;
+  actuacion: string;
+  anotacion: string | null;
+  proceso: { id: string; alias: string | null; radicado: string; despacho: string | null };
+};
+const SELECT_RECIENTE = "id, fecha, actuacion, anotacion, proceso:procesos!inner(id, alias, radicado, despacho, responsable_id, archivado)";
+const MAX_RECIENTES = 8;
+
 /** Hoy / Ayer / Anteriores, en hora de Bogotá */
 function grupoDe(iso: string, ahora = new Date()) {
   const k = (x: Date) => x.toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
@@ -95,6 +105,32 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
     if (grupos.at(-1)?.dia !== dia) grupos.push({ dia, items: [] });
     grupos.at(-1)!.items.push(a);
   }
+  // Sin ningún aviso todavía (bufete recién creado): mostrar lo más reciente que registraron los juzgados en
+  // sus procesos, para que la pantalla no quede vacía. Son datos reales de la fuente, marcados como "no es aviso".
+  let recientes: Reciente[] = [];
+  let recientesDelBufete = false;
+  if (avisos.length === 0 && !q && !soloSinLeer) {
+    const consulta = (soloMios: boolean) => {
+      let c = supabase
+        .from("actuaciones")
+        .select(SELECT_RECIENTE)
+        .eq("proceso.archivado", false)
+        .not("fecha", "is", null)
+        .order("fecha", { ascending: false })
+        .order("creada_en", { ascending: false })
+        .limit(MAX_RECIENTES);
+      if (soloMios) c = c.eq("proceso.responsable_id", perfil.id);
+      return c;
+    };
+    const { data: mias } = await consulta(true);
+    recientes = (mias ?? []) as unknown as Reciente[];
+    if (recientes.length === 0) {
+      const { data: bufete } = await consulta(false);
+      recientes = (bufete ?? []) as unknown as Reciente[];
+      recientesDelBufete = recientes.length > 0;
+    }
+  }
+
   const conQ = (href: string) => (q ? `${href}${href.includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}` : href);
 
   return (
@@ -161,8 +197,13 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
           <p className="mt-1 text-sm text-muted-foreground">
             {q
               ? "Prueba con otra palabra, parte del radicado o el nombre de una parte."
-              : "Cuando el robot detecte una actuación nueva en tus procesos, aparecerá aquí y te llegará por correo antes de las 8:00 a. m."}
+              : "Cuando el robot detecte una actuación nueva en tus procesos, aparecerá aquí y te llegará por correo antes de las 8:00\u00a0a.\u00a0m."}
           </p>
+          {recientes.length > 0 && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              Lo que ya tenían tus procesos al registrarlos no genera avisos: solo lo nuevo desde entonces.
+            </p>
+          )}
         </div>
       ) : (
         <div className="grid gap-6 [&>*]:min-w-0">
@@ -188,6 +229,12 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                         {a.actuacion!.anotacion && <p className="truncate text-sm text-muted-foreground">{a.actuacion!.anotacion}</p>}
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           Actuación del {fechaCorta(a.actuacion!.fecha)}
+                          {a.proceso!.alias || a.proceso!.despacho ? (
+                            <>
+                              {" · "}
+                              <span className="tabular-nums">{radicadoLegible(a.proceso!.radicado)}</span>
+                            </>
+                          ) : null}
                           {g.dia === "Anteriores" && ` · aviso del ${fechaCorta(a.creada_en)}`}
                         </p>
                       </div>
@@ -198,6 +245,35 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
             </section>
           ))}
         </div>
+      )}
+
+      {recientes.length > 0 && (
+        <section className="mt-6 min-w-0" aria-labelledby="recientes">
+          <h2 id="recientes" className="font-semibold">
+            Mientras tanto: lo más reciente en {recientesDelBufete ? "los procesos del bufete" : "tus procesos"}
+          </h2>
+          <p className="mb-2 text-sm text-muted-foreground">
+            Últimas actuaciones registradas por los juzgados, según la fuente. No son avisos nuevos.
+          </p>
+          <ul className="divide-y rounded-lg border">
+            {recientes.map((r) => (
+              <li key={r.id}>
+                <Link href={`/app/procesos/${r.proceso.id}`} className="flex gap-3 p-3 transition-colors hover:bg-accent">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {r.proceso.alias || titulo(r.proceso.despacho) || radicadoLegible(r.proceso.radicado)}
+                    </p>
+                    <p className="text-sm">{r.actuacion}</p>
+                    {r.anotacion && <p className="truncate text-sm text-muted-foreground">{r.anotacion}</p>}
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Actuación del {fechaCorta(r.fecha)} · <span className="tabular-nums">{radicadoLegible(r.proceso.radicado)}</span>
+                    </p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );
