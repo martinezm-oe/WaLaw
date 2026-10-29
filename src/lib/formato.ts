@@ -21,6 +21,19 @@ export function fechaHora(iso: string | null | undefined) {
   });
 }
 
+/** "26 oct 2026, 3:06 p. m." — para documentos que se guardan (informe, PDF) */
+export function fechaHoraConAnio(iso: string | null | undefined) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("es-CO", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: ZONA,
+  });
+}
+
 /** "hace 3 días", "hoy", "ayer" — para fechas sin hora */
 export function haceCuanto(iso: string | null | undefined, ahora = new Date()) {
   if (!iso) return "—";

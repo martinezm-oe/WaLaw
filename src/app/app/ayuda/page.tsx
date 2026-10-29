@@ -137,6 +137,10 @@ const TEMAS: Tema[] = [
         p: "¿Puedo dejar notas en un proceso?",
         r: "Sí. En el detalle de cada proceso hay notas internas: solo las ve tu equipo, nunca se publican.",
       },
+      {
+        p: "¿Cómo le cuento al cliente cómo va su proceso?",
+        r: "En el detalle del proceso: “Compartir con el cliente” arma un mensaje con las partes, el radicado, el despacho y las 3 últimas actuaciones, que puedes editar y enviar por WhatsApp o copiar. “Informe (imprimir o PDF)” genera un documento con todos los datos y actuaciones para imprimir o guardar en PDF. Ninguno de los dos incluye el nombre interno ni las notas del bufete (en el informe puedes incluirlos si lo necesitas).",
+      },
     ],
   },
   {
