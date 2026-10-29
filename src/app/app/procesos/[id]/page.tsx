@@ -240,7 +240,10 @@ export default async function ProcesoPage({
                             )}
                             {termino && (
                               <p className="mt-1 text-xs font-medium text-amber-800 dark:text-amber-300">
-                                Término: {fechaCorta(a.fecha_inicio_termino)} → {fechaCorta(a.fecha_fin_termino)}
+                                Término: {fechaCorta(a.fecha_inicio_termino)} → {fechaCorta(a.fecha_fin_termino)} ·{" "}
+                                <a href={`/app/terminos/calendario?actuacion=${a.id}`} download className="underline underline-offset-2">
+                                  Agregar al calendario
+                                </a>
                               </p>
                             )}
                           </div>
