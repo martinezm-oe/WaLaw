@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-29 04:10 COT — repaso de la demo: Avisos ya no sale vacío en un bufete nuevo (muestra lo más reciente de sus procesos), radicado visible en cada aviso y Ajustes aclara que la casilla de correos incluye el resumen de los lunes.
+> Última sesión automática: 2026-10-29 08:25 COT — repaso de la demo: la lista de Procesos y Avisos muestran quién demanda a quién (antes solo radicado y juzgado). 30 suites en verde.
 
-> Última actualización: 2026-10-29 04:10 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
+> Última actualización: 2026-10-29 08:25 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
 ## PENDIENTES DE OSCAR
 
@@ -96,5 +96,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Repaso de la demo (28-oct noche) | hecha | `feature/repaso-demo` | Recorrido de docs/demo.md en celular y computador. 4 arreglos (ver `docs/qa.md`, sección "Repaso de la demo"): abrir arriba tras registrar, atajos Datos/Partes/Fuentes/Notas en el celular, "demandante contra demandado" en el encabezado, % de consultas exitosas. Las 28 suites en verde. |
 | Repaso de la demo (29-oct madrugada) | hecha | `feature/consultas-con-tope` | Rama lenta: tope de tiempo en todas las consultas (robot 52 s por eslabón, registrar / consultar ahora 42 s, lote 50 s, documentos 40 s). Antes, con la Rama lenta, Vercel podía cortar un eslabón y el robot se detenía ese día. `npm run e2e:lenta` (16 pruebas) + 4 unitarias. 29 suites en verde. Ver `docs/qa.md`. |
 | Repaso de la demo (29-oct mañana) | hecha | `feature/avisos-actividad-reciente` | Avisos vacío en bufete nuevo → "Mientras tanto: lo más reciente en tus procesos" (8 últimas actuaciones según la fuente, aclarando que no son avisos; enlace desde Inicio); radicado junto a cada aviso; Ajustes: "Recibir correos de Walaw" incluye el resumen de los lunes. `npm run e2e:avisos-recientes` (15 pruebas). 30 suites en verde. Ver `docs/qa.md`. |
-| Repaso de la demo (29-oct 7:45 a. m.) | en curso (29-oct 07:45 COT) | `feature/repaso-demo-29-manana` | Recorrido de docs/demo.md como abogado. |
+| Repaso de la demo (29-oct 7:45 a. m.) | hecha | `feature/repaso-demo-29-manana` | Procesos y Avisos muestran "DEMANDANTE contra DEMANDADO" (en celular y computador); radicado sin partirse en Avisos. +3 e2e en `npm run e2e:procesos` + 5 unitarias. 30 suites en verde. Ver `docs/qa.md`. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |

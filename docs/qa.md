@@ -71,3 +71,15 @@ semana, consultas, reportes, equipo, ajustes, planes) en celular (390 px) y comp
 
 Prueba nueva: `npm run e2e:avisos-recientes` (15 verificaciones: orden, máximo 8, sin archivados, sin datos de otro bufete,
 respaldo con los procesos del bufete, desaparece cuando hay avisos). 30 suites en verde.
+
+## Repaso de la demo — 29-oct-2026 (7:45 a. m., sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva en celular (390 px) y computador (1280 px), con capturas. Sin errores en la
+consola ni desbordes. Las 30 suites en verde antes y después.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | La lista de **Procesos** y **Avisos** solo mostraban radicado y despacho: sin alias, un abogado no reconoce cuál es cuál (los reconoce por las partes) | Bajo el radicado aparece "DEMANDANTE contra DEMANDADO" (y "y N más"), en una línea, en celular y computador, y en cada aviso |
+| 2 | En Avisos (celular) el radicado se partía en dos renglones | El radicado no se parte |
+
+Pruebas: 3 verificaciones nuevas en `npm run e2e:procesos` (partes en celular y computador, nada inventado para un
+radicado no encontrado) + 5 unitarias (`tests/formato.test.ts`).
