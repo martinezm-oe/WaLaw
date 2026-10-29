@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-29 08:25 COT — repaso de la demo: la lista de Procesos y Avisos muestran quién demanda a quién (antes solo radicado y juzgado). 31 suites en verde (incluye los términos publicados de otra sesión).
+> Última sesión automática: 2026-10-29 12:30 COT — repaso de la demo: en computador la lista de Procesos ya muestra demandante y demandado completos, y Consultas cuenta bien los radicados que la Rama no encuentra. 32 suites en verde.
 
-> Última actualización: 2026-10-29 08:25 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
+> Última actualización: 2026-10-29 12:30 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
 ## PENDIENTES DE OSCAR
 
@@ -99,5 +99,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Repaso de la demo (29-oct 7:45 a. m.) | hecha | `feature/repaso-demo-29-manana` | Procesos y Avisos muestran "DEMANDANTE contra DEMANDADO" (en celular y computador); radicado sin partirse en Avisos. +3 e2e en `npm run e2e:procesos` + 5 unitarias. 30 suites en verde. Ver `docs/qa.md`. |
 | Términos publicados en Inicio y en el correo | hecha (29-oct) | `feature/terminos-en-curso`, `feature/correo-terminos`, `feature/terminos-calendario` | Tarjeta **Términos publicados**: los términos que el despacho publicó en la CPNU (inicia/finaliza) y aún no vencen, ordenados por vencimiento; resalta ≤2 días. El correo de la mañana recuerda los que vencen hoy o mañana y se pueden **agregar al calendario** (.ics, todos desde Inicio o uno desde el detalle). Walaw no calcula términos. `npm run e2e:terminos` (18 pruebas) + 4 unitarias. |
 | Compartir con el cliente | hecha (29-oct) | `feature/compartir-cliente` | Detalle del proceso → **Compartir con el cliente**: mensaje editable con partes, radicado, despacho y 3 últimas actuaciones → **Enviar por WhatsApp** o **Copiar**. Sin alias ni notas internas. `npm run e2e:compartir` (8 pruebas) + 4 unitarias. |
-| Repaso de la demo (29-oct 11:40 a. m.) | en curso (29-oct 11:40 COT) | `feature/repaso-demo-29-mediodia` | Sesión automática repasando docs/demo.md. |
+| Repaso de la demo (29-oct mediodía) | hecha | `feature/repaso-demo-29-mediodia` | Procesos en computador: partes en 2 renglones (antes se cortaba el demandado), despacho bajo las partes entre 1024 y 1279 px, búsqueda a todo el ancho; Consultas: un radicado no encontrado consultado hoy ya no sale como "sin consultar". +3 verificaciones e2e. 32 suites en verde. Ver `docs/qa.md`. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |
