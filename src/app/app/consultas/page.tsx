@@ -45,10 +45,12 @@ export default async function ConsultasPage() {
   const desde = new Date(Date.parse(`${hoy}T00:00:00-05:00`) - (DIAS - 1) * 86_400_000);
 
   const activos = () => supabase.from("procesos").select("id", { count: "exact", head: true }).eq("archivado", false);
-  const [{ data: filas, error }, { count: totalActivos }, { count: alDiaHoy }, { count: noConsultados }, { data: ultima }] = await Promise.all([
+  const [{ data: filas, error }, { count: totalActivos }, { count: alDiaHoy }, { count: noEncontradosHoy }, { count: noConsultados }, { data: ultima }] = await Promise.all([
     supabase.rpc("consultas_por_dia", { p_desde: desde.toISOString() }),
     activos(),
-    activos().eq("estado_consulta", "ok").gte("ultima_consulta", inicioHoy.toISOString()),
+    // Consultado hoy = la fuente respondió hoy (con datos o diciendo que no lo encuentra)
+    activos().in("estado_consulta", ["ok", "no_encontrado"]).gte("ultima_consulta", inicioHoy.toISOString()),
+    activos().eq("estado_consulta", "no_encontrado").gte("ultima_consulta", inicioHoy.toISOString()),
     activos().eq("estado_consulta", "error"),
     supabase.from("procesos").select("ultima_consulta").eq("archivado", false).not("ultima_consulta", "is", null).order("ultima_consulta", { ascending: false }).limit(1),
   ]);
@@ -81,6 +83,11 @@ export default async function ConsultasPage() {
             <div>
               <p className="text-sm text-muted-foreground">Consultados hoy</p>
               <p className="text-2xl font-semibold tabular-nums">{(alDiaHoy ?? 0).toLocaleString("es-CO")}</p>
+              {(noEncontradosHoy ?? 0) > 0 && (
+                <p className="text-xs text-muted-foreground" data-prueba="no-encontrados-hoy">
+                  {noEncontradosHoy === 1 ? "1 no aparece en la fuente" : `${(noEncontradosHoy ?? 0).toLocaleString("es-CO")} no aparecen en la fuente`}
+                </p>
+              )}
             </div>
           </li>
           <li className="rounded-xl border bg-card shadow-xs">

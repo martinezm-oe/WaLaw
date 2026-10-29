@@ -124,6 +124,11 @@ esperar(
   (await desk.locator("table [data-prueba=partes-lista]").first().innerText()).includes(" contra "),
   "la lista muestra quién demanda a quién (computador)"
 );
+{
+  // En computador las partes tienen espacio (antes la columna medía lo que el radicado y se leía solo el demandante)
+  const ancho = await desk.locator("table [data-prueba=partes-lista]").first().evaluate((e) => e.getBoundingClientRect().width);
+  esperar(ancho >= 220, `las partes se leen en computador (ancho ${Math.round(ancho)} px)`);
+}
 await desk.screenshot({ path: path.join(CAPTURAS, "procesos-desktop.png") });
 
 await navegador.close();

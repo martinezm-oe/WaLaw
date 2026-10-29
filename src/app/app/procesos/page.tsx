@@ -120,8 +120,8 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
         </Link>
       )}
 
-      <form className="mb-4 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]" role="search">
-        <div className="relative">
+      <form className="mb-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-[1fr_auto_auto_auto_auto]" role="search">
+        <div className="relative sm:col-span-2 xl:col-span-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
@@ -249,7 +249,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                       <span className="sr-only">Seleccionar</span>
                     </th>
                     <th className="px-3 py-2 font-medium">Proceso</th>
-                    <th className="px-3 py-2 font-medium">Despacho</th>
+                    <th className="hidden px-3 py-2 font-medium xl:table-cell">Despacho</th>
                     <th className="px-3 py-2 font-medium">Responsable</th>
                     <th className="px-3 py-2 font-medium">Última actuación</th>
                     <th className="px-3 py-2 font-medium">Estado</th>
@@ -267,18 +267,22 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                           aria-label={`Seleccionar ${p.alias || radicadoLegible(p.radicado)}`}
                         />
                       </td>
-                      <td className="px-3 py-2">
-                        <Link href={`/app/procesos/${p.id}`} className="font-medium hover:underline">
+                      <td className="min-w-64 px-3 py-2">
+                        <Link href={`/app/procesos/${p.id}`} className="font-medium whitespace-nowrap hover:underline">
                           {p.alias ?? radicadoLegible(p.radicado)}
                         </Link>
                         {p.alias && <p className="font-mono text-xs text-muted-foreground">{radicadoLegible(p.radicado)}</p>}
                         {resumenPartes(p.partes) && (
-                          <p className="line-clamp-1 max-w-sm text-xs break-words text-muted-foreground" data-prueba="partes-lista" title={resumenPartes(p.partes)}>
+                          <p className="line-clamp-2 max-w-sm text-xs break-words text-muted-foreground" data-prueba="partes-lista" title={resumenPartes(p.partes)}>
                             {resumenPartes(p.partes)}
                           </p>
                         )}
+                        {/* En pantallas medianas el despacho va aquí (sin su columna) para que las partes tengan espacio */}
+                        {p.despacho && <p className="line-clamp-1 max-w-sm text-xs text-muted-foreground xl:hidden">{titulo(p.despacho)}</p>}
                       </td>
-                      <td className="max-w-xs truncate px-3 py-2 text-muted-foreground">{titulo(p.despacho) || "—"}</td>
+                      <td className="hidden max-w-xs px-3 py-2 text-muted-foreground xl:table-cell">
+                        <span className="line-clamp-2">{titulo(p.despacho) || "—"}</span>
+                      </td>
                       <td className="px-3 py-2 whitespace-nowrap">{p.responsable?.nombre ?? <span className="text-muted-foreground">—</span>}</td>
                       <td className="px-3 py-2 whitespace-nowrap">{haceCuanto(p.fecha_ultima_actuacion)}</td>
                       <td className="px-3 py-2">

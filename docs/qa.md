@@ -95,3 +95,16 @@ consultas, fuentes por proceso, bienvenida y "¿Te llamamos?", revisión de la t
 - El cierre anticipado de las 7:40 a. m. sigue funcionando tras separar la ruta del robot (`e2e/robot-tarde.mjs`).
 Sin hallazgos.
 
+
+## Repaso de la demo — 29-oct-2026 (mediodía, sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva (registro, recorrido, registrar, compartir, documentos, pegar radicados,
+procesos, ¿cuáles me faltan?, avisos, inicio, semana, consultas, reportes, equipo, ajustes, ayuda, planes) en celular
+(390 px) y computador (1024, 1280 y 1440 px). Sin errores en la consola ni desbordes. 32 suites en verde antes y después.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | En computador, la lista de **Procesos** cortaba las partes a ~200 px: se leía "DEMANDANTE contra…" sin el demandado | Las partes ocupan hasta 2 renglones con espacio suficiente; entre 1024 y 1279 px el despacho pasa debajo de las partes (sin columna propia) para que nada se aplaste |
+| 2 | A 1024 px la caja de búsqueda de Procesos quedaba de ~50 px (no se veía lo que se escribía) | Búsqueda a todo el ancho y filtros en dos columnas hasta 1280 px |
+| 3 | **Consultas → Revisión de hoy**: un radicado que la Rama no encuentra, consultado hoy, salía como "Sin consultar todavía hoy" (contradecía la gráfica) | Cuenta como consultado hoy y se aclara "N no aparece(n) en la fuente" |
+
+Pruebas: +1 verificación en `npm run e2e:procesos` (ancho de las partes en computador) y +2 en `npm run e2e:consultas`.
