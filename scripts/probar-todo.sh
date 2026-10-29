@@ -25,6 +25,7 @@ correr "Revisión de la tarde"  node e2e/revision-tarde.mjs
 correr "Rama lenta (tope 60 s)" node e2e/rama-lenta.mjs
 correr "Avisos y correo"       node e2e/notificaciones.mjs
 correr "Buscador de avisos"    node e2e/avisos-buscar.mjs
+correr "Avisos: lo más reciente" node e2e/avisos-recientes.mjs
 correr "Resumen semanal"       node e2e/resumen.mjs
 correr "Tu semana (en la app)" node e2e/semana.mjs
 correr "Tablero"               node e2e/dashboard.mjs
