@@ -108,3 +108,18 @@ procesos, ¿cuáles me faltan?, avisos, inicio, semana, consultas, reportes, equ
 | 3 | **Consultas → Revisión de hoy**: un radicado que la Rama no encuentra, consultado hoy, salía como "Sin consultar todavía hoy" (contradecía la gráfica) | Cuenta como consultado hoy y se aclara "N no aparece(n) en la fuente" |
 
 Pruebas: +1 verificación en `npm run e2e:procesos` (ancho de las partes en computador) y +2 en `npm run e2e:consultas`.
+
+## Repaso de la demo — 29-oct-2026 (tarde, sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva en celular (390 px) y computador (1280 px), con foco en lo agregado hoy
+(informe PDF, compartir con el cliente, notificaciones, términos). PDF real del informe revisado página por página.
+Sin errores en la consola ni desbordes. 34 suites en verde.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | Si la Rama no respondió en la última revisión, el **informe** decía "Revisado …" y "revisada por Walaw: …" como si estuviera al día, y el **mensaje al cliente** decía "revisada el …" | El informe muestra arriba "Atención: … las actuaciones pueden no estar al día" (también impreso), la fila pasa a "Último intento" y el pie ya no dice "revisada". El mensaje al cliente dice solo "Según la Consulta de Procesos". Igual para "no encontrado" y "pendiente" |
+| 2 | Fechas del informe sin año ("29 de oct, 4:06 p. m."): es un documento que se guarda | Fechas con año en revisión, pie y notas |
+| 3 | En el celular, la lista de **Procesos** cortaba el despacho ("Juzgado 001 Civil del Circuito …"): no se sabía la ciudad | Despacho y partes en hasta 2 renglones |
+| 4 | Ayuda y guía de la demo no mencionaban Compartir, Informe ni Términos | Nueva pregunta en Ayuda; `docs/demo.md` actualizado |
+
+Pruebas: +7 verificaciones en `npm run e2e:informe`, +1 en `npm run e2e:procesos`, +4 unitarias (`tests/compartir.test.ts`).
+Nota: las unitarias fallaron una vez dentro de `probar-todo.sh` y pasaron 4 veces seguidas después; no se reprodujo.
