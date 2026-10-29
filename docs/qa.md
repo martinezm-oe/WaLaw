@@ -58,3 +58,16 @@ vio que desde Vercel el primer intento a veces tarda más de 60 s).
 
 Prueba nueva: `npm run e2e:lenta` (16 verificaciones) + 4 unitarias en `tests/cpnu.test.ts`. 29 suites en verde.
 
+
+## Repaso de la demo — 29-oct-2026 (mañana, sesión automática)
+Recorrido completo de `docs/demo.md` como abogada nueva (registro, recorrido, registrar, pegar radicados, avisos, tablero,
+semana, consultas, reportes, equipo, ajustes, planes) en celular (390 px) y computador (1280 px). Sin errores en la consola.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | En la demo, **Avisos** sale vacío: un bufete recién creado no tiene avisos (lo que ya tenían los procesos al registrarlos no genera avisos) y el paso 4 del guion no muestra nada | Si no hay ningún aviso, Avisos muestra **"Mientras tanto: lo más reciente en tus procesos"** (las 8 últimas actuaciones según la fuente, aclarando que no son avisos) y explica por qué aún no hay avisos. En Inicio, "Últimos cambios" vacío enlaza ahí |
+| 2 | En Avisos, dos procesos del mismo juzgado sin alias se veían iguales | El radicado aparece junto a la fecha de la actuación |
+| 3 | Ajustes decía "Recibir correo diario", pero esa casilla también apaga el resumen de los lunes | "Recibir correos de Walaw: el correo diario … y el resumen de los lunes" (también en Ayuda) |
+
+Prueba nueva: `npm run e2e:avisos-recientes` (15 verificaciones: orden, máximo 8, sin archivados, sin datos de otro bufete,
+respaldo con los procesos del bufete, desaparece cuando hay avisos). 30 suites en verde.
