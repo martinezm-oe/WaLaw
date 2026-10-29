@@ -99,6 +99,11 @@ esperar(await visible(p.getByText("3 procesos vigilados")), "la lista muestra 3 
 const tarjetas = p.locator("ul.grid > li");
 esperar((await tarjetas.getByText("No encontrado", { exact: true }).count()) === 1, "el radicado inexistente queda 'No encontrado' (sin inventar)");
 esperar((await tarjetas.getByText("Al día", { exact: true }).count()) === 2, "los otros dos quedan Al día");
+esperar(
+  (await tarjetas.locator("[data-prueba=partes-lista]").first().innerText()).includes(" contra "),
+  "la lista muestra quién demanda a quién (celular)"
+);
+esperar((await tarjetas.locator("[data-prueba=partes-lista]").count()) === 2, "sin partes inventadas para el no encontrado");
 await p.screenshot({ path: path.join(CAPTURAS, "procesos-lista.png"), fullPage: true });
 
 // 6. Búsqueda y filtros
@@ -115,6 +120,10 @@ esperar(await visible(p.getByText("1 proceso vigilado")), "filtrar sin responsab
 
 const desk = await (await navegador.newContext({ viewport: { width: 1280, height: 800 }, storageState: await p.context().storageState() })).newPage();
 await desk.goto(`${BASE}/app/procesos`);
+esperar(
+  (await desk.locator("table [data-prueba=partes-lista]").first().innerText()).includes(" contra "),
+  "la lista muestra quién demanda a quién (computador)"
+);
 await desk.screenshot({ path: path.join(CAPTURAS, "procesos-desktop.png") });
 
 await navegador.close();

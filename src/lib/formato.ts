@@ -50,3 +50,27 @@ export function titulo(s: string | null | undefined) {
     .map((p, i) => (i > 0 && menores.has(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)))
     .join(" ");
 }
+
+/** "Demandante/accionante: A | Demandado/indiciado/causante: B" → [{rol: "Demandante", nombre: "A"}, …] */
+export function separarPartes(texto: string | null | undefined) {
+  if (!texto) return [];
+  return texto
+    .split("|")
+    .map((parte) => {
+      const i = parte.indexOf(":");
+      if (i < 0) return { rol: "Parte", nombre: parte.trim() };
+      return { rol: parte.slice(0, i).split("/")[0].trim(), nombre: parte.slice(i + 1).trim() };
+    })
+    .filter((p) => p.nombre);
+}
+
+/** "A contra B" (y "y N más" si hay más partes): para reconocer el proceso en listas sin abrirlo. */
+export function resumenPartes(texto: string | null | undefined) {
+  const partes = separarPartes(texto);
+  if (partes.length === 0) return "";
+  const base = partes
+    .slice(0, 2)
+    .map((p) => p.nombre)
+    .join(" contra ");
+  return partes.length > 2 ? `${base} y ${partes.length - 2} más` : base;
+}
