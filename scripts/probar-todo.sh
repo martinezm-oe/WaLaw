@@ -31,6 +31,7 @@ correr "Tu semana (en la app)" node e2e/semana.mjs
 correr "Tablero"               node e2e/dashboard.mjs
 correr "Reportes"              node e2e/reportes.mjs
 correr "Monitor de consultas"  node e2e/consultas.mjs
+correr "Términos publicados"   node e2e/terminos.mjs
 correr "Prueba vencida"        node e2e/suscripcion.mjs
 correr "Bufete grande (+1000)" node e2e/volumen.mjs
 correr "Panel del dueño"       node e2e/dueno.mjs
