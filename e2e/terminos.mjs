@@ -60,6 +60,7 @@ await rest("actuaciones", {
     act(activo.id, "Traslado ya vencido", dia(-6), dia(-1), 2),
     act(activo.id, "Fijación en estado", dia(0), dia(0), 3),
     act(archivado.id, "Término de proceso archivado", dia(-1), dia(5), 4),
+    act(activo.id, "Traslado de excepciones", dia(-4), dia(1), 5),
   ]),
 });
 
@@ -79,6 +80,24 @@ esperar(!(await tarjeta.getByText("Traslado ya vencido").isVisible()), "no muest
 esperar(!(await tarjeta.getByText("Fijación en estado").isVisible()), "no muestra lo que inicia y termina el mismo día");
 esperar(!(await tarjeta.getByText("Término de proceso archivado").isVisible()), "no muestra términos de procesos archivados");
 esperar(await tarjeta.getByText("Verifícalos siempre en el expediente").isVisible(), "recuerda verificar en el expediente");
+
+// El correo de la mañana recuerda los términos que vencen hoy o mañana
+const RESEND = "http://127.0.0.1:4449";
+await rest("robot_ejecuciones?id=gt.0", { method: "DELETE" });
+await fetch(`${BASE}/api/cron/robot`, { headers: { authorization: `Bearer ${env.CRON_SECRET}` } });
+for (let i = 0; i < 120; i++) {
+  await new Promise((r) => setTimeout(r, 1000));
+  const [c] = await rest("robot_ejecuciones?nota=eq.dia_cerrado&select=fin");
+  if (c?.fin) break;
+}
+// (en pruebas también sale el resumen semanal todos los días: se ignora)
+const correo = ((await (await fetch(`${RESEND}/__correos`)).json()) ?? [])
+  .filter((c) => c.to.includes(email) && !/Resumen semanal|Tu semana/.test(c.subject))
+  .at(-1);
+esperar(correo?.subject === "Walaw · 1 término vence hoy o mañana", `sale el correo de términos (${correo?.subject})`);
+esperar(correo?.html.includes("Traslado de excepciones") && correo?.html.includes("vence mañana"), "con el término que vence mañana");
+esperar(!correo?.html.includes("Traslado recurso de reposición"), "sin los que vencen más adelante");
+esperar(correo?.html.includes("Verifícalas en el expediente"), "y recuerda verificar en el expediente");
 
 await nav.close();
 await fetch(`${SB}/auth/v1/admin/users/${u.id}`, { method: "DELETE", headers: H });
