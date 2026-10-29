@@ -162,6 +162,10 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Puedo recibir notificaciones en el celular?",
+        r: "Sí. En Ajustes → “Notificaciones en este aparato” toca “Activar notificaciones”. Walaw te avisará en la mañana y en la tarde cuando haya actuaciones nuevas, aunque no tengas la app abierta. En iPhone, primero instala Walaw (“Agregar a pantalla de inicio”) y ábrela desde ese ícono. Cada aparato se activa aparte.",
+      },
+      {
         p: "¿Cómo instalo Walaw en el celular?",
         r: (
           <ul className="grid gap-1">
