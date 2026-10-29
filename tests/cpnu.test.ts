@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { crearConectorCpnu, limpiar } from "@/lib/fuentes/cpnu";
+import { crearConectorCpnu, limpiar, MENSAJE_LENTA } from "@/lib/fuentes/cpnu";
 import { asignarHashes } from "@/lib/fuentes/hash";
 import { normalizarRadicado } from "@/lib/fuentes";
 
@@ -23,6 +23,7 @@ beforeEach(() => {
   estado.forzarStatus = undefined;
   estado.fallosRestantes = undefined;
   estado.formato = undefined;
+  estado.demoraMs = undefined;
 });
 
 describe("conector CPNU", () => {
@@ -156,6 +157,41 @@ describe("utilidades", () => {
       estado.procesos[RADICADO].actuaciones[3] = { ...estado.procesos[RADICADO].actuaciones[3], fechaActuacion: "" };
       const r = await conector().consultarProceso(RADICADO, { completa: true });
       expect(r.estado).toBe("ok");
+    });
+  });
+
+  describe("tope de tiempo (Vercel corta a los 60 s)", () => {
+    it("con la Rama lenta, se corta antes del límite y queda como no consultado con un mensaje claro", async () => {
+      estado.demoraMs = 400;
+      const inicio = Date.now();
+      // Carga completa = búsqueda + detalle + 3 páginas ≈ 2 s; el límite es 900 ms
+      const r = await conector().consultarProceso(RADICADO, { completa: true, limite: inicio + 900 });
+      const tardo = Date.now() - inicio;
+      expect(r.estado).toBe("error");
+      expect(r.estado === "error" && r.error).toBe(MENSAJE_LENTA);
+      expect(tardo).toBeLessThan(1_200);
+    });
+
+    it("si el límite ya pasó, ni siquiera llama a la Rama", async () => {
+      const r = await conector().consultarProceso(RADICADO, { completa: true, limite: Date.now() - 1 });
+      expect(r.estado === "error" && r.error).toBe(MENSAJE_LENTA);
+      expect(estado.llamadas).toHaveLength(0);
+    });
+
+    it("una llamada que se queda colgada se corta en el límite y no se reintenta", async () => {
+      estado.demoraMs = 5_000;
+      const inicio = Date.now();
+      const r = await conector().consultarProceso(RADICADO, { limite: inicio + 1_500 });
+      expect(r.estado === "error" && r.error).toBe(MENSAJE_LENTA);
+      expect(Date.now() - inicio).toBeLessThan(2_000);
+      expect(estado.llamadas).toHaveLength(1);
+    });
+
+    it("con tiempo suficiente, la consulta lenta termina bien", async () => {
+      estado.demoraMs = 50;
+      const r = await conector().consultarProceso(RADICADO, { completa: true, limite: Date.now() + 10_000 });
+      expect(r.estado).toBe("ok");
+      expect(r.estado === "ok" && r.actuaciones).toHaveLength(95);
     });
   });
 });

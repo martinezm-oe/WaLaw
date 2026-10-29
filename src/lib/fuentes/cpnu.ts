@@ -11,6 +11,10 @@ import { crearClienteJson, ErrorFuente, type OpcionesHttp } from "./http";
 import type { ActuacionFuente, Conector, DatosProceso, OpcionesConsulta, ResultadoConsulta } from "./tipos";
 
 export const CPNU_BASE = "https://consultaprocesos.ramajudicial.gov.co:448/api/v2";
+/** Cuando la Rama responde tan lento que la consulta no alcanza a terminar dentro del tiempo de la función */
+export const MENSAJE_LENTA =
+  "La Rama Judicial respondió muy lento y la consulta no alcanzó a terminar. Walaw la vuelve a intentar más tarde.";
+
 const MAX_PAGINAS = 15; // 15 × 40 = 600 actuaciones en la carga inicial
 
 type Paginacion = { cantidadPaginas?: number | null };
@@ -84,7 +88,8 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
         let entradas: CpnuEntrada[];
         try {
           const r = await cliente.get<{ procesos?: CpnuEntrada[] }>(
-            `/Procesos/Consulta/NumeroRadicacion?numero=${radicado}&SoloActivos=false&pagina=1`
+            `/Procesos/Consulta/NumeroRadicacion?numero=${radicado}&SoloActivos=false&pagina=1`,
+            opciones.limite
           );
           exigir(r && Array.isArray(r.procesos), "la búsqueda por radicado no trae la lista de procesos");
           entradas = r.procesos.filter((p) => p.llaveProceso === radicado);
@@ -127,7 +132,7 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
           opciones.completa || !opciones.fechaUltimaConocida || fechaUltima !== opciones.fechaUltimaConocida;
         let datos = datosBase;
         if (huboMovimiento) {
-          const detalle = await cliente.get<CpnuDetalle>(`/Proceso/Detalle/${principal.idProceso}`);
+          const detalle = await cliente.get<CpnuDetalle>(`/Proceso/Detalle/${principal.idProceso}`, opciones.limite);
           datos = {
             ...datosBase,
             despacho: limpiar(detalle.despacho) ?? datosBase.despacho,
@@ -144,7 +149,8 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
           const maxPaginas = opciones.completa ? MAX_PAGINAS : 1;
           for (let pagina = 1; pagina <= maxPaginas; pagina++) {
             const r = await cliente.get<{ actuaciones?: CpnuActuacion[]; paginacion?: Paginacion }>(
-              `/Proceso/Actuaciones/${entrada.idProceso}?pagina=${pagina}`
+              `/Proceso/Actuaciones/${entrada.idProceso}?pagina=${pagina}`,
+              opciones.limite
             );
             exigir(r && Array.isArray(r.actuaciones), "la lista de actuaciones no llegó");
             // Alguna actuación suelta puede venir incompleta, pero si NINGUNA trae nombre o fecha,
@@ -185,6 +191,8 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
         const mensaje =
           err instanceof FormatoInesperado
             ? err.message
+            : err instanceof ErrorFuente && err.detalle === "sin tiempo"
+            ? MENSAJE_LENTA
             : err instanceof ErrorFuente
             ? `${err.message}${err.status && err.status >= 500 ? " (la Rama Judicial está caída o saturada)" : ""}`
             : err instanceof Error

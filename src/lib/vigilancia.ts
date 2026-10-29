@@ -18,6 +18,8 @@ type Opciones = {
   completa?: boolean;
   /** Permite inyectar un conector (pruebas). */
   conector?: Conector;
+  /** Hora máxima (epoch ms) para terminar la consulta: si la Rama está lenta, queda "no consultado" a tiempo. */
+  limite?: number;
 };
 
 type ProcesoAConsultar = Pick<Proceso, "id" | "organizacion_id" | "radicado" | "fuente" | "fecha_ultima_actuacion" | "responsable_id" | "intentos_fallidos">;
@@ -34,6 +36,7 @@ export async function actualizarProceso(db: SupabaseClient, proceso: ProcesoACon
   const r = await conector.consultarProceso(proceso.radicado, {
     completa: opciones.completa,
     fechaUltimaConocida: opciones.completa ? null : proceso.fecha_ultima_actuacion,
+    limite: opciones.limite,
   });
 
   const registrar = (resultado: "ok" | "error" | "no_encontrado", nuevas = 0, error?: string) =>

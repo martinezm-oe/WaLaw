@@ -22,6 +22,8 @@ import { corteTarde, inicioDelDiaBogota, type Turno, ZONA } from "@/lib/robot-ti
 
 export { corteTarde, inicioDelDiaBogota, type Turno, ZONA };
 const POR_LOTE = 5;
+/** Tiempo mínimo que debe quedar para empezar a consultar un proceso más (si no, lo hace el siguiente eslabón) */
+const MARGEN_POR_PROCESO_MS = 8_000;
 const MAX_INTENTOS_DIA = 4;
 /**
  * Después de esta hora (Bogotá) ya no se reintentan fallidos.
@@ -78,6 +80,11 @@ export async function correrEslabon(
     corte?: Date;
     /** false en los eslabones que ya gastaron su tiempo esperando reintentos */
     fuentesComplementarias?: boolean;
+    /**
+     * Hora máxima (epoch ms) del eslabón. Vercel corta la función a los 60 s y, si la corta a mitad,
+     * la cadena de eslabones se rompe y el robot se detiene por ese día. Ninguna consulta pasa de aquí.
+     */
+    limite?: number;
   }
 ): Promise<ResultadoEslabon> {
   const inicio = Date.now();
@@ -85,6 +92,7 @@ export async function correrEslabon(
   const ahora = opciones.ahora ?? (() => new Date());
   const turno = opciones.turno ?? "manana";
   const reintentar = opciones.reintentar ?? aunSePuedeReintentar(ahora(), turno);
+  const limite = opciones.limite ?? inicio + presupuesto + 10_000;
   const r: ResultadoEslabon = { eslabon: opciones.eslabon, procesados: 0, nuevas: 0, errores: 0, siguiente: "terminado", duracionMs: 0 };
 
   const { data: ejecucion } = await db
@@ -96,8 +104,10 @@ export async function correrEslabon(
 
   let quedaTrabajo = false;
   const corteDelTurno = turno === "tarde" ? (opciones.corte ?? corteTarde(ahora())) : inicioDelDiaBogota(ahora());
-  // Se deja margen (~12 s) para que el último lote alcance a terminar dentro de los 60 s
-  while (Date.now() - inicio < presupuesto) {
+  // Se deja margen para que el último lote alcance a terminar dentro de los 60 s (y nada pasa de `limite`)
+  // Si ni siquiera alcanza para un proceso (p. ej. el eslabón gastó su tiempo esperando), sigue el próximo eslabón
+  if (limite - Date.now() < MARGEN_POR_PROCESO_MS) quedaTrabajo = true;
+  while (Date.now() - inicio < presupuesto && limite - Date.now() >= MARGEN_POR_PROCESO_MS) {
     const { data: lote, error } = await db.rpc("robot_tomar_procesos", {
       p_limite: POR_LOTE,
       // Mañana: lo no consultado hoy. Tarde: lo no consultado desde el corte (normalmente el mediodía).
@@ -114,11 +124,21 @@ export async function correrEslabon(
       break;
     }
     quedaTrabajo = true;
-    for (const p of procesos) {
+    let sinTiempo = false;
+    for (const [i, p] of procesos.entries()) {
+      if (limite - Date.now() < MARGEN_POR_PROCESO_MS) {
+        // No alcanza: se liberan los que faltan del lote para que el siguiente eslabón los tome enseguida
+        await db
+          .from("procesos")
+          .update({ robot_reservado_hasta: null })
+          .in("id", procesos.slice(i).map((x) => x.id));
+        sinTiempo = true;
+        break;
+      }
       try {
         // Primera vez (nunca se había cargado su historial): carga completa SIN avisos,
         // si no, un proceso recién subido por Excel generaría decenas de avisos "nuevos" falsos.
-        const res = await actualizarProceso(db, p, { completa: p.fecha_ultima_actuacion === null });
+        const res = await actualizarProceso(db, p, { completa: p.fecha_ultima_actuacion === null, limite });
         r.procesados++;
         r.nuevas += res.nuevas;
         if (res.estado === "error") r.errores++;
@@ -127,19 +147,20 @@ export async function correrEslabon(
         r.errores++;
       }
     }
+    if (sinTiempo) break;
   }
 
   // Terminada la fuente principal, las complementarias (Publicaciones Procesales) con el tiempo que quede.
   // Van después para que un portal lento nunca retrase la revisión de la CPNU.
-  if (!quedaTrabajo && opciones.fuentesComplementarias !== false && Date.now() - inicio >= presupuesto) {
+  if (!quedaTrabajo && opciones.fuentesComplementarias !== false && (Date.now() - inicio >= presupuesto || limite - Date.now() < MARGEN_POR_PROCESO_MS)) {
     // La CPNU gastó todo el tiempo: si hay Publicaciones pendientes, las hace el siguiente eslabón
     quedaTrabajo = await hayFuentesPendientes(db, corteDelTurno);
   } else if (!quedaTrabajo && opciones.fuentesComplementarias !== false) {
     const extra = await revisarFuentesPendientes(db, {
       corte: corteDelTurno,
-      empezarHasta: inicio + presupuesto,
-      // Vercel corta a los 60 s: ninguna llamada pasa de los 55 s del eslabón
-      limite: inicio + presupuesto + 10_000,
+      empezarHasta: Math.min(inicio + presupuesto, limite - MARGEN_POR_PROCESO_MS),
+      // Vercel corta a los 60 s: ninguna llamada pasa del límite del eslabón
+      limite,
     });
     r.procesados += extra.procesados;
     r.nuevas += extra.nuevas;

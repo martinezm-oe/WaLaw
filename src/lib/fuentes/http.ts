@@ -62,6 +62,10 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
           cache: "no-store",
         });
       } catch (err) {
+        // Se acabó el tiempo de la función (no es que la fuente esté caída): no tiene sentido reintentar
+        if (limite !== undefined && Date.now() >= limite - 100) {
+          throw new ErrorFuente("No alcanzó el tiempo para consultar la fuente", null, "sin tiempo");
+        }
         ultimoError = new ErrorFuente("No se pudo conectar con la fuente", null, describir(err));
         continue;
       }
@@ -76,7 +80,8 @@ export function crearClienteJson(base: string, opciones: OpcionesHttp = {}) {
     throw ultimoError!;
   }
 
-  const get = <T>(ruta: string) => pedir(ruta, "json") as Promise<T>;
+  /** `limite` (epoch ms, opcional): hora máxima; la llamada se corta antes para no pasar el tiempo de Vercel */
+  const get = <T>(ruta: string, limite?: number) => pedir(ruta, "json", limite) as Promise<T>;
   /** Para fuentes que publican páginas web (HTML) en vez de una API */
   const getTexto = (ruta: string, limite?: number) => pedir(ruta, "texto", limite) as Promise<string>;
 
