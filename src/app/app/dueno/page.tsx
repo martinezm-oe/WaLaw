@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Organizacion, SolicitudLlamada } from "@/lib/db/tipos";
 import { esDueno } from "@/lib/dueno";
+import { pushConfigurado } from "@/lib/push";
 import { type FilaEjecucion, type ResumenDia, resumirRobot } from "@/lib/estado-robot";
 import { fechaCorta, fechaHora } from "@/lib/formato";
 import { HORARIOS_LLAMADA } from "@/lib/llamadas";
@@ -15,6 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 import { cn } from "@/lib/utils";
 
+import { GeneradorLlaves } from "./generador-llaves";
 import { activarPlan, activarSinVencimiento, extenderPrueba, marcarLlamada, suspender } from "./acciones";
 
 export const metadata: Metadata = { title: "Panel del dueño" };
@@ -167,6 +169,35 @@ export default async function PanelDuenoPage() {
       />
 
       <EstadoRobot dias={resumirRobot(ejecuciones as FilaEjecucion[], hoy, horaHoy)} noConsultados={noConsultados ?? 0} />
+
+
+      {!pushConfigurado() && (
+
+        <Card className="mb-6">
+
+          <CardHeader>
+
+            <CardTitle className="text-base">Notificaciones en el celular: falta configurarlas</CardTitle>
+
+            <CardDescription>
+
+              Genera las dos llaves aquí (se crean en tu navegador, nadie más las ve) y pégalas en Vercel. Hasta entonces la opción no
+
+              aparece en Ajustes.
+
+            </CardDescription>
+
+          </CardHeader>
+
+          <CardContent>
+
+            <GeneradorLlaves />
+
+          </CardContent>
+
+        </Card>
+
+      )}
 
       <h2 className="mb-3 text-lg font-semibold tracking-tight">Bufetes</h2>
       <div className="grid gap-4">

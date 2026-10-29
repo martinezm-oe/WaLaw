@@ -8,9 +8,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { esDueno } from "@/lib/dueno";
 import { fechaCorta } from "@/lib/formato";
+import { pushConfigurado } from "@/lib/push";
 import { diasDePrueba, obtenerSesion } from "@/lib/sesion";
 
 import { EliminarBufete, FormularioBufete, FormularioPerfil } from "./formularios";
+import { NotificacionesCelular } from "./notificaciones-celular";
 
 export const metadata: Metadata = { title: "Ajustes" };
 
@@ -31,6 +33,18 @@ export default async function AjustesPage() {
             <FormularioPerfil nombre={perfil.nombre} recibirCorreos={perfil.recibir_correos} />
           </CardContent>
         </Card>
+
+        {pushConfigurado() && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Notificaciones en este aparato</CardTitle>
+              <CardDescription>Celular o computador: cada aparato se activa aparte.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <NotificacionesCelular llavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!} />
+            </CardContent>
+          </Card>
+        )}
 
         {perfil.rol === "admin" && (
           <Card>

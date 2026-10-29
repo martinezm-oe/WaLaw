@@ -301,3 +301,12 @@ Detalle → "Informe (imprimir o PDF)": página limpia con partes, radicado, dat
 todas las actuaciones, pensada para papel (márgenes, sin menús ni avisos de la app). Se guarda como PDF desde el
 diálogo de impresión del navegador: sin librerías nuevas. Por defecto es para el cliente (sin nombre interno ni
 notas); un enlace los incluye para uso interno.
+
+## D57 · Notificaciones en el celular (Web Push) — 2026-10-29
+Walaw es una PWA: con Web Push el abogado recibe en el celular "3 actuaciones nuevas en 2 de tus procesos" aunque
+no tenga la app abierta (en iPhone, con la app agregada a la pantalla de inicio). Va también en la revisión de la
+tarde, que no manda correo. Una sola notificación por persona y por revisión; cada aviso se notifica una vez
+(`notificaciones.enviada_push`). Se usa la librería `web-push` (código abierto, sin servicio pago). Las llaves VAPID
+las genera el dueño en su navegador desde el Panel del dueño, para que la privada nunca pase por un chat. Sin
+llaves, la opción no aparece y no se envía nada.
+

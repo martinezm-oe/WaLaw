@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Proceso } from "@/lib/db/tipos";
 import { enviarCorreosDiarios } from "@/lib/correos/diario";
 import { enviarAvisosFinDePrueba } from "@/lib/correos/fin-prueba";
+import { notificarAvisosPendientes } from "@/lib/push";
 import { enviarResumenesSemanales, esLunesEnBogota } from "@/lib/correos/semanal";
 import { actualizarProceso } from "@/lib/vigilancia";
 import { hayFuentesPendientes, revisarFuentesPendientes } from "@/lib/vigilancia-fuentes";
@@ -204,6 +205,8 @@ export async function cerrarDia(db: SupabaseClient): Promise<{ yaCerrado: boolea
   const semanal = esLunesEnBogota() ? await enviarResumenesSemanales(db) : null;
   // Avisos de fin de la prueba gratis (3 días antes, el día y el día siguiente)
   const finPrueba = await enviarAvisosFinDePrueba(db);
+  // Notificación en el celular a quien la activó (si hay llaves VAPID)
+  await notificarAvisosPendientes(db).catch(() => null);
   await db
     .from("robot_ejecuciones")
     .update({
@@ -235,5 +238,8 @@ export async function cerrarTarde(db: SupabaseClient): Promise<{ yaCerrada: bool
     .insert({ dia, eslabon: -1, nota: "tarde_cerrada", turno: "tarde", fin: new Date().toISOString() })
     .select("id")
     .single();
-  return { yaCerrada: Boolean(error || !data) };
+  const yaCerrada = Boolean(error || !data);
+  // La tarde no envía correos, pero sí avisa en el celular lo que encontró
+  if (!yaCerrada) await notificarAvisosPendientes(db).catch(() => null);
+  return { yaCerrada };
 }

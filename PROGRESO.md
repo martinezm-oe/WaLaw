@@ -53,6 +53,8 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 
 > Nota para más adelante: el plan gratis de Resend permite 100 correos al día. Con más de ~80 abogados recibiendo el correo diario hará falta su plan pago (≈20 USD/mes).
 
+13. **Notificaciones en el celular** (3 min, después del punto 11) — entra a Walaw → **Panel del dueño** → tarjeta "Notificaciones en el celular: falta configurarlas" → **Generar llaves**. Copia las dos (botón de copiar) a Vercel → Environment Variables: `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (tipo **Config**) y `VAPID_PRIVATE_KEY` (tipo **Secret**), Production y Preview → **Redeploy**. Las llaves se crean en tu navegador: no las pegues en el chat. Luego cada abogado las activa en **Ajustes** (en iPhone, primero "Agregar a pantalla de inicio").
+
 ## Tabla de features
 
 | Feature | Estado | Rama | Notas |
@@ -101,4 +103,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Compartir con el cliente | hecha (29-oct) | `feature/compartir-cliente` | Detalle del proceso → **Compartir con el cliente**: mensaje editable con partes, radicado, despacho y 3 últimas actuaciones → **Enviar por WhatsApp** o **Copiar**. Sin alias ni notas internas. `npm run e2e:compartir` (8 pruebas) + 4 unitarias. |
 | Repaso de la demo (29-oct mediodía) | hecha | `feature/repaso-demo-29-mediodia` | Procesos en computador: partes en 2 renglones (antes se cortaba el demandado), despacho bajo las partes entre 1024 y 1279 px, búsqueda a todo el ancho; Consultas: un radicado no encontrado consultado hoy ya no sale como "sin consultar". +3 verificaciones e2e. 32 suites en verde. Ver `docs/qa.md`. |
 | Informe del proceso (PDF) | hecha (29-oct) | `feature/informe-proceso` | Detalle → **Informe (imprimir o PDF)**: partes, datos, términos en curso y todas las actuaciones; sin menú ni avisos al imprimir; por defecto sin nombre interno ni notas (un enlace los incluye). `npm run e2e:informe` (11 pruebas, genera un PDF real). |
+| Notificaciones en el celular | hecha (29-oct), falta llaves de Oscar | `feature/notificaciones-celular` | Web Push: **Ajustes → Notificaciones en este aparato** (activar, prueba, desactivar; guía para iPhone y navegador bloqueado). La mañana y la tarde avisan lo nuevo en una sola notificación por persona; cada aviso se notifica una vez. Llaves VAPID generadas en el navegador desde el Panel del dueño (pendiente 13). Migración `…012`. `npm run e2e:push` (7 pruebas) + 6 unitarias + 5 SQL. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |

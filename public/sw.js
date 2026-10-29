@@ -47,3 +47,40 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Notificaciones en el celular (Web Push): el servidor manda { titulo, cuerpo, url, etiqueta }
+self.addEventListener("push", (event) => {
+  let datos = {};
+  try {
+    datos = event.data ? event.data.json() : {};
+  } catch {
+    datos = { cuerpo: event.data ? event.data.text() : "" };
+  }
+  event.waitUntil(
+    self.registration.showNotification(datos.titulo || "Walaw", {
+      body: datos.cuerpo || "Hay novedades en tus procesos.",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: datos.etiqueta || "walaw",
+      renotify: true,
+      data: { url: datos.url || "/app/notificaciones" },
+    })
+  );
+});
+
+// Al tocar la notificación: abrir (o enfocar) Walaw en la página indicada
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || "/app", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((ventanas) => {
+      for (const v of ventanas) {
+        if (v.url.startsWith(self.location.origin) && "focus" in v) {
+          v.navigate(url);
+          return v.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});
