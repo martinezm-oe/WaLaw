@@ -51,6 +51,10 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Walaw me avisa los términos?",
+        r: "Cuando el despacho publica en la Consulta de Procesos la fecha en que inicia y finaliza un término (por ejemplo, un traslado), Walaw la muestra en el proceso, en la tarjeta “Términos publicados” del Inicio y en el correo de la mañana el día antes y el día en que vence. Con “Agregar a mi calendario” los pasas a Google Calendar, Outlook o el iPhone. Walaw no calcula términos: son las fechas que publicó el despacho; verifícalas siempre en el expediente.",
+      },
+      {
         p: "¿Qué es una actuación “Nueva”?",
         r: "Es una actuación que Walaw detectó en una revisión diaria y que no estaba antes. Se resalta durante 7 días. Cuando registras un proceso, su historial completo se carga sin marcarse como nuevo, para no llenarte de avisos.",
       },
