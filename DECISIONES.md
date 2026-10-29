@@ -295,3 +295,9 @@ Los abogados le cuentan a su cliente cómo va el proceso, casi siempre por Whats
 el cliente" arma un mensaje editable (partes, radicado, despacho y las 3 últimas actuaciones, con la fecha de la
 revisión) y lo envía por WhatsApp o lo copia. No incluye el nombre interno ni las notas del bufete, que pueden
 tener cosas que el cliente no debe ver. Nada se envía solo: el abogado decide.
+
+## D56 · Informe del proceso para imprimir o guardar en PDF — 2026-10-29
+Detalle → "Informe (imprimir o PDF)": página limpia con partes, radicado, datos del despacho, términos en curso y
+todas las actuaciones, pensada para papel (márgenes, sin menús ni avisos de la app). Se guarda como PDF desde el
+diálogo de impresión del navegador: sin librerías nuevas. Por defecto es para el cliente (sin nombre interno ni
+notas); un enlace los incluye para uso interno.

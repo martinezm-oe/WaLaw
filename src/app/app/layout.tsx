@@ -42,8 +42,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const diasPagados = diasDeSuscripcion(organizacion);
 
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
-      <aside className="hidden border-r bg-muted/30 md:flex md:flex-col md:gap-6 md:p-4">
+    <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr] print:block">
+      <aside className="hidden border-r bg-muted/30 md:flex md:flex-col md:gap-6 md:p-4 print:hidden">
         <Logo href="/app" className="px-2" />
         <MenuLateral noLeidas={noLeidas ?? 0} dueno={esDueno(email)} admin={perfil.rol === "admin"} />
         <div className="mt-auto grid gap-2 border-t pt-4">
@@ -60,45 +60,48 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between border-b px-4 py-3 md:hidden">
+        <header className="flex items-center justify-between border-b px-4 py-3 md:hidden print:hidden">
           <Logo href="/app" />
           <span className="max-w-[50%] truncate text-xs text-muted-foreground">{organizacion.nombre}</span>
         </header>
 
-        {!activa ? (
-          <div role="alert" className="bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:bg-red-950 dark:text-red-100">
-            <strong>{enPrueba ? "Tu periodo de prueba terminó." : "Tu suscripción no está activa."}</strong> Walaw dejó de vigilar
-            tus procesos y no enviará avisos. Tus datos siguen guardados.{" "}
-            <Link href="/planes" className="font-medium underline underline-offset-4">
-              Ver planes
-            </Link>
-          </div>
-        ) : diasPagados !== null && diasPagados <= 7 ? (
-          <div className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
-            Tu suscripción vence el <strong>{fechaCorta(organizacion.suscripcion_hasta)}</strong>. Renuévala para que Walaw siga
-            vigilando tus procesos.{" "}
-            <Link href="/planes" className="font-medium underline underline-offset-4">
-              Ver planes
-            </Link>
-          </div>
-        ) : (
-          enPrueba && (
-            <div
-              className={
-                dias <= 3
-                  ? "bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
-                  : "bg-primary/5 px-4 py-2 text-center text-sm"
-              }
-            >
-              Te {dias === 1 ? "queda" : "quedan"} <strong>{dias} {dias === 1 ? "día" : "días"}</strong> de prueba.{" "}
-              <Link href="/planes" className="font-medium text-primary underline-offset-4 hover:underline">
+        {/* Avisos de la suscripción: no salen al imprimir (p. ej. el informe del proceso) */}
+        <div className="print:hidden">
+          {!activa ? (
+            <div role="alert" className="bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:bg-red-950 dark:text-red-100">
+              <strong>{enPrueba ? "Tu periodo de prueba terminó." : "Tu suscripción no está activa."}</strong> Walaw dejó de vigilar
+              tus procesos y no enviará avisos. Tus datos siguen guardados.{" "}
+              <Link href="/planes" className="font-medium underline underline-offset-4">
                 Ver planes
               </Link>
             </div>
-          )
-        )}
+          ) : diasPagados !== null && diasPagados <= 7 ? (
+            <div className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+              Tu suscripción vence el <strong>{fechaCorta(organizacion.suscripcion_hasta)}</strong>. Renuévala para que Walaw siga
+              vigilando tus procesos.{" "}
+              <Link href="/planes" className="font-medium underline underline-offset-4">
+                Ver planes
+              </Link>
+            </div>
+          ) : (
+            enPrueba && (
+              <div
+                className={
+                  dias <= 3
+                    ? "bg-amber-100 px-4 py-2 text-center text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100"
+                    : "bg-primary/5 px-4 py-2 text-center text-sm"
+                }
+              >
+                Te {dias === 1 ? "queda" : "quedan"} <strong>{dias} {dias === 1 ? "día" : "días"}</strong> de prueba.{" "}
+                <Link href="/planes" className="font-medium text-primary underline-offset-4 hover:underline">
+                  Ver planes
+                </Link>
+              </div>
+            )
+          )}
+        </div>
 
-        <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10">{children}</main>
+        <main className="flex-1 px-4 pt-6 pb-24 md:px-8 md:pb-10 print:p-0">{children}</main>
       </div>
 
       <MenuInferior noLeidas={noLeidas ?? 0} />

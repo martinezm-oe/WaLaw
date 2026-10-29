@@ -85,3 +85,14 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Impresión (p. ej. el informe del proceso): márgenes de página y colores pensados para papel */
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  body {
+    background: #fff;
+  }
+}
+

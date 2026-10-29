@@ -32,7 +32,8 @@
     "e2e:simulador": "node e2e/simulador.mjs",
     "e2e:lenta": "node e2e/rama-lenta.mjs",
     "e2e:terminos": "node e2e/terminos.mjs",
-    "e2e:compartir": "node e2e/compartir.mjs"
+    "e2e:compartir": "node e2e/compartir.mjs",
+    "e2e:informe": "node e2e/informe.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
