@@ -132,6 +132,13 @@ export default async function ProcesoPage({
           {p.estado_consulta !== "pendiente" && p.estado_consulta !== "no_encontrado" && (
             <CompartirCliente mensaje={mensajeParaCliente(p, lista, p.ultima_consulta)} />
           )}
+          {p.estado_consulta !== "pendiente" && p.estado_consulta !== "no_encontrado" && (
+            <Button variant="outline" asChild>
+              <Link href={`/app/procesos/${p.id}/informe`}>
+                <FileText aria-hidden /> Informe (imprimir o PDF)
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
 
