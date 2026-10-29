@@ -6,7 +6,7 @@ import { Encabezado } from "@/components/app/encabezado";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { fechaCorta, radicadoLegible, titulo } from "@/lib/formato";
+import { fechaCorta, radicadoLegible, resumenPartes, titulo } from "@/lib/formato";
 import { obtenerSesion } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -19,12 +19,12 @@ type Aviso = {
   id: string;
   leida: boolean;
   creada_en: string;
-  proceso: { id: string; alias: string | null; radicado: string; despacho: string | null } | null;
+  proceso: { id: string; alias: string | null; radicado: string; despacho: string | null; partes: string | null } | null;
   actuacion: { fecha: string | null; actuacion: string; anotacion: string | null } | null;
 };
 
 const SELECT_AVISO =
-  "id, leida, creada_en, proceso:procesos(id, alias, radicado, despacho), actuacion:actuaciones(fecha, actuacion, anotacion)";
+  "id, leida, creada_en, proceso:procesos(id, alias, radicado, despacho, partes), actuacion:actuaciones(fecha, actuacion, anotacion)";
 const MAX_AVISOS = 200;
 
 type Reciente = {
@@ -32,9 +32,9 @@ type Reciente = {
   fecha: string;
   actuacion: string;
   anotacion: string | null;
-  proceso: { id: string; alias: string | null; radicado: string; despacho: string | null };
+  proceso: { id: string; alias: string | null; radicado: string; despacho: string | null; partes: string | null };
 };
-const SELECT_RECIENTE = "id, fecha, actuacion, anotacion, proceso:procesos!inner(id, alias, radicado, despacho, responsable_id, archivado)";
+const SELECT_RECIENTE = "id, fecha, actuacion, anotacion, proceso:procesos!inner(id, alias, radicado, despacho, partes, responsable_id, archivado)";
 const MAX_RECIENTES = 8;
 
 /** Hoy / Ayer / Anteriores, en hora de Bogotá */
@@ -225,6 +225,9 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                         <p className="truncate text-sm font-medium">
                           {a.proceso!.alias || titulo(a.proceso!.despacho) || radicadoLegible(a.proceso!.radicado)}
                         </p>
+                        {resumenPartes(a.proceso!.partes) && (
+                          <p className="truncate text-xs text-muted-foreground" data-prueba="partes-aviso">{resumenPartes(a.proceso!.partes)}</p>
+                        )}
                         <p className={cn("text-sm", !a.leida && "font-semibold")}>{a.actuacion!.actuacion}</p>
                         {a.actuacion!.anotacion && <p className="truncate text-sm text-muted-foreground">{a.actuacion!.anotacion}</p>}
                         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -232,7 +235,7 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                           {a.proceso!.alias || a.proceso!.despacho ? (
                             <>
                               {" · "}
-                              <span className="tabular-nums">{radicadoLegible(a.proceso!.radicado)}</span>
+                              <span className="whitespace-nowrap tabular-nums">{radicadoLegible(a.proceso!.radicado)}</span>
                             </>
                           ) : null}
                           {g.dia === "Anteriores" && ` · aviso del ${fechaCorta(a.creada_en)}`}
@@ -263,10 +266,13 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                     <p className="truncate text-sm font-medium">
                       {r.proceso.alias || titulo(r.proceso.despacho) || radicadoLegible(r.proceso.radicado)}
                     </p>
+                        {resumenPartes(r.proceso.partes) && (
+                          <p className="truncate text-xs text-muted-foreground" data-prueba="partes-aviso">{resumenPartes(r.proceso.partes)}</p>
+                        )}
                     <p className="text-sm">{r.actuacion}</p>
                     {r.anotacion && <p className="truncate text-sm text-muted-foreground">{r.anotacion}</p>}
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      Actuación del {fechaCorta(r.fecha)} · <span className="tabular-nums">{radicadoLegible(r.proceso.radicado)}</span>
+                      Actuación del {fechaCorta(r.fecha)} · <span className="whitespace-nowrap tabular-nums">{radicadoLegible(r.proceso.radicado)}</span>
                     </p>
                   </div>
                 </Link>

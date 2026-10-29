@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Actuacion, Nota, Proceso, ProcesoFuente } from "@/lib/db/tipos";
-import { fechaCorta, fechaHora, haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
+import { fechaCorta, fechaHora, haceCuanto, radicadoLegible, separarPartes, titulo } from "@/lib/formato";
 import { mensajeLimite } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -34,19 +34,6 @@ export const metadata: Metadata = { title: "Proceso" };
 export const maxDuration = 60;
 
 const FUENTES = { cpnu: "Rama Judicial (CPNU)", samai: "SAMAI (Consejo de Estado)" };
-
-/** "Demandante/accionante: A | Demandado/indiciado/causante: B" → [{rol: "Demandante", nombre: "A"}, …] */
-function separarPartes(texto: string | null) {
-  if (!texto) return [];
-  return texto
-    .split("|")
-    .map((parte) => {
-      const i = parte.indexOf(":");
-      if (i < 0) return { rol: "Parte", nombre: parte.trim() };
-      return { rol: parte.slice(0, i).split("/")[0].trim(), nombre: parte.slice(i + 1).trim() };
-    })
-    .filter((p) => p.nombre);
-}
 
 function mesDe(fecha: string | null) {
   if (!fecha) return "Sin fecha";

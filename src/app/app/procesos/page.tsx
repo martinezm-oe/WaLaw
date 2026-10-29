@@ -7,7 +7,7 @@ import { EstadoProceso } from "@/components/app/estado-proceso";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { EstadoConsulta, Proceso } from "@/lib/db/tipos";
-import { haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
+import { haceCuanto, radicadoLegible, resumenPartes, titulo } from "@/lib/formato";
 import { cupoProcesos } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
@@ -226,6 +226,11 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                       <EstadoProceso estado={p.estado_consulta} />
                     </div>
                     <p className="mt-1 font-mono text-xs text-muted-foreground">{radicadoLegible(p.radicado)}</p>
+                    {resumenPartes(p.partes) && (
+                      <p className="mt-1 truncate text-xs" data-prueba="partes-lista" title={resumenPartes(p.partes)}>
+                        {resumenPartes(p.partes)}
+                      </p>
+                    )}
                     <div className="mt-2 flex justify-between text-xs text-muted-foreground">
                       <span className="truncate">{p.responsable?.nombre ?? "Sin responsable"}</span>
                       <span>Últ. actuación: {haceCuanto(p.fecha_ultima_actuacion)}</span>
@@ -267,9 +272,14 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                           {p.alias ?? radicadoLegible(p.radicado)}
                         </Link>
                         {p.alias && <p className="font-mono text-xs text-muted-foreground">{radicadoLegible(p.radicado)}</p>}
+                        {resumenPartes(p.partes) && (
+                          <p className="line-clamp-1 max-w-sm text-xs break-words text-muted-foreground" data-prueba="partes-lista" title={resumenPartes(p.partes)}>
+                            {resumenPartes(p.partes)}
+                          </p>
+                        )}
                       </td>
                       <td className="max-w-xs truncate px-3 py-2 text-muted-foreground">{titulo(p.despacho) || "—"}</td>
-                      <td className="px-3 py-2">{p.responsable?.nombre ?? <span className="text-muted-foreground">—</span>}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{p.responsable?.nombre ?? <span className="text-muted-foreground">—</span>}</td>
                       <td className="px-3 py-2 whitespace-nowrap">{haceCuanto(p.fecha_ultima_actuacion)}</td>
                       <td className="px-3 py-2">
                         <EstadoProceso estado={p.estado_consulta} />
