@@ -47,6 +47,8 @@ await rest("procesos", {
     { organizacion_id: org, radicado: "11001310300220260000100", estado_consulta: "ok", ultima_consulta: hoyTemprano, error_consulta: null },
     { organizacion_id: org, radicado: "11001310300220260000200", estado_consulta: "error", ultima_consulta: hoyTemprano, error_consulta: "503" },
     { organizacion_id: org, radicado: "11001310300220260000300", estado_consulta: "ok", ultima_consulta: new Date(inicioHoy - 3600_000).toISOString(), error_consulta: null },
+    // Consultado hoy, pero la fuente no lo encuentra: cuenta como consultado (no como "sin consultar")
+    { organizacion_id: org, radicado: "11001310300220260000400", estado_consulta: "no_encontrado", ultima_consulta: hoyTemprano, error_consulta: null },
   ]),
 });
 // Bitácora: hoy 3 con datos + 1 falló; hace 2 días 2 con datos + 1 no encontrada; hace 40 días (fuera del periodo) 10
@@ -91,7 +93,8 @@ await p.getByRole("link", { name: "Consultas", exact: true }).click();
 await p.waitForURL(/\/app\/consultas$/);
 esperar(await visible(p.getByRole("heading", { name: "Consultas", exact: true })), "el admin entra a Consultas desde el menú");
 const cifra = async (etiqueta) => (await p.getByText(etiqueta, { exact: true }).locator("xpath=following-sibling::p[1]").textContent())?.trim();
-esperar((await cifra("Consultados hoy")) === "1", "revisión de hoy: 1 consultado");
+esperar((await cifra("Consultados hoy")) === "2", "revisión de hoy: 2 consultados (incluye el que la fuente no encuentra)");
+esperar((await p.locator("[data-prueba=no-encontrados-hoy]").textContent())?.trim() === "1 no aparece en la fuente", "aclara cuántos no aparecen en la fuente");
 esperar((await cifra("No consultados")) === "1", "1 no consultado (la fuente falló)");
 esperar((await cifra("Sin consultar todavía hoy")) === "1", "1 sin consultar todavía hoy");
 esperar((await cifra("Consultas realizadas")) === "7", "7 consultas en 30 días (sin las de hace 40 días ni las de otro bufete)");
