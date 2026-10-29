@@ -25,7 +25,11 @@
    documentos con el número del proceso y los muestra con **Abrir documento** (el PDF oficial de la Rama).
    Ojo: ese portal es lento en horas de oficina; actívalo en uno o dos procesos **antes** de la demo
    (o la noche anterior: el robot lo revisa de madrugada). No todos los despachos nombran sus documentos con el radicado.
-4. **Notificación** (1 min): muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
+   Cierra con lo que el abogado hace cada semana: **Compartir con el cliente** (mensaje listo para WhatsApp, sin notas
+   internas) e **Informe (imprimir o PDF)** con todas las actuaciones. Si la Rama no respondió en la última revisión, el
+   informe lo advierte arriba: nunca lo presenta como si estuviera al día.
+4. **Notificación** (1 min): en **Inicio**, la tarjeta **Términos publicados** (lo que publicó el despacho, sin cálculos de
+   Walaw). Luego muestra **Avisos** y un **correo diario** (si Resend está listo; si no, explica
    que llega antes de las 8:00 a. m. con solo lo nuevo). Si el bufete es nuevo y aún no hay avisos, Avisos muestra
    "Mientras tanto: lo más reciente en tus procesos": explica que desde mañana ahí aparecerá solo lo nuevo.
 5. **Tablero** (1 min): cifras, gráfica semanal, procesos por abogado. Toca **Tu semana**: cambios recibidos,
@@ -37,7 +41,8 @@
 8. Cierre: "Si la Rama se cae, Walaw te lo dice; nunca te muestra información vieja como si fuera de hoy".
 
 ## Tip
-Abre la app en tu celular e **instálala** (menú ⋮ → *Instalar app*) para mostrar que funciona como app.
+Abre la app en tu celular e **instálala** (menú ⋮ → *Instalar app*) para mostrar que funciona como app. Si ya hiciste el
+pendiente 13, en **Ajustes → Notificaciones en este aparato → Enviar una prueba** le llega un aviso al celular en vivo.
 
 ## Si el abogado pregunta "¿y si necesito ayuda?"
 Ayuda → **¿Te llamamos?**: deja su celular y el horario. La solicitud aparece en tu **Panel del dueño**

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import type { Actuacion, Proceso } from "@/lib/db/tipos";
-import { fechaCorta, fechaHora, radicadoLegible, separarPartes, titulo } from "@/lib/formato";
+import { advertenciaRevision } from "@/lib/compartir";
+import { fechaCorta, fechaHoraConAnio, radicadoLegible, separarPartes, titulo } from "@/lib/formato";
 import { obtenerSesion } from "@/lib/sesion";
 import { fechaBogota } from "@/lib/suscripcion";
 import { createClient } from "@/lib/supabase/server";
@@ -59,6 +60,8 @@ export default async function InformeProcesoPage({
       </div>
     ) : null;
 
+  const advertencia = advertenciaRevision(p.estado_consulta, p.ultima_consulta);
+
   return (
     <article className="mx-auto max-w-3xl text-sm print:max-w-none print:text-[11pt]">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -84,6 +87,12 @@ export default async function InformeProcesoPage({
         {conInternas && p.alias && <p className="mt-1 text-muted-foreground">Nombre interno: {p.alias}</p>}
       </header>
 
+      {advertencia && (
+        <p role="note" className="mt-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 print:border-black print:bg-transparent print:text-black">
+          <strong>Atención:</strong> {advertencia}
+        </p>
+      )}
+
       <section className="mt-6 break-inside-avoid">
         <h2 className="mb-2 text-base font-semibold">Datos del proceso</h2>
         <dl>
@@ -94,7 +103,7 @@ export default async function InformeProcesoPage({
           {dato("Clase", titulo(p.clase))}
           {dato("Subclase", titulo(p.subclase))}
           {dato("Última actuación", p.fecha_ultima_actuacion ? fechaCorta(p.fecha_ultima_actuacion) : null)}
-          {dato("Revisado", p.ultima_consulta ? fechaHora(p.ultima_consulta) : null)}
+          {dato(p.estado_consulta === "ok" ? "Revisado" : "Último intento", p.ultima_consulta ? fechaHoraConAnio(p.ultima_consulta) : null)}
         </dl>
       </section>
 
@@ -163,7 +172,7 @@ export default async function InformeProcesoPage({
             {listaNotas.map((n) => (
               <li key={n.id} className="break-inside-avoid">
                 <p className="text-xs text-muted-foreground">
-                  {fechaHora(n.creada_en)}
+                  {fechaHoraConAnio(n.creada_en)}
                   {n.autor ? ` · ${n.autor.nombre}` : ""}
                 </p>
                 <p className="whitespace-pre-line">{n.texto}</p>
@@ -174,7 +183,8 @@ export default async function InformeProcesoPage({
       )}
 
       <footer className="mt-8 border-t pt-3 text-xs text-muted-foreground">
-        Fuente: Consulta de Procesos de la Rama Judicial (revisada por Walaw: {fechaHora(p.ultima_consulta)}). Este informe no
+        Fuente: Consulta de Procesos de la Rama Judicial
+        {p.estado_consulta === "ok" && p.ultima_consulta ? ` (revisada por Walaw: ${fechaHoraConAnio(p.ultima_consulta)})` : ""}. Este informe no
         reemplaza la revisión del expediente.
       </footer>
     </article>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mensajeParaCliente } from "@/lib/compartir";
+import { advertenciaRevision, mensajeParaCliente } from "@/lib/compartir";
 
 const proceso = {
   radicado: "11001310300120200012300",
@@ -38,5 +38,28 @@ describe("mensajeParaCliente", () => {
     const vacio = mensajeParaCliente({ ...proceso, partes: null, despacho: null }, [], null);
     expect(vacio).toContain("no ha registrado actuaciones");
     expect(vacio).not.toMatch(/\n\n\n/);
+  });
+
+  it("si la última revisión falló, no dice 'revisada el' (no presenta datos viejos como de hoy)", () => {
+    const conError = mensajeParaCliente({ ...proceso, estado_consulta: "error" }, acts, "2026-10-29T12:00:00Z");
+    expect(conError).not.toContain("revisada el");
+    expect(conError).toContain("(Según la Consulta de Procesos de la Rama Judicial.)");
+    expect(mensajeParaCliente({ ...proceso, estado_consulta: "ok" }, acts, "2026-10-29T12:00:00Z")).toContain("revisada el");
+  });
+});
+
+describe("advertenciaRevision", () => {
+  it("nada si el proceso está al día", () => {
+    expect(advertenciaRevision("ok", "2026-10-29T12:00:00Z")).toBeNull();
+  });
+  it("avisa cuando la Rama no respondió, con fecha y año", () => {
+    const a = advertenciaRevision("error", "2026-10-29T12:00:00Z");
+    expect(a).toContain("no se pudo completar");
+    expect(a).toContain("2026");
+    expect(a).toContain("pueden no estar al día");
+  });
+  it("avisa cuando no se encontró o aún no se consulta", () => {
+    expect(advertenciaRevision("no_encontrado", "2026-10-29T12:00:00Z")).toContain("no encontró");
+    expect(advertenciaRevision("pendiente", null)).toContain("aún no se ha consultado");
   });
 });

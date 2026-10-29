@@ -104,6 +104,13 @@ esperar(
   "la lista muestra quién demanda a quién (celular)"
 );
 esperar((await tarjetas.locator("[data-prueba=partes-lista]").count()) === 2, "sin partes inventadas para el no encontrado");
+{
+  // En el celular el despacho y las partes se leen completos (antes se cortaban: "Juzgado 001 Civil del Circuito …" sin la ciudad)
+  const cortados = await tarjetas.locator("[data-prueba=titulo-lista], [data-prueba=partes-lista]").evaluateAll((els) =>
+    els.filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)
+  );
+  esperar(cortados.length === 0, `despacho y partes completos en el celular${cortados.length ? `: ${cortados.join(" | ")}` : ""}`);
+}
 await p.screenshot({ path: path.join(CAPTURAS, "procesos-lista.png"), fullPage: true });
 
 // 6. Búsqueda y filtros

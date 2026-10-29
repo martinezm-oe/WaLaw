@@ -222,12 +222,14 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                     className="block min-w-0 flex-1 rounded-lg border p-3 transition-colors hover:bg-accent"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <p className="min-w-0 truncate font-medium">{p.alias || titulo(p.despacho) || "Proceso"}</p>
+                      <p className="line-clamp-2 min-w-0 font-medium break-words" data-prueba="titulo-lista">
+                        {p.alias || titulo(p.despacho) || "Proceso"}
+                      </p>
                       <EstadoProceso estado={p.estado_consulta} />
                     </div>
                     <p className="mt-1 font-mono text-xs text-muted-foreground">{radicadoLegible(p.radicado)}</p>
                     {resumenPartes(p.partes) && (
-                      <p className="mt-1 truncate text-xs" data-prueba="partes-lista" title={resumenPartes(p.partes)}>
+                      <p className="mt-1 line-clamp-2 text-xs break-words" data-prueba="partes-lista" title={resumenPartes(p.partes)}>
                         {resumenPartes(p.partes)}
                       </p>
                     )}

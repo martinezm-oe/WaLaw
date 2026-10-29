@@ -92,6 +92,23 @@ const pdf = await p.pdf({ format: "Letter" });
 esperar(pdf.length > 5000 && pdf.subarray(0, 4).toString() === "%PDF", `se genera un PDF (${Math.round(pdf.length / 1024)} KB)`);
 fs.writeFileSync(`${process.env.CAPTURAS ?? "/tmp"}/informe-proceso.pdf`, pdf);
 
+// Si la última revisión falló, el informe lo advierte (nunca datos viejos como si fueran de hoy)
+await p.emulateMedia({ media: "screen" });
+esperar(/revisada por Walaw: [^)]*20\d\d/.test(texto), "la fecha de revisión lleva el año");
+esperar(!texto.includes("Atención:"), "al día: sin advertencia");
+await rest(`procesos?id=eq.${proc.id}`, { method: "PATCH", body: JSON.stringify({ estado_consulta: "error", error_consulta: "La Rama no respondió." }) });
+await p.goto(`${BASE}/app/procesos/${proc.id}/informe`);
+texto = await cuerpo();
+esperar(texto.includes("Atención:") && texto.includes("pueden no estar al día"), "con la Rama caída, advierte que puede no estar al día");
+esperar(texto.includes("Último intento") && !texto.includes("revisada por Walaw"), "y no dice 'revisada' en el pie");
+await p.emulateMedia({ media: "print" });
+esperar(await p.getByText("pueden no estar al día").isVisible(), "la advertencia también sale impresa");
+await p.emulateMedia({ media: "screen" });
+await p.goto(`${BASE}/app/procesos/${proc.id}`);
+await p.getByRole("button", { name: /Compartir con el cliente/ }).first().click();
+const msj = await p.locator("textarea").first().inputValue();
+esperar(!msj.includes("revisada el") && msj.includes("Según la Consulta de Procesos"), "el mensaje al cliente tampoco dice 'revisada el'");
+
 await nav.close();
 await fetch(`${SB}/auth/v1/admin/users/${u.id}`, { method: "DELETE", headers: H });
 await rest(`organizaciones?id=eq.${org}`, { method: "DELETE" });
