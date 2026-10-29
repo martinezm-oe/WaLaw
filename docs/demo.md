@@ -17,7 +17,8 @@
    Registrar y buscar → informe final (encontrados, no encontrados, inválidos) y descargarlo en Excel.
    Alternativa: plantilla de Excel → carga masiva.
    Extra: Procesos → **¿Cuáles me faltan?** → pegar la lista del bufete → ver cuáles no están → "Registrar los que faltan".
-3. **Ver actuaciones** (2 min): abrir un proceso → línea de tiempo, partes, términos, notas internas.
+3. **Ver actuaciones** (2 min): abrir un proceso → arriba dice quién demanda a quién; línea de tiempo, términos y notas internas.
+   En el celular, los botones **Datos · Partes · Fuentes · Notas** llevan directo a cada sección.
    En una actuación con documentos (p. ej. un auto) toca **Ver documentos** → **Descargar**: baja el PDF oficial de
    la Rama Judicial sin salir de Walaw (no se guardan copias). Si la Rama está lenta, "Intentar de nuevo".
    En **Fuentes vigiladas** activa **Publicaciones procesales**: Walaw busca en los estados del despacho los

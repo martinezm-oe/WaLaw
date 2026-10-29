@@ -56,11 +56,13 @@ export function armarMonitor(filas: FilaConsultas[], hoy: string, dias = 30): Mo
   const noEncontrado = lista.reduce((s, d) => s + d.noEncontrado, 0);
   const error = lista.reduce((s, d) => s + d.error, 0);
   const consultas = ok + noEncontrado + error;
+  // Exitosa = la fuente respondió. "No encontrado" también es una respuesta (el radicado no está en esa fuente);
+  // solo cuentan como falla las consultas en que la fuente no contestó.
   return {
     dias: lista,
-    totales: { consultas, ok, noEncontrado, error, exito: porcentaje(ok, consultas), minutosAhorrados: ok * MINUTOS_POR_CONSULTA },
+    totales: { consultas, ok, noEncontrado, error, exito: porcentaje(consultas - error, consultas), minutosAhorrados: ok * MINUTOS_POR_CONSULTA },
     porFuente: [...fuentes.values()]
-      .map(({ ms, ...f }) => ({ ...f, exito: porcentaje(f.ok, f.consultas), promedioSeg: f.consultas > 0 ? Math.round(ms / f.consultas / 100) / 10 : 0 }))
+      .map(({ ms, ...f }) => ({ ...f, exito: porcentaje(f.consultas - f.error, f.consultas), promedioSeg: f.consultas > 0 ? Math.round(ms / f.consultas / 100) / 10 : 0 }))
       .sort((a, b) => b.consultas - a.consultas),
   };
 }

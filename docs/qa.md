@@ -30,3 +30,17 @@
 - Supabase y Vercel reales (dependen de los pendientes 1, 6 y 7 de Oscar).
 - La Rama Judicial real desde Vercel (pendiente 2.5; la última vez estaba caída para todos).
 - Correos reales (Resend, pendiente 4).
+
+## Repaso de la demo — 28-oct-2026 (noche, sesión automática)
+Recorrido completo de `docs/demo.md` como abogado, en celular (390 px) y computador (1280 px), con capturas.
+Las 28 suites de `scripts/probar-todo.sh` en verde antes y después.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | En el celular, tras **Registrar proceso** la página abría a media línea de tiempo (conservaba la posición del formulario) y no se veía "Proceso registrado. Encontramos N actuaciones" | La página del proceso abre arriba después de registrarlo |
+| 2 | En el celular, Datos, Partes, Fuentes y Notas quedaban debajo de 40 actuaciones (~5.000 px de scroll) | Atajos "Datos · Partes · Fuentes · Notas" bajo el encabezado (solo celular) |
+| 3 | El encabezado del proceso no decía quién demanda a quién | "DEMANDANTE contra DEMANDADO" bajo el radicado (y el despacho cuando hay alias) |
+| 4 | Consultas mostraba "71 % exitosas" porque un radicado **no encontrado** contaba como falla | Exitosa = la fuente respondió; solo cuenta como falla cuando la fuente no contestó |
+| 5 | La prueba del tablero fallaba al repetirla sin reiniciar el CPNU falso (actuación idéntica a la de la corrida anterior) | La prueba usa una anotación única y espera a que termine "Consultar ahora" |
+
+Comprobado también: la ruta `/api/spike/cpnu` en Vercel devolvió `"ok": true` (la Rama responde desde Vercel; el primer intento a veces tarda más de 60 s).

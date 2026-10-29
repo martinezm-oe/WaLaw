@@ -51,14 +51,14 @@ for (const [r, alias] of [["11001310300220260000300", "Ejecutivo Uno"], ["110013
   await p.waitForURL(/\/app\/procesos\/[0-9a-f-]+/, { timeout: 60000 });
 }
 // Una actuación nueva hoy en "Ejecutivo Uno"
-const hoy = new Date().toISOString().slice(0, 10);
+const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Bogota" }); // fecha de Colombia (de noche en UTC ya es mañana)
 await p.goto(`${BASE}/app/procesos?q=Ejecutivo`);
 await p.getByRole("link", { name: "Ejecutivo Uno" }).first().click();
-await fetch(`${CPNU}/__agregar?radicado=11001310300220260000300&actuacion=Auto%20Libra%20Mandamiento&fecha=${hoy}`, { method: "POST" });
+await fetch(`${CPNU}/__agregar?radicado=11001310300220260000300&actuacion=Auto%20Libra%20Mandamiento&anotacion=prueba%20${t}&fecha=${hoy}`, { method: "POST" });
 await p.waitForURL(/\/app\/procesos\/[0-9a-f-]+/);
 await pasarUnosMinutos(p.url());
 await p.getByRole("button", { name: "Consultar ahora" }).click();
-await visible(p.getByText("Auto Libra Mandamiento"));
+await visible(p.getByText(`prueba ${t}`)); // espera a que termine "Consultar ahora"
 
 await p.goto(`${BASE}/app`);
 const cifra = async (etiqueta) => (await p.getByText(etiqueta, { exact: true }).locator("xpath=following-sibling::p[1]").textContent())?.trim();
