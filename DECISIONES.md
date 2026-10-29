@@ -271,3 +271,10 @@ Para que los bufetes no se enteren tarde (y para convertir pruebas en clientes),
 los administradores 3 días antes, el día en que termina y el día siguiente (ya sin vigilancia). El correo
 resume lo que Walaw hizo en la prueba (procesos vigilados, actuaciones detectadas) y sugiere el plan más
 pequeño donde caben sus procesos. Si existe `CORREO_AVISOS_WALAW`, las respuestas llegan a ese correo.
+
+## D52 · Términos publicados en el Inicio — 2026-10-29
+La CPNU trae, en algunas actuaciones, la fecha en que inicia y finaliza un término (traslados, etc.).
+Walaw ya las guardaba; ahora el Inicio muestra los que aún no vencen, del más próximo al más lejano. Son
+las fechas que publicó el despacho: Walaw no calcula términos (no conoce suspensiones, días hábiles del
+despacho ni notificaciones por fuera de la consulta) y lo recuerda en la tarjeta.
+
