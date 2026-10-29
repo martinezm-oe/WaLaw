@@ -278,3 +278,8 @@ Walaw ya las guardaba; ahora el Inicio muestra los que aún no vencen, del más 
 las fechas que publicó el despacho: Walaw no calcula términos (no conoce suspensiones, días hábiles del
 despacho ni notificaciones por fuera de la consulta) y lo recuerda en la tarjeta.
 
+
+## D53 · El correo de la mañana recuerda los términos que vencen hoy o mañana — 2026-10-29
+Con las fechas que publica el despacho (no calculadas por Walaw), el correo diario incluye "Términos que
+vencen hoy o mañana" para el responsable del proceso (o los admins). Si no hay actuaciones nuevas, el
+correo sale igual cuando hay un término por vencer. Recuerda verificarlos en el expediente.
