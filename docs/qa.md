@@ -44,3 +44,17 @@ Las 28 suites de `scripts/probar-todo.sh` en verde antes y después.
 | 5 | La prueba del tablero fallaba al repetirla sin reiniciar el CPNU falso (actuación idéntica a la de la corrida anterior) | La prueba usa una anotación única y espera a que termine "Consultar ahora" |
 
 Comprobado también: la ruta `/api/spike/cpnu` en Vercel devolvió `"ok": true` (la Rama responde desde Vercel; el primer intento a veces tarda más de 60 s).
+
+## Repaso de la demo — 29-oct-2026 (madrugada, sesión automática)
+Las 28 suites en verde al empezar. Se revisó qué pasa en la demo **si la Rama Judicial está lenta** (el 28-oct se
+vio que desde Vercel el primer intento a veces tarda más de 60 s).
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | Ninguna consulta a la Rama tenía tope total: con la Rama lenta, un eslabón del robot podía pasar de 60 s, Vercel lo mataba y **la cadena se rompía: el robot se detenía ese día** (sin correos) | Tope de 52 s por eslabón; no empieza un proceso si quedan menos de 8 s y lo deja al siguiente eslabón |
+| 2 | En la demo, **Registrar proceso** o **Consultar ahora** con la Rama lenta podían terminar en la pantalla de error | La consulta se corta a los 42 s: el proceso queda "No consultado — la Rama Judicial respondió muy lento" y el robot lo reintenta |
+| 3 | La primera consulta en lote (Pegar radicados / Excel) podía pasar de 60 s con 3 procesos lentos y la barra se detenía con error | Cada llamada termina antes de 50 s; los que no alcanzan siguen en la próxima vuelta |
+| 4 | "Ver documentos" podía pasar su tope de 30 s (15 s + reintento de 15 s) | Tope de la ruta a 40 s |
+
+Prueba nueva: `npm run e2e:lenta` (16 verificaciones) + 4 unitarias en `tests/cpnu.test.ts`. 29 suites en verde.
+

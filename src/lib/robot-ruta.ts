@@ -7,6 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const MAX_ESLABONES = 400; // freno de seguridad: ~5 horas de cadena como máximo
 const ESPERA_REINTENTO_MS = 40_000;
+// Solo pruebas: ROBOT_LIMITE_MS lo acorta para simular una Rama lenta sin esperar un minuto por eslabón
+const LIMITE_ESLABON_MS = Number(process.env.ROBOT_LIMITE_MS) || 52_000;
 
 const RUTA: Record<Turno, string> = { manana: "/api/cron/robot", tarde: "/api/cron/robot-tarde" };
 
@@ -29,6 +31,9 @@ export function crearRutaRobot(turno: Turno) {
       return NextResponse.json({ error: "No autorizado" }, { status: 401 });
     }
 
+    // Vercel corta la función a los 60 s desde que llega la llamada (contando la espera de reintentos):
+    // el trabajo del eslabón termina, a más tardar, a los 52 s, con margen para guardar y llamar al siguiente
+    const limite = Date.now() + LIMITE_ESLABON_MS;
     const params = request.nextUrl.searchParams;
     const eslabon = Number(params.get("eslabon") ?? 0) || 0;
     const cerrar = params.get("accion") === "cerrar";
@@ -60,6 +65,7 @@ export function crearRutaRobot(turno: Turno) {
         corte,
         // Este eslabón ya esperó 40 s: no le alcanza para Publicaciones Procesales (va en el siguiente)
         fuentesComplementarias: !esperar,
+        limite,
       });
 
       const siguiente = new URL(RUTA[turno], base);

@@ -20,6 +20,11 @@ const SIN_SUSCRIPCION =
   "Tu periodo de prueba terminó: Walaw no está vigilando procesos de tu bufete. Elige un plan en /planes para seguir.";
 /** Pausa mínima entre dos consultas manuales del mismo proceso (respeto con la Rama Judicial) */
 const PAUSA_CONSULTA_MANUAL_MS = 60_000;
+/**
+ * Vercel corta las acciones a los 60 s (maxDuration de la página). La consulta a la Rama se corta antes
+ * (deja margen para guardar las actuaciones) y, si no alcanzó, el proceso queda "No consultado" y el robot lo reintenta.
+ */
+const LIMITE_CONSULTA_MS = 42_000;
 
 /** Registra un proceso y hace de una vez la primera consulta a la fuente. */
 export async function registrarProceso(_: EstadoRegistro, form: FormData): Promise<EstadoRegistro> {
@@ -31,6 +36,7 @@ export async function registrarProceso(_: EstadoRegistro, form: FormData): Promi
   const alias = String(form.get("alias") ?? "").trim().slice(0, 120) || null;
   const responsable = String(form.get("responsable") ?? "") || null;
 
+  const inicio = Date.now();
   const supabase = await createClient();
   if ((await cupoProcesos(supabase, organizacion)).disponibles === 0) return { error: mensajeLimite(organizacion, "procesos") };
   const { data: proceso, error } = await supabase
@@ -47,7 +53,8 @@ export async function registrarProceso(_: EstadoRegistro, form: FormData): Promi
   // Primera consulta inmediata. Si la Rama está caída, el proceso queda "no consultado"
   // y el robot lo reintenta: el registro no se pierde.
   try {
-    await actualizarProceso(createAdminClient(), proceso as Proceso, { completa: true });
+    // Con tope de tiempo: si la Rama está muy lenta, el abogado ve "No consultado" en vez de una pantalla de error
+    await actualizarProceso(createAdminClient(), proceso as Proceso, { completa: true, limite: inicio + LIMITE_CONSULTA_MS });
   } catch {
     // Se registra igual; el detalle mostrará el estado
   }
@@ -144,10 +151,12 @@ export async function consultarAhora(form: FormData) {
   const completa = proceso.estado_consulta === "pendiente" || proceso.fecha_ultima_actuacion === null;
   const inicio = Date.now();
   const admin = createAdminClient();
-  await actualizarProceso(admin, proceso as Proceso, { completa });
-  // Fuentes complementarias activas, con un tope de tiempo (el portal a veces es muy lento; el robot reintenta)
+  await actualizarProceso(admin, proceso as Proceso, { completa, limite: inicio + LIMITE_CONSULTA_MS });
+  // Fuentes complementarias activas, con un tope de tiempo (el portal a veces es muy lento; el robot reintenta).
+  // Nunca pasan de los 52 s de la acción.
   try {
-    await actualizarFuentesComplementarias(admin, proceso as Proceso, { limite: Math.max(inicio + 30_000, Date.now() + 8_000) });
+    const limite = Math.min(inicio + 52_000, Math.max(inicio + 30_000, Date.now() + 8_000));
+    await actualizarFuentesComplementarias(admin, proceso as Proceso, { limite });
   } catch {
     // El robot las revisa en la próxima revisión
   }

@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-28 20:20 COT — repaso de la demo en celular: el proceso abre arriba tras registrarlo, atajos a Partes/Notas, partes en el encabezado y % de consultas corregido; además se comprobó que la Rama responde desde Vercel.
+> Última sesión automática: 2026-10-29 00:10 COT — si la Rama Judicial está lenta, el robot ya no se detiene a mitad de la madrugada y registrar o "Consultar ahora" muestran "No consultado" en vez de una pantalla de error.
 
-> Última actualización: 2026-10-28 16:18 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
+> Última actualización: 2026-10-29 00:10 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
 ## PENDIENTES DE OSCAR
 
@@ -94,5 +94,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Bienvenida guiada y "¿Te llamamos?" (P1 #9) | hecha (28-oct) | `feature/bienvenida-guiada` | La primera vez que alguien entra: **recorrido de 5 pasos** que resalta Procesos, Avisos, Reportes y Ayuda en el menú (computador y celular; teclado, Esc para saltar; sale una sola vez y se repite desde Ayuda). Ayuda → **¿Te llamamos?** (celular, horario, motivo) → aparece en el **Panel del dueño** con "Marcar atendida" y correo a `CORREO_AVISOS_WALAW` si hay Resend. Migración `…011` (`usuarios.bienvenida_vista_en`, tabla `solicitudes_llamada` con RLS, máx. 3 al día). `npm run e2e:bienvenida` (35 pruebas) + 10 SQL. |
 | Simulador de precios (P1 #10) | hecha (28-oct) | `feature/simulador-precios` | `/planes` → **Calcula cuánto pagarías**: procesos (con atajos 50/150/400/1.000) y personas → plan que le sirve, valor mensual o anual, ahorro anual, costo por proceso y horas al mes que tomaría revisarlos a mano; resalta la tarjeta del plan; +2.000 → "Hablemos". Usa los precios de `src/lib/planes.ts` (pendiente 8). `npm run e2e:simulador` (18 pruebas) + 5 unitarias. Frecuencia por proceso no se hizo (opcional). |
 | Repaso de la demo (28-oct noche) | hecha | `feature/repaso-demo` | Recorrido de docs/demo.md en celular y computador. 4 arreglos (ver `docs/qa.md`, sección "Repaso de la demo"): abrir arriba tras registrar, atajos Datos/Partes/Fuentes/Notas en el celular, "demandante contra demandado" en el encabezado, % de consultas exitosas. Las 28 suites en verde. |
-| Repaso de la demo (29-oct madrugada) | en curso (2026-10-28 23:40 COT) | `feature/repaso-demo-2` | Segundo recorrido de docs/demo.md. |
+| Repaso de la demo (29-oct madrugada) | hecha | `feature/consultas-con-tope` | Rama lenta: tope de tiempo en todas las consultas (robot 52 s por eslabón, registrar / consultar ahora 42 s, lote 50 s, documentos 40 s). Antes, con la Rama lenta, Vercel podía cortar un eslabón y el robot se detenía ese día. `npm run e2e:lenta` (16 pruebas) + 4 unitarias. 29 suites en verde. Ver `docs/qa.md`. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |

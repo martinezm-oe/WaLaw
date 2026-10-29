@@ -33,15 +33,20 @@ export type EstadoFalso = {
   formato?: "busqueda-renombrada" | "actuaciones-renombradas" | "campos-renombrados" | "lista-vacia";
   /** Documentos por idRegActuacion. Si no se define, cada actuación tiene 2 documentos de ejemplo. */
   documentos?: Record<number, { nombre: string }[]>;
+  /** Simula una Rama lenta: cada respuesta tarda estos milisegundos */
+  demoraMs?: number;
   llamadas: string[];
 };
 
 const POR_PAGINA = 40;
 
 export async function iniciarCpnuFalso(estado: EstadoFalso) {
-  const servidor = http.createServer((req, res) => {
+  const servidor = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
     estado.llamadas.push(url.pathname + url.search);
+    if (estado.demoraMs) await new Promise((r) => setTimeout(r, estado.demoraMs));
+    // Si quien llamó se cansó de esperar, ya no hay a quién responderle
+    if (res.destroyed || req.socket.destroyed) return;
     const json = (status: number, body: unknown) => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(body));

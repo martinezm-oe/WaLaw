@@ -6,7 +6,8 @@ import { organizacionActiva } from "@/lib/suscripcion";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+// Peor caso del cliente de documentos: 15 s + 1 s de espera + 15 s del reintento
+export const maxDuration = 40;
 
 /**
  * Lista de documentos de una actuación, pedida en vivo a la Rama Judicial cuando el abogado la abre.

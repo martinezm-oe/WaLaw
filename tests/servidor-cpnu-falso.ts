@@ -52,6 +52,13 @@ iniciarCpnuFalso(estado).then(({ base }) => {
         res.writeHead(200).end("ok");
         return;
       }
+      // Control: simular una Rama lenta (POST /__lenta?ms=4000; ms=0 la vuelve normal)
+      if (req.method === "POST" && req.url?.startsWith("/__lenta")) {
+        const u = new URL(req.url, "http://x");
+        estado.demoraMs = Number(u.searchParams.get("ms") ?? 0) || undefined;
+        res.writeHead(200).end("ok");
+        return;
+      }
       // Control: simular caída de la Rama (POST /__caida?status=502&veces=3)
       if (req.method === "POST" && req.url?.startsWith("/__caida")) {
         const u = new URL(req.url, "http://x");

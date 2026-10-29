@@ -12,6 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 import { BotonConsultar } from "../[id]/cliente";
 import { consultarAhora } from "../acciones";
 
+// La acción de registrar / "Consultar ahora" consulta la Rama Judicial: puede tardar (tope interno de 42 s)
+export const maxDuration = 60;
 export const metadata: Metadata = { title: "Procesos no consultados" };
 
 export default async function NoConsultadosPage() {

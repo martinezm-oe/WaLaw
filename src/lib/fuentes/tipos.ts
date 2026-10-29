@@ -35,6 +35,11 @@ export type OpcionesConsulta = {
   fechaUltimaConocida?: string | null;
   /** Primera vez: traer todas las páginas. Robot diario: solo la primera (las más nuevas). */
   completa?: boolean;
+  /**
+   * Hora máxima (epoch ms) para terminar la consulta. Vercel corta cada función a los 60 s: si la Rama
+   * está lenta, es mejor devolver "no consultado" a tiempo que dejar la pantalla o el robot colgados.
+   */
+  limite?: number;
 };
 
 export type ResultadoConsulta =

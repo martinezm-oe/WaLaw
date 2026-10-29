@@ -22,6 +22,7 @@ correr "Varias fuentes"        node e2e/fuentes.mjs
 correr "Documentos"            node e2e/documentos.mjs
 correr "Robot diario"          node e2e/robot.mjs
 correr "Revisión de la tarde"  node e2e/revision-tarde.mjs
+correr "Rama lenta (tope 60 s)" node e2e/rama-lenta.mjs
 correr "Avisos y correo"       node e2e/notificaciones.mjs
 correr "Buscador de avisos"    node e2e/avisos-buscar.mjs
 correr "Resumen semanal"       node e2e/resumen.mjs

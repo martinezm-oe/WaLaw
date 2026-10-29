@@ -10,6 +10,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const POR_LOTE = 3;
+/** Vercel corta a los 60 s: las consultas terminan a más tardar a los 50 s (si la Rama está lenta, quedan "no consultado") */
+const LIMITE_MS = 50_000;
+/** Para empezar otro proceso del lote deben quedar al menos 10 s; si no, queda pendiente para la siguiente llamada */
+const MARGEN_MS = 10_000;
 
 /** Si la pantalla manda `{ ids: [...] }`, solo se consultan esos (p. ej. los de una carga pegada). */
 async function leerIds(request: Request): Promise<string[] | null> {
@@ -24,6 +28,7 @@ async function leerIds(request: Request): Promise<string[] | null> {
  * para no pasar el tiempo límite. La pantalla la llama en bucle mostrando el avance.
  */
 export async function POST(request: Request) {
+  const limite = Date.now() + LIMITE_MS;
   const supabase = await createClient();
   const {
     data: { user },
@@ -47,8 +52,10 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const resultados = [];
   for (const p of (pendientes ?? []) as Proceso[]) {
+    // El primero siempre se consulta (así la pantalla siempre avanza); los demás, si alcanza el tiempo
+    if (resultados.length > 0 && limite - Date.now() < MARGEN_MS) break;
     try {
-      resultados.push(await actualizarProceso(admin, p, { completa: true }));
+      resultados.push(await actualizarProceso(admin, p, { completa: true, limite }));
     } catch (err) {
       resultados.push({ procesoId: p.id, estado: "error", nuevas: 0, error: String(err) });
     }
