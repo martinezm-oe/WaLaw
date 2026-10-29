@@ -30,7 +30,8 @@
     "e2e:documentos": "node e2e/documentos.mjs",
     "e2e:bienvenida": "node e2e/bienvenida.mjs",
     "e2e:simulador": "node e2e/simulador.mjs",
-    "e2e:lenta": "node e2e/rama-lenta.mjs"
+    "e2e:lenta": "node e2e/rama-lenta.mjs",
+    "e2e:terminos": "node e2e/terminos.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
