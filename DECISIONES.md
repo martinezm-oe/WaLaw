@@ -289,3 +289,9 @@ Los abogados viven en su calendario. "Agregar a mi calendario" (Inicio) descarga
 y "Agregar al calendario" (detalle) uno solo, como archivo .ics estándar (Google Calendar, Outlook, iPhone):
 evento de día completo el día del vencimiento, recordatorio el día anterior y enlace al proceso. Es una
 descarga con sesión (no un enlace público suscribible): así nadie fuera del bufete puede verlos.
+
+## D55 · "Compartir con el cliente" — 2026-10-29
+Los abogados le cuentan a su cliente cómo va el proceso, casi siempre por WhatsApp. En el detalle, "Compartir con
+el cliente" arma un mensaje editable (partes, radicado, despacho y las 3 últimas actuaciones, con la fecha de la
+revisión) y lo envía por WhatsApp o lo copia. No incluye el nombre interno ni las notas del bufete, que pueden
+tener cosas que el cliente no debe ver. Nada se envía solo: el abogado decide.
