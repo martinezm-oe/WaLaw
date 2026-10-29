@@ -13,7 +13,7 @@ import type { ActuacionFuente, Conector, DatosProceso, OpcionesConsulta, Resulta
 export const CPNU_BASE = "https://consultaprocesos.ramajudicial.gov.co:448/api/v2";
 /** Cuando la Rama responde tan lento que la consulta no alcanza a terminar dentro del tiempo de la función */
 export const MENSAJE_LENTA =
-  "La Rama Judicial respondió muy lento y la consulta no alcanzó a terminar. Walaw la vuelve a intentar más tarde.";
+  "La Rama Judicial respondió muy lento y la consulta no alcanzó a terminar.";
 
 const MAX_PAGINAS = 15; // 15 × 40 = 600 actuaciones en la carga inicial
 

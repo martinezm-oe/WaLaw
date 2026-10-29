@@ -25,6 +25,13 @@ Funciona igual que la de la madrugada (eslabones, reservas, reintentos), con est
 2. Durante ~45 segundos toma procesos de a 5 (reservándolos 3 minutos para que nadie más los tome)
    y los consulta uno por uno: búsqueda + página 1 de actuaciones (+ detalle si hubo movimiento).
 3. Si queda trabajo, se llama a sí misma (siguiente "eslabón"). Así nunca pasa del límite de 60 s de Vercel.
+   **Tope duro de 52 s por eslabón** (contado desde que llega la llamada, incluida la espera de reintentos):
+   ninguna llamada a la Rama pasa de ahí y no se empieza un proceso si quedan menos de 8 s (se libera para el
+   siguiente eslabón). Si Vercel matara un eslabón a mitad, la cadena se rompería y el robot se detendría ese día.
+   Una consulta que no alcanza queda "No consultado" con el mensaje *"La Rama Judicial respondió muy lento…"* y se
+   reintenta como cualquier falla. Lo mismo vale fuera del robot: registrar un proceso y "Consultar ahora" cortan la
+   consulta a los 42 s, y la primera consulta en lote (`/api/procesos/consultar-pendientes`) a los 50 s.
+   Prueba: `npm run e2e:lenta` (CPNU falso con 1,5 s y 5 s por respuesta; `ROBOT_LIMITE_MS=12000` acorta el tope).
 4. Orden: primero los nunca consultados, luego los consultados hace más tiempo.
 5. **Si la Rama falla**, el proceso queda "No consultado" (conserva sus datos) y se reintenta hasta 4 veces,
    con 10 minutos entre intentos, **hasta las 7:15 a. m.** Después se cierra el día.

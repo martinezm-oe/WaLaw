@@ -7,7 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const MAX_ESLABONES = 400; // freno de seguridad: ~5 horas de cadena como máximo
 const ESPERA_REINTENTO_MS = 40_000;
-const LIMITE_ESLABON_MS = 52_000;
+// Solo pruebas: ROBOT_LIMITE_MS lo acorta para simular una Rama lenta sin esperar un minuto por eslabón
+const LIMITE_ESLABON_MS = Number(process.env.ROBOT_LIMITE_MS) || 52_000;
 
 const RUTA: Record<Turno, string> = { manana: "/api/cron/robot", tarde: "/api/cron/robot-tarde" };
 
