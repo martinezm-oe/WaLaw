@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-29 00:10 COT — si la Rama Judicial está lenta, el robot ya no se detiene a mitad de la madrugada y registrar o "Consultar ahora" muestran "No consultado" en vez de una pantalla de error.
+> Última sesión automática: 2026-10-29 04:10 COT — repaso de la demo: Avisos ya no sale vacío en un bufete nuevo (muestra lo más reciente de sus procesos), radicado visible en cada aviso y Ajustes aclara que la casilla de correos incluye el resumen de los lunes.
 
-> Última actualización: 2026-10-29 00:10 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
+> Última actualización: 2026-10-29 04:10 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
 ## PENDIENTES DE OSCAR
 
@@ -95,4 +95,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Simulador de precios (P1 #10) | hecha (28-oct) | `feature/simulador-precios` | `/planes` → **Calcula cuánto pagarías**: procesos (con atajos 50/150/400/1.000) y personas → plan que le sirve, valor mensual o anual, ahorro anual, costo por proceso y horas al mes que tomaría revisarlos a mano; resalta la tarjeta del plan; +2.000 → "Hablemos". Usa los precios de `src/lib/planes.ts` (pendiente 8). `npm run e2e:simulador` (18 pruebas) + 5 unitarias. Frecuencia por proceso no se hizo (opcional). |
 | Repaso de la demo (28-oct noche) | hecha | `feature/repaso-demo` | Recorrido de docs/demo.md en celular y computador. 4 arreglos (ver `docs/qa.md`, sección "Repaso de la demo"): abrir arriba tras registrar, atajos Datos/Partes/Fuentes/Notas en el celular, "demandante contra demandado" en el encabezado, % de consultas exitosas. Las 28 suites en verde. |
 | Repaso de la demo (29-oct madrugada) | hecha | `feature/consultas-con-tope` | Rama lenta: tope de tiempo en todas las consultas (robot 52 s por eslabón, registrar / consultar ahora 42 s, lote 50 s, documentos 40 s). Antes, con la Rama lenta, Vercel podía cortar un eslabón y el robot se detenía ese día. `npm run e2e:lenta` (16 pruebas) + 4 unitarias. 29 suites en verde. Ver `docs/qa.md`. |
+| Repaso de la demo (29-oct mañana) | hecha | `feature/avisos-actividad-reciente` | Avisos vacío en bufete nuevo → "Mientras tanto: lo más reciente en tus procesos" (8 últimas actuaciones según la fuente, aclarando que no son avisos; enlace desde Inicio); radicado junto a cada aviso; Ajustes: "Recibir correos de Walaw" incluye el resumen de los lunes. `npm run e2e:avisos-recientes` (15 pruebas). 30 suites en verde. Ver `docs/qa.md`. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |
