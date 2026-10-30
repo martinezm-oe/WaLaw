@@ -153,3 +153,16 @@ ni desbordes. 35 suites en verde antes y después.
 | 3 | Al terminar **Pegar radicados** decía "Desde mañana Walaw los revisa cada madrugada", distinto del detalle ("cada madrugada y cada tarde") | Mismo mensaje en los dos: "Desde ahora Walaw los revisa cada madrugada y cada tarde" |
 
 Pruebas: +3 verificaciones en `npm run e2e:avisos`, +1 en `npm run e2e:dashboard`, +1 en `npm run e2e:terminos`.
+
+## Repaso de la demo — 30-oct-2026 (mañana, sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva con un bufete de nombre largo, en celular (390 px) y computador (1280 px),
+más los Excel de Reportes revisados celda por celda. Sin errores en la consola. 35 suites en verde antes y después.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | **Tu semana**: "Llevan más tiempo quietos" y "Tus procesos con movimiento" mostraban solo el juzgado (dos del mismo despacho se veían iguales) y no decían hace cuánto | Radicado debajo de cada proceso y "Última actuación hace N meses" en los quietos |
+| 2 | **Pegar radicados**: el informe contaba "No encontrados" sin decir qué hacer, y en la lista ese proceso se llamaba solo "Proceso" | Aviso: revisar los 23 dígitos y eliminarlo si está mal; si es un proceso recién repartido, Walaw lo sigue buscando. En la lista y el detalle: "Radicado sin datos en la Rama". Mismo texto en el detalle y en Ayuda |
+| 3 | **Carga masiva**: el botón del archivo salía en inglés ("Choose File · No file chosen") según el navegador | Botón propio "Elegir archivo" con el nombre del archivo elegido; "Cargar procesos" se activa al elegirlo |
+| 4 | En computador, un **nombre de bufete largo** se salía del menú lateral por encima del borde | Se lee en hasta 2 renglones dentro del menú |
+
+Pruebas: +5 verificaciones en `npm run e2e:procesos`, +1 en `npm run e2e:pegar`, +2 en `npm run e2e:semana`, +2 en `node e2e/movil.mjs`.
