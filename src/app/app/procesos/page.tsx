@@ -225,7 +225,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                     <CargandoEnlace />
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-2 min-w-0 font-medium break-words" data-prueba="titulo-lista">
-                        {p.alias || titulo(p.despacho) || "Proceso"}
+                        {p.alias || titulo(p.despacho) || (p.estado_consulta === "no_encontrado" ? "Radicado sin datos en la Rama" : "Proceso por consultar")}
                       </p>
                       <EstadoProceso estado={p.estado_consulta} />
                     </div>

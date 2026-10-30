@@ -1,8 +1,8 @@
 "use client";
 
-import { FileSpreadsheet, Upload } from "lucide-react";
+import { FileSpreadsheet, FolderOpen, Upload } from "lucide-react";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 
 import { Alerta } from "@/components/ui/alerta";
 import { Button } from "@/components/ui/button";
@@ -79,6 +79,10 @@ export function FormularioProceso({ usuarios, yo }: { usuarios: Usuario[]; yo: s
 
 export function FormularioExcel() {
   const [estado, enviar, cargando] = useActionState(cargarExcel, null);
+  // El botón nativo del archivo sale en el idioma del navegador ("Choose File"): usamos uno propio en español
+  const [nombreArchivo, setNombreArchivo] = useState("");
+  // Al terminar la carga React limpia el formulario: también el nombre mostrado
+  useEffect(() => setNombreArchivo(""), [estado]);
 
   return (
     <div className="grid gap-4">
@@ -93,16 +97,31 @@ export function FormularioExcel() {
         </a>
       </Button>
       <form action={enviar} className="grid gap-3">
-        <Label htmlFor="archivo">Archivo de Excel (.xlsx)</Label>
-        <Input
-          id="archivo"
-          name="archivo"
-          type="file"
-          accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          required
-          className="h-auto py-2"
-        />
-        <Button type="submit" disabled={cargando} className="justify-self-start">
+        <span className="text-sm font-medium" id="archivo-titulo">
+          Archivo de Excel (.xlsx)
+        </span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <input
+            id="archivo"
+            name="archivo"
+            type="file"
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            required
+            aria-labelledby="archivo-titulo"
+            className="peer sr-only"
+            onChange={(e) => setNombreArchivo(e.currentTarget.files?.[0]?.name ?? "")}
+          />
+          <label
+            htmlFor="archivo"
+            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-md border bg-background px-3 text-sm font-medium shadow-xs hover:bg-accent peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
+          >
+            <FolderOpen className="size-4" aria-hidden /> Elegir archivo
+          </label>
+          <span className="min-w-0 break-all text-sm text-muted-foreground" data-prueba="archivo-elegido" aria-live="polite">
+            {nombreArchivo || "Ningún archivo elegido"}
+          </span>
+        </div>
+        <Button type="submit" disabled={cargando || !nombreArchivo} className="justify-self-start">
           <Upload aria-hidden /> {cargando ? "Cargando…" : "Cargar procesos"}
         </Button>
       </form>

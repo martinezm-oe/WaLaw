@@ -103,7 +103,7 @@ export default async function ProcesoPage({
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight">{p.alias || titulo(p.despacho) || "Proceso"}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">{p.alias || titulo(p.despacho) || (p.estado_consulta === "no_encontrado" ? "Radicado sin datos en la Rama" : "Proceso por consultar")}</h1>
           <p className="mt-1 font-mono text-sm text-muted-foreground select-all">{radicadoLegible(p.radicado)}</p>
           {p.alias && p.despacho && <p className="mt-1 text-sm text-muted-foreground">{titulo(p.despacho)}</p>}
           {partes.length > 0 && (
@@ -163,7 +163,8 @@ export default async function ProcesoPage({
       {p.estado_consulta === "no_encontrado" && (
         <Alerta tipo="info" className="mb-4">
           La fuente no tiene un proceso con este radicado. Revisa los 23 dígitos y la fuente; algunos despachos no publican en
-          la Consulta Nacional Unificada.
+          la Consulta Nacional Unificada. Walaw lo vuelve a buscar en cada revisión (sirve para procesos recién repartidos);
+          si el radicado está mal, elimínalo y regístralo de nuevo.
         </Alerta>
       )}
       {p.es_privado && (

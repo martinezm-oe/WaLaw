@@ -81,13 +81,17 @@ hoja.getCell("A7").value = "11001310300120200012300";           // repetido en e
 const rutaCarga = path.join(CAPTURAS, "carga.xlsx");
 await plantilla.xlsx.writeFile(rutaCarga);
 
+esperar(await visible(p.getByText("Elegir archivo")), "botón para elegir el archivo en español");
+esperar(await p.getByRole("button", { name: "Cargar procesos" }).isDisabled(), "sin archivo no deja cargar");
 await p.setInputFiles("#archivo", rutaCarga);
+esperar((await p.locator("[data-prueba=archivo-elegido]").innerText()) === "carga.xlsx", "muestra el nombre del archivo elegido");
 await p.getByRole("button", { name: "Cargar procesos" }).click();
 esperar(await visible(p.getByText(/Se registraron\s*2\s*procesos/)), "registra los 2 válidos");
 esperar(await visible(p.getByText("Ya estaba registrado.")), "avisa el ya registrado");
 esperar(await visible(p.getByText("El radicado debe tener 23 dígitos.")), "avisa el radicado corto");
 esperar(await visible(p.getByText(/Excel convirtió el radicado en número/)), "detecta el radicado dañado por Excel");
 esperar(await visible(p.getByText("Está repetido en el archivo.")), "detecta repetidos en el archivo");
+esperar((await p.locator("[data-prueba=archivo-elegido]").innerText()) === "Ningún archivo elegido", "tras cargar se limpia el archivo elegido");
 esperar(await visible(p.getByText(/no es de tu equipo/)), "avisa responsable que no es del equipo");
 await p.screenshot({ path: path.join(CAPTURAS, "carga-masiva.png"), fullPage: true });
 
@@ -99,6 +103,7 @@ esperar(await visible(p.getByText("3 procesos vigilados")), "la lista muestra 3 
 const tarjetas = p.locator("ul.grid > li");
 esperar((await tarjetas.getByText("No encontrado", { exact: true }).count()) === 1, "el radicado inexistente queda 'No encontrado' (sin inventar)");
 esperar((await tarjetas.getByText("Al día", { exact: true }).count()) === 2, "los otros dos quedan Al día");
+esperar(await visible(tarjetas.getByText("Radicado sin datos en la Rama")), "el no encontrado dice que la Rama no tiene datos (antes solo 'Proceso')");
 esperar(
   (await tarjetas.locator("[data-prueba=partes-lista]").first().innerText()).includes(" contra "),
   "la lista muestra quién demanda a quién (celular)"

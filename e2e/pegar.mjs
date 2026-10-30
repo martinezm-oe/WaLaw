@@ -87,6 +87,7 @@ esperar((await tarjeta("Ya estaban registrados")) === "1", "1 ya registrado");
 esperar((await tarjeta("Inválidos")) === "1", "1 inválido");
 esperar((await tarjeta("Repetidos en lo pegado")) === "1", "1 repetido");
 esperar(await visible(p.getByText("Juzgado 008 Civil del Circuito de Medellín")), "el informe muestra el despacho real de la fuente");
+esperar(await visible(p.getByText(/1 radicado no aparece en la Rama Judicial\. Revisa los 23 dígitos/)), "explica qué hacer con el no encontrado");
 const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
 esperar(ancho <= 390, `sin scroll horizontal en celular (${ancho}px)`);
 await p.screenshot({ path: path.join(CAPTURAS, "pegar-informe.png"), fullPage: true });

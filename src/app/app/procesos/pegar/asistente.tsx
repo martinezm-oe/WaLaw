@@ -347,6 +347,15 @@ function Informe({
       {fuenteCaida && (
         <Alerta tipo="info">La fuente no respondió durante la búsqueda. Los que faltan se consultan en la próxima revisión.</Alerta>
       )}
+      {cuenta("no_encontrado") > 0 && (
+        <Alerta tipo="info" data-prueba="aviso-no-encontrados">
+          {cuenta("no_encontrado") === 1
+            ? "1 radicado no aparece en la Rama Judicial."
+            : `${cuenta("no_encontrado").toLocaleString("es-CO")} radicados no aparecen en la Rama Judicial.`}{" "}
+          Revisa los 23 dígitos: si hay un error, elimínalo desde Procesos (filtro &quot;No encontrados&quot;). Si el radicado
+          está bien (p. ej. un proceso recién repartido), déjalo: Walaw lo vuelve a buscar en cada revisión.
+        </Alerta>
+      )}
       {sinCupo > 0 && (
         <Alerta tipo="info">{plural(sinCupo, "radicado no cupo", "radicados no cupieron")} en tu plan y no se registraron.</Alerta>
       )}
