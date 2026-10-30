@@ -45,7 +45,7 @@ const TEMAS: Tema[] = [
             </li>
             <li className="flex items-start gap-2">
               <EstadoProceso estado="no_encontrado" /> La Rama no tiene un proceso con ese radicado. Revisa los 23 dígitos y la
-              fuente.
+              fuente. Walaw lo sigue buscando en cada revisión, por si es un proceso recién repartido.
             </li>
           </ul>
         ),

@@ -83,6 +83,20 @@ for (const ruta of ["/app", "/app/procesos", detalle, "/app/notificaciones", "/a
   }
 }
 
+// Computador: el nombre largo del bufete no se sale del menú lateral (antes se cortaba sobre el borde)
+await p.setViewportSize({ width: 1280, height: 900 });
+await p.goto(`${BASE}/app`);
+{
+  const bufete = p.locator("[data-prueba=bufete-lateral]");
+  const caja = await bufete.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    const aside = e.closest("aside").getBoundingClientRect();
+    return { derecha: r.right, borde: aside.right, desborda: e.scrollWidth > e.clientWidth + 1 };
+  });
+  esperar(caja.derecha <= caja.borde && !caja.desborda, `computador: el nombre del bufete cabe en el menú lateral (${Math.round(caja.derecha)} ≤ ${Math.round(caja.borde)} px)`);
+  esperar((await bufete.innerText()).includes("Villalobos & Asociados"), "computador: el nombre del bufete se lee (hasta 2 renglones)");
+}
+
 await nav.close();
 const r = await (await fetch(`${SB}/rest/v1/usuarios?id=eq.${u.id}&select=organizacion_id`, { headers: H })).json();
 await fetch(`${SB}/auth/v1/admin/users/${u.id}`, { method: "DELETE", headers: H });

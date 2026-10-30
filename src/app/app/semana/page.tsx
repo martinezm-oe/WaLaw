@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Encabezado } from "@/components/app/encabezado";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { radicadoLegible, titulo } from "@/lib/formato";
+import { haceCuanto, radicadoLegible, titulo } from "@/lib/formato";
 import { MINUTOS_POR_CONSULTA, tiempoLegible } from "@/lib/monitor-consultas";
 import { type ProcesoSemana, resumirSemana } from "@/lib/resumen-semana";
 import { obtenerSesion } from "@/lib/sesion";
@@ -105,7 +105,14 @@ export default async function SemanaPage() {
                 {r.mios.map(({ proceso, nuevas: n }) => (
                   <li key={proceso.id}>
                     <Link href={`/app/procesos/${proceso.id}`} className="flex items-center gap-3 py-2 hover:underline">
-                      <span className="min-w-0 flex-1 truncate font-medium">{nombreDe(proceso)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{nombreDe(proceso)}</span>
+                        {(proceso.alias || proceso.despacho) && (
+                          <span className="block text-xs text-muted-foreground tabular-nums" data-prueba="radicado-semana">
+                            {radicadoLegible(proceso.radicado)}
+                          </span>
+                        )}
+                      </span>
                       <span className="shrink-0 text-muted-foreground tabular-nums">{plural(n, "actuación", "actuaciones")}</span>
                     </Link>
                   </li>
@@ -161,8 +168,12 @@ export default async function SemanaPage() {
                   <ul className="divide-y">
                     {r.quietos.slice(0, 5).map((p) => (
                       <li key={p.id}>
-                        <Link href={`/app/procesos/${p.id}`} className="block truncate py-2 hover:underline">
-                          {nombreDe(p)}
+                        <Link href={`/app/procesos/${p.id}`} className="block py-2 hover:underline">
+                          <span className="block truncate">{nombreDe(p)}</span>
+                          <span className="block text-xs text-muted-foreground tabular-nums" data-prueba="quieto-semana">
+                            {(p.alias || p.despacho) && <>{radicadoLegible(p.radicado)} · </>}
+                            Última actuación {haceCuanto(p.fecha_ultima_actuacion)}
+                          </span>
                         </Link>
                       </li>
                     ))}

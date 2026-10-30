@@ -46,10 +46,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="hidden border-r bg-muted/30 md:flex md:flex-col md:gap-6 md:p-4 print:hidden">
         <Logo href="/app" className="px-2" />
         <MenuLateral noLeidas={noLeidas ?? 0} dueno={esDueno(email)} admin={perfil.rol === "admin"} />
-        <div className="mt-auto grid gap-2 border-t pt-4">
-          <div className="px-2 text-sm">
+        <div className="mt-auto grid grid-cols-1 gap-2 border-t pt-4">
+          <div className="min-w-0 px-2 text-sm">
             <p className="truncate font-medium">{perfil.nombre}</p>
-            <p className="truncate text-xs text-muted-foreground">{organizacion.nombre}</p>
+            <p className="line-clamp-2 break-words text-xs text-muted-foreground" data-prueba="bufete-lateral">
+              {organizacion.nombre}
+            </p>
           </div>
           <form action={salir}>
             <Button variant="ghost" size="sm" className="w-full justify-start text-muted-foreground">

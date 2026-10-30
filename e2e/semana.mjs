@@ -104,6 +104,10 @@ esperar((await valor("No consultados en la última revisión")) === "1", "1 no c
 esperar((await valor("Sin responsable asignado")) === "1", "1 sin responsable");
 esperar(await visible(pa.getByText("Movimiento por abogado")) && (await pa.getByText("Carla Semana").isVisible()), "movimiento por abogado");
 esperar(await visible(pa.getByRole("link", { name: "Proceso Dormido" })), "los que llevan más tiempo quietos, con enlace");
+const dormido = (await pa.getByRole("link", { name: /Proceso Dormido/ }).textContent()) ?? "";
+esperar(dormido.includes("11001-31-03-004-2026-00003-00") && /Última actuación hace 2 meses/.test(dormido), `quietos: radicado y hace cuánto (${dormido})`);
+const filaAna = (await pa.getByRole("link", { name: /Verbal de Ana/ }).textContent()) ?? "";
+esperar(filaAna.includes("11001-31-03-004-2026-00002-00"), "con movimiento: radicado debajo del nombre");
 await pa.getByRole("link", { name: /Sin responsable asignado/ }).click();
 await pa.waitForURL(/responsable=sin/);
 esperar(await visible(pa.getByText("Proceso Caído").filter({ visible: true }).first()), "'Sin responsable' lleva a la lista filtrada");
