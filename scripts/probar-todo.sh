@@ -35,6 +35,7 @@ correr "Términos publicados"   node e2e/terminos.mjs
 correr "Compartir con el cliente" node e2e/compartir.mjs
 correr "Informe del proceso (PDF)" node e2e/informe.mjs
 correr "Notificaciones celular" node e2e/push.mjs
+correr "Cargando (servidor lento)" node e2e/cargando.mjs
 correr "Prueba vencida"        node e2e/suscripcion.mjs
 correr "Bufete grande (+1000)" node e2e/volumen.mjs
 correr "Panel del dueño"       node e2e/dueno.mjs
