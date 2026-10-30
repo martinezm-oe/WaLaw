@@ -166,3 +166,16 @@ más los Excel de Reportes revisados celda por celda. Sin errores en la consola.
 | 4 | En computador, un **nombre de bufete largo** se salía del menú lateral por encima del borde | Se lee en hasta 2 renglones dentro del menú |
 
 Pruebas: +5 verificaciones en `npm run e2e:procesos`, +1 en `npm run e2e:pegar`, +2 en `npm run e2e:semana`, +2 en `node e2e/movil.mjs`.
+
+## Repaso de la demo — 30-oct-2026 (8 a. m., sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva (registro → recorrido de bienvenida → Pegar radicados → Inicio, Procesos,
+Avisos, Tu semana, Consultas, Reportes, Equipo, Ajustes, Ayuda, Planes y detalle) en celular (390 px) y computador
+(1280 px). También se revisó la app publicada (walaw-ten.vercel.app): todas las páginas públicas responden. 35 suites en verde antes y después.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | **Procesos en computador**: la fila se resaltaba al pasar el mouse, pero solo el radicado abría el proceso; un clic en las partes, el despacho o el responsable no hacía nada | Un clic en cualquier parte de la fila abre el proceso (con la misma barra de "cargando"). La casilla de selección sigue funcionando sin abrirlo |
+| 2 | **Inicio → Actuaciones por semana**: la cifra encima de la barra se partía en dos renglones cuando tenía 2 dígitos ("12" se leía "1" y "2") | La cifra va en un solo renglón (y con punto de miles si llega a 1.000) |
+| 3 | Escribir `walaw-ten.vercel.app/login` (lo que muchos escriben por costumbre) daba "página no encontrada" | `/login`, `/entrar`, `/iniciar-sesion` llevan a **Ingresar**; `/signup`, `/registrarse`, `/crear-cuenta` llevan a **Registro** |
+
+Pruebas: +3 verificaciones en `npm run e2e:procesos`, +1 en `npm run e2e:dashboard`.
