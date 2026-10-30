@@ -68,6 +68,11 @@ esperar((await cifra("Cambios en 7 días")) === "1", "cambios en 7 días = 1");
 esperar(await visible(p.getByText("Actuaciones por semana")), "gráfica de actuaciones por semana");
 const barras = p.getByRole("button", { name: /Semana del/ });
 esperar((await barras.count()) === 12, "12 semanas en la gráfica");
+{
+  // Las cifras encima de las barras van en un solo renglón (antes "12" se partía en "1" y "2")
+  const altos = await p.locator("[data-prueba=etiqueta-barra]").evaluateAll((es) => es.map((e) => e.getBoundingClientRect().height));
+  esperar(altos.length > 0 && altos.every((h) => h < 20), `cifras de las barras en un renglón (${altos.map(Math.round).join(", ")} px)`);
+}
 await barras.last().hover();
 esperar(await visible(p.getByRole("tooltip")), "tooltip al pasar el mouse por una semana");
 await barras.first().focus();

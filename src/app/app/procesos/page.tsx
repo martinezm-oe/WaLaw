@@ -13,6 +13,7 @@ import { cupoProcesos } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
 import { createClient } from "@/lib/supabase/server";
 
+import { FilaProceso } from "./fila-proceso";
 import { ProcesadorPendientes } from "./procesador-pendientes";
 import { SeleccionMasiva } from "./seleccion-masiva";
 
@@ -261,8 +262,8 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                 </thead>
                 <tbody className="divide-y">
                   {procesos.map((p) => (
-                    <tr key={p.id} className="hover:bg-accent/50">
-                      <td className="px-3 py-2">
+                    <FilaProceso key={p.id}>
+                      <td className="px-3 py-2" data-sin-abrir>
                         <input
                           type="checkbox"
                           name="ids"
@@ -272,7 +273,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                         />
                       </td>
                       <td className="min-w-64 px-3 py-2">
-                        <Link href={`/app/procesos/${p.id}`} className="font-medium whitespace-nowrap hover:underline">
+                        <Link href={`/app/procesos/${p.id}`} className="font-medium whitespace-nowrap hover:underline" data-enlace-fila>
                           <CargandoEnlace />
                           {p.alias ?? radicadoLegible(p.radicado)}
                         </Link>
@@ -293,7 +294,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                       <td className="px-3 py-2">
                         <EstadoProceso estado={p.estado_consulta} />
                       </td>
-                    </tr>
+                    </FilaProceso>
                   ))}
                 </tbody>
               </table>

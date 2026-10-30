@@ -142,6 +142,21 @@ esperar(
   esperar(ancho >= 220, `las partes se leen en computador (ancho ${Math.round(ancho)} px)`);
 }
 await desk.screenshot({ path: path.join(CAPTURAS, "procesos-desktop.png") });
+{
+  // Un clic en cualquier parte de la fila abre el proceso (antes solo el radicado era enlace)
+  const fila = desk.locator("[data-prueba=fila-proceso]").first();
+  await fila.locator("td").nth(0).locator("input").check();
+  esperar(new URL(desk.url()).pathname === "/app/procesos", "marcar la casilla de la fila no abre el proceso");
+  await fila.locator("td").nth(0).locator("input").uncheck();
+  await fila.locator("[data-prueba=partes-lista]").click();
+  await desk.waitForURL(/\/app\/procesos\/[0-9a-f-]+$/, { timeout: 15_000 }).catch(() => {});
+  esperar(/\/app\/procesos\/[0-9a-f-]+$/.test(desk.url()), "clic en las partes (computador) abre el proceso");
+}
+{
+  // Direcciones por costumbre: /login lleva a Ingresar (antes "página no encontrada")
+  const r = await fetch(`${BASE}/login`, { redirect: "manual" });
+  esperar([307, 308].includes(r.status) && r.headers.get("location")?.endsWith("/ingresar"), `/login lleva a /ingresar (${r.status})`);
+}
 
 await navegador.close();
 fs.rmSync(rutaCarga, { force: true });

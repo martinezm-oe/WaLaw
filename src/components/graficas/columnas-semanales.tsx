@@ -66,8 +66,8 @@ export function ColumnasSemanales({ semanas, unidad }: { semanas: Semana[]; unid
                   >
                     {/* Etiqueta encima de la barra, fuera de su altura (no la encoge) */}
                     {conEtiqueta && (
-                      <span className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[11px] font-medium text-foreground tabular-nums">
-                        {s.valor}
+                      <span data-prueba="etiqueta-barra" className="absolute bottom-full left-1/2 mb-0.5 -translate-x-1/2 text-[11px] font-medium whitespace-nowrap text-foreground tabular-nums">
+                        {s.valor.toLocaleString("es-CO")}
                       </span>
                     )}
                   </span>
