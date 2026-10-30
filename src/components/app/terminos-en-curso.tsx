@@ -59,6 +59,9 @@ export async function TerminosEnCurso({ limite = 8 }: { limite?: number }) {
                     <p className="truncate text-sm font-medium">{t.proceso.alias || titulo(t.proceso.despacho) || radicadoLegible(t.proceso.radicado)}</p>
                   </Link>
                   <p className="truncate text-xs text-muted-foreground">{t.actuacion}</p>
+                  {(t.proceso.alias || t.proceso.despacho) && (
+                    <p className="text-xs whitespace-nowrap text-muted-foreground tabular-nums" data-prueba="radicado-termino">{radicadoLegible(t.proceso.radicado)}</p>
+                  )}
                   <p className={cn("text-xs", dias <= 2 ? "font-medium text-amber-800 dark:text-amber-300" : "text-muted-foreground")}>
                     Vence el {fechaCorta(t.fecha_fin_termino)} · {dias === 0 ? "hoy" : dias === 1 ? "mañana" : `en ${dias} días`}
                   </p>

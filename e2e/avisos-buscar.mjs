@@ -62,7 +62,8 @@ const [pB] = await rest("procesos", {
   method: "POST",
   body: JSON.stringify({ organizacion_id: sofia.org, radicado: "11001310300120200012300", alias: "Ejecutivo Banco Sur", responsable_id: sofia.id, despacho: "JUZGADO 001 CIVIL DEL CIRCUITO DE BOGOTÁ", partes: "Demandante: BANCO SUR | Demandado: PEDRO RAMÍREZ" }),
 });
-await aviso(sofia, pA.id, "Auto Admite Demanda", "Se admite la demanda de pertenencia", 0);
+const ANOTACION_LARGA = "Se admite la demanda de pertenencia y se ordena notificar a los demandados; se fija fecha para audiencia inicial el 18 de noviembre a las 9:00 a. m.";
+await aviso(sofia, pA.id, "Auto Admite Demanda", ANOTACION_LARGA, 0);
 await aviso(sofia, pB.id, "Fijación Estado", "Auto que ordena seguir adelante la ejecución", 0, true);
 await aviso(sofia, pB.id, "Auto Decreta Medidas Cautelares", "Embargo de cuentas", 1);
 await aviso(sofia, pA.id, "Recepción Memorial", "Memorial de la parte demandada", 6, true);
@@ -87,6 +88,13 @@ esperar(await p.getByText(/aviso del \d/).isVisible(), "en Anteriores se ve la f
 const items = p.locator("main section li");
 esperar((await items.count()) === 4, "4 avisos sin búsqueda");
 await p.screenshot({ path: path.join(CAPTURAS, "avisos-grupos.png"), fullPage: true });
+
+// La anotación es lo que el abogado necesita leer: se ve completa, sin cortarse en un renglón
+const anotacion = p.locator("[data-prueba=anotacion-aviso]", { hasText: "9:00 a. m." });
+const medidas = await anotacion.evaluate((el) => ({ sw: el.scrollWidth, cw: el.clientWidth, sh: el.scrollHeight, ch: el.clientHeight, alto: el.getBoundingClientRect().height, texto: el.innerText }));
+esperar(medidas.texto.trim() === ANOTACION_LARGA, "la anotación larga se muestra con todo su texto");
+esperar(medidas.sw <= medidas.cw && medidas.sh <= medidas.ch + 1, "la anotación no queda cortada (sin '…')");
+esperar(medidas.alto > 30, `la anotación larga ocupa varios renglones en el celular (${Math.round(medidas.alto)} px)`);
 
 const buscar = async (q) => {
   await p.fill("#q", q);

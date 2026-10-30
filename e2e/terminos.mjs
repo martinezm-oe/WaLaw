@@ -76,6 +76,7 @@ await tarjeta.waitFor({ timeout: 15_000 }).catch(() => {});
 esperar(await tarjeta.isVisible(), "el Inicio muestra la tarjeta de términos publicados");
 esperar(await tarjeta.getByText("Traslado recurso de reposición").isVisible(), "muestra el término que aún no vence");
 esperar(await tarjeta.getByText(/· en 2 días/).isVisible(), "con cuántos días faltan");
+esperar(await tarjeta.locator("[data-prueba=radicado-termino]").first().innerText() === "11001-31-03-001-2020-00123-00", "con el radicado del proceso");
 esperar(!(await tarjeta.getByText("Traslado ya vencido").isVisible()), "no muestra términos ya vencidos");
 esperar(!(await tarjeta.getByText("Fijación en estado").isVisible()), "no muestra lo que inicia y termina el mismo día");
 esperar(!(await tarjeta.getByText("Término de proceso archivado").isVisible()), "no muestra términos de procesos archivados");

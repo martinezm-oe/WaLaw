@@ -239,7 +239,10 @@ export default async function InicioPage() {
                     <Link href={`/app/procesos/${p.id}`} className="block hover:underline">
                       <p className="truncate text-sm font-medium">{p.alias || titulo(p.despacho) || radicadoLegible(p.radicado)}</p>
                     </Link>
-                    <p className="text-xs text-muted-foreground">Detectado {haceCuanto(p.ultimo_cambio)}</p>
+                    <p className="text-xs text-muted-foreground" data-prueba="ultimo-cambio">
+                      {(p.alias || p.despacho) && <span className="whitespace-nowrap tabular-nums">{radicadoLegible(p.radicado)} · </span>}
+                      Detectado {haceCuanto(p.ultimo_cambio)}
+                    </p>
                   </li>
                 ))}
               </ul>
