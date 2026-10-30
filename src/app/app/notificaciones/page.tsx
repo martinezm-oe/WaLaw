@@ -2,6 +2,7 @@ import { BellOff, CheckCheck, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CargandoEnlace } from "@/components/app/cargando-enlace";
 import { Encabezado } from "@/components/app/encabezado";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -217,6 +218,7 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                       href={`/app/procesos/${a.proceso!.id}`}
                       className={cn("flex gap-3 p-3 transition-colors hover:bg-accent", !a.leida && "bg-primary/5")}
                     >
+                      <CargandoEnlace />
                       <span
                         className={cn("mt-1.5 size-2 shrink-0 rounded-full", a.leida ? "bg-transparent" : "bg-primary")}
                         aria-label={a.leida ? undefined : "Sin leer"}
@@ -262,6 +264,7 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
             {recientes.map((r) => (
               <li key={r.id}>
                 <Link href={`/app/procesos/${r.proceso.id}`} className="flex gap-3 p-3 transition-colors hover:bg-accent">
+                  <CargandoEnlace />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">
                       {r.proceso.alias || titulo(r.proceso.despacho) || radicadoLegible(r.proceso.radicado)}

@@ -1,4 +1,4 @@
-// Prueba: al tocar el menú, la app muestra "Cargando…" mientras llega la página
+// Prueba: al tocar el menú o un proceso, la app muestra una barra de "cargando" mientras llega la página
 // (en Vercel el servidor puede tardar 1–2 s y antes la pantalla no cambiaba).
 // Requiere Supabase local + app corriendo. Simula un servidor lento demorando las respuestas de navegación.
 import { createRequire } from "node:module";
@@ -42,7 +42,7 @@ for (const ancho of [390, 1280]) {
   for (const [etiqueta, titulo] of [["Procesos", "Procesos"], ["Avisos", /Avisos/], ["Ajustes", "Ajustes"], ["Equipo", /Equipo/]]) {
     await p.waitForLoadState("networkidle");
     await menu.getByRole("link", { name: etiqueta }).click();
-    esperar(await visible(p.locator("[data-cargando]"), 1500), `${ancho}px: ${etiqueta} muestra "Cargando…" mientras el servidor responde`);
+    esperar(await visible(p.locator("[data-cargando]").first(), 1500), `${ancho}px: ${etiqueta} muestra la barra de "cargando" mientras el servidor responde`);
     esperar(await p.getByRole("navigation").first().isVisible(), `${ancho}px: el menú sigue a la vista mientras carga`);
     esperar(await visible(p.getByRole("heading", { name: titulo, level: 1 }), 15_000), `${ancho}px: luego llega ${etiqueta}`);
     esperar(await p.locator("[data-cargando]").count() === 0, `${ancho}px: "Cargando…" desaparece en ${etiqueta}`);
@@ -58,9 +58,13 @@ for (const ancho of [390, 1280]) {
   lento = true;
   await p.waitForLoadState("networkidle");
   await p.locator("a[href^='/app/procesos/']:visible").filter({ hasText: "11001-31-03-001-2020-00123-00" }).first().click();
-  esperar(await visible(p.locator("[data-cargando]"), 1500), `${ancho}px: abrir un proceso muestra "Cargando…"`);
+  esperar(await visible(p.locator("[data-cargando]").first(), 1500), `${ancho}px: abrir un proceso muestra "Cargando…"`);
   await p.waitForURL(/\/app\/procesos\/[0-9a-f-]{36}$/, { timeout: 15_000 });
   esperar(await visible(p.getByText("Juzgado 001 Civil del Circuito de Bogotá").first(), 15_000), `${ancho}px: luego llega el detalle`);
+  // Abrir una página desde cero no muestra la barra (solo aparece al navegar dentro de la app)
+  lento = false;
+  await p.goto(`${BASE}/app/procesos`);
+  esperar((await p.locator("[data-cargando]").count()) === 0, `${ancho}px: al abrir una página desde cero no queda la barra`);
   await p.close();
 }
 await navegador.close();

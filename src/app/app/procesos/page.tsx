@@ -2,6 +2,7 @@ import { Plus, Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CargandoEnlace } from "@/components/app/cargando-enlace";
 import { Encabezado } from "@/components/app/encabezado";
 import { EstadoProceso } from "@/components/app/estado-proceso";
 import { Button } from "@/components/ui/button";
@@ -221,6 +222,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                     href={`/app/procesos/${p.id}`}
                     className="block min-w-0 flex-1 rounded-lg border p-3 transition-colors hover:bg-accent"
                   >
+                    <CargandoEnlace />
                     <div className="flex items-start justify-between gap-2">
                       <p className="line-clamp-2 min-w-0 font-medium break-words" data-prueba="titulo-lista">
                         {p.alias || titulo(p.despacho) || "Proceso"}
@@ -271,6 +273,7 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
                       </td>
                       <td className="min-w-64 px-3 py-2">
                         <Link href={`/app/procesos/${p.id}`} className="font-medium whitespace-nowrap hover:underline">
+                          <CargandoEnlace />
                           {p.alias ?? radicadoLegible(p.radicado)}
                         </Link>
                         {p.alias && <p className="font-mono text-xs text-muted-foreground">{radicadoLegible(p.radicado)}</p>}

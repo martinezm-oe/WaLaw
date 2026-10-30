@@ -4,6 +4,7 @@ import { Activity, Bell, CircleHelp, FileSpreadsheet, FolderOpen, Home, Settings
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { IconoEnlace } from "@/components/app/cargando-enlace";
 import { cn } from "@/lib/utils";
 
 export const SECCIONES = [
@@ -50,7 +51,7 @@ export function MenuLateral({ noLeidas, dueno = false, admin = false }: { noLeid
               : "text-muted-foreground hover:bg-accent hover:text-foreground"
           )}
         >
-          <Icono className="size-4" aria-hidden />
+          <IconoEnlace icono={Icono} className="size-4" />
           {etiqueta}
           {href === "/app/notificaciones" && <Contador n={noLeidas} />}
         </Link>
@@ -75,7 +76,7 @@ export function MenuInferior({ noLeidas }: { noLeidas: number }) {
                 activa(ruta, href) ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <Icono className="size-5" aria-hidden />
+              <IconoEnlace icono={Icono} className="size-5" />
               {etiqueta}
               {href === "/app/notificaciones" && noLeidas > 0 && (
                 <span className="absolute top-1 left-1/2 ml-2 size-2 rounded-full bg-destructive" aria-label={`${noLeidas} sin leer`} />
