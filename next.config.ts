@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: seguridad }];
   },
+  // Direcciones que la gente escribe por costumbre (antes daban "página no encontrada")
+  async redirects() {
+    return [
+      ...["/login", "/entrar", "/iniciar-sesion", "/signin"].map((source) => ({ source, destination: "/ingresar", permanent: false })),
+      ...["/signup", "/registrarse", "/crear-cuenta"].map((source) => ({ source, destination: "/registro", permanent: false })),
+    ];
+  },
 };
 
 export default nextConfig;
