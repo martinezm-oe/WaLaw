@@ -140,3 +140,16 @@ Prueba nueva: `npm run e2e:cargando` (simula un servidor que tarda 2,5 s; 36 ver
 Para después de la demo (no se cambia hoy): poner las funciones de Vercel en São Paulo (`"regions": ["gru1"]` en
 `vercel.json`) acercaría el servidor a Supabase y haría cada página más rápida, pero antes hay que confirmar que la
 Rama Judicial responde desde esa región.
+
+## Repaso de la demo — 30-oct-2026 (madrugada, sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva en celular (390 px) y computador (1280 px), y como **abogado invitado**
+(invitación → aceptar → Inicio, Procesos, Avisos, Tu semana, Reportes, Equipo, Ajustes). Sin errores en la consola
+ni desbordes. 35 suites en verde antes y después.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | En **Avisos**, la anotación de la actuación (lo que el abogado necesita leer: "se fija fecha para audiencia…") se cortaba en un renglón con "…" | La anotación se ve completa; el nombre de la actuación y las partes pueden ocupar 2 renglones. En "Mientras tanto" la anotación llega hasta 3 renglones |
+| 2 | En **Inicio**, "Últimos cambios" y "Términos publicados" mostraban solo el juzgado: dos procesos del mismo despacho se veían iguales | Debajo aparece el radicado de cada proceso (si no tiene nombre interno) |
+| 3 | Al terminar **Pegar radicados** decía "Desde mañana Walaw los revisa cada madrugada", distinto del detalle ("cada madrugada y cada tarde") | Mismo mensaje en los dos: "Desde ahora Walaw los revisa cada madrugada y cada tarde" |
+
+Pruebas: +3 verificaciones en `npm run e2e:avisos`, +1 en `npm run e2e:dashboard`, +1 en `npm run e2e:terminos`.

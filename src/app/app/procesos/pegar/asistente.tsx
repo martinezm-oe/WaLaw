@@ -340,8 +340,8 @@ function Informe({
       <Alerta tipo="exito" className="flex items-start gap-2">
         <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>
-          Carga terminada: se registraron <strong>{plural(ids.length, "proceso", "procesos")}</strong>. Desde mañana Walaw
-          los revisa cada madrugada.
+          Carga terminada: se registraron <strong>{plural(ids.length, "proceso", "procesos")}</strong>. Desde ahora Walaw
+          los revisa cada madrugada y cada tarde.
         </span>
       </Alerta>
       {fuenteCaida && (
