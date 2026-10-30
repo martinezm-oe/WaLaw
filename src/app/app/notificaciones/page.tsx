@@ -228,10 +228,12 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                           {a.proceso!.alias || titulo(a.proceso!.despacho) || radicadoLegible(a.proceso!.radicado)}
                         </p>
                         {resumenPartes(a.proceso!.partes) && (
-                          <p className="truncate text-xs text-muted-foreground" data-prueba="partes-aviso">{resumenPartes(a.proceso!.partes)}</p>
+                          <p className="line-clamp-2 text-xs break-words text-muted-foreground" data-prueba="partes-aviso">{resumenPartes(a.proceso!.partes)}</p>
                         )}
-                        <p className={cn("text-sm", !a.leida && "font-semibold")}>{a.actuacion!.actuacion}</p>
-                        {a.actuacion!.anotacion && <p className="truncate text-sm text-muted-foreground">{a.actuacion!.anotacion}</p>}
+                        <p className={cn("text-sm break-words", !a.leida && "font-semibold")}>{a.actuacion!.actuacion}</p>
+                        {a.actuacion!.anotacion && (
+                          <p className="text-sm break-words whitespace-pre-line text-muted-foreground" data-prueba="anotacion-aviso">{a.actuacion!.anotacion}</p>
+                        )}
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           Actuación del {fechaCorta(a.actuacion!.fecha)}
                           {a.proceso!.alias || a.proceso!.despacho ? (
@@ -270,10 +272,10 @@ export default async function AvisosPage({ searchParams }: { searchParams: Promi
                       {r.proceso.alias || titulo(r.proceso.despacho) || radicadoLegible(r.proceso.radicado)}
                     </p>
                         {resumenPartes(r.proceso.partes) && (
-                          <p className="truncate text-xs text-muted-foreground" data-prueba="partes-aviso">{resumenPartes(r.proceso.partes)}</p>
+                          <p className="line-clamp-2 text-xs break-words text-muted-foreground" data-prueba="partes-aviso">{resumenPartes(r.proceso.partes)}</p>
                         )}
-                    <p className="text-sm">{r.actuacion}</p>
-                    {r.anotacion && <p className="truncate text-sm text-muted-foreground">{r.anotacion}</p>}
+                    <p className="text-sm break-words">{r.actuacion}</p>
+                    {r.anotacion && <p className="line-clamp-3 text-sm break-words text-muted-foreground">{r.anotacion}</p>}
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       Actuación del {fechaCorta(r.fecha)} · <span className="whitespace-nowrap tabular-nums">{radicadoLegible(r.proceso.radicado)}</span>
                     </p>

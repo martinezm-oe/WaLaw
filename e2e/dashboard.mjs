@@ -75,6 +75,10 @@ esperar(await visible(p.getByRole("tooltip")), "tooltip también con el teclado"
 await p.getByText("Ver como tabla").click();
 esperar(await visible(p.locator("details table")), "la gráfica tiene vista de tabla");
 esperar(await visible(p.getByRole("link", { name: "Ejecutivo Uno" })), "últimos cambios muestra el proceso");
+esperar(
+  await visible(p.locator("[data-prueba=ultimo-cambio]").filter({ hasText: "11001-31-03-002-2026-00003-00" })),
+  "últimos cambios muestra el radicado (dos procesos del mismo juzgado se distinguen)"
+);
 esperar(await visible(p.getByText("Diana Tablero").first()), "procesos por responsable");
 await p.getByText("Ver como tabla").click();
 await p.mouse.move(0, 0);
