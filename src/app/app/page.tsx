@@ -103,8 +103,8 @@ export default async function InicioPage() {
           <CardHeader>
             <CardTitle>Empieza registrando tus procesos</CardTitle>
             <CardDescription>
-              Agrega un radicado o sube tu lista en Excel. Desde esa misma noche Walaw los revisa en la Rama Judicial y te avisa
-              cuando haya actuaciones nuevas, antes de las 8:00 a. m.
+              Agrega un radicado o sube tu lista en Excel. Walaw los busca de inmediato en la Rama Judicial, los revisa cada
+              madrugada y cada tarde, y te avisa cuando haya actuaciones nuevas, antes de las 8:00 a. m.
             </CardDescription>
           </CardHeader>
           <CardContent>

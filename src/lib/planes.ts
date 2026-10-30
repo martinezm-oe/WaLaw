@@ -28,7 +28,7 @@ export const PLANES: Plan[] = [
     procesos: 100,
     usuarios: 3,
     mensual: 149_000,
-    incluye: ["Consulta diaria en la Rama Judicial", "Correo diario antes de las 8:00 a. m.", "Exportes a Excel"],
+    incluye: ["Revisión en la Rama Judicial cada madrugada y cada tarde", "Correo diario antes de las 8:00 a. m.", "Exportes a Excel"],
   },
   {
     id: "profesional",

@@ -64,7 +64,7 @@ export function EliminarBufete({ nombre }: { nombre: string }) {
         equipo. No se puede deshacer. Si quieres conservar algo, descarga antes los reportes en Excel.
       </p>
       <div className="grid gap-2">
-        <Label htmlFor="confirmacion">
+        <Label htmlFor="confirmacion" className="block leading-snug">
           Para confirmar, escribe <strong>{nombre}</strong>
         </Label>
         <Input id="confirmacion" name="confirmacion" autoComplete="off" value={escrito} onChange={(e) => setEscrito(e.target.value)} />

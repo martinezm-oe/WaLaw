@@ -60,6 +60,7 @@ const p = await entrar(`borrar.${t}@prueba.co`);
 await p.goto(`${BASE}/app/ajustes`);
 const boton = p.getByRole("button", { name: "Eliminar el bufete y todos sus datos" });
 esperar(await boton.isDisabled(), "el botón está bloqueado hasta escribir el nombre");
+esperar((await p.locator("label[for=confirmacion]").evaluate((e) => getComputedStyle(e).display)) === "block", "«Para confirmar, escribe …» se lee como una frase (no en dos columnas)");
 await p.fill("#confirmacion", "otro nombre");
 esperar(await boton.isDisabled(), "con un nombre distinto sigue bloqueado");
 await p.fill("#confirmacion", bufete.toUpperCase());

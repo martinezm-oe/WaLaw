@@ -19,7 +19,7 @@ export default function PlanesPage() {
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">Un plan según los procesos de tu bufete</h1>
           <p className="mt-3 text-muted-foreground">
-            Todos los planes incluyen la consulta diaria, el correo antes de las 8:00 a. m. y la app en el celular. Empieza con 15 días
+            Todos los planes incluyen la revisión de cada madrugada y cada tarde, el correo antes de las 8:00 a. m. y la app en el celular. Empieza con 15 días
             gratis, sin tarjeta de crédito.
           </p>
         </div>

@@ -62,6 +62,9 @@ await m.fill("#sim-procesos", "300");
 esperar(/Profesional/.test(plano(await m.locator("[data-simulacion]").textContent())), "en el celular también calcula");
 esperar((await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 0, "sin scroll horizontal a 390 px");
 await m.screenshot({ path: path.join(CAPTURAS, "simulador-celular.png"), fullPage: false });
+const itemProcesos = m.locator("li").filter({ hasText: /^Hasta 100 procesos$/ });
+esperar((await itemProcesos.count()) === 1 && (await itemProcesos.locator("> *").count()) === 2, "«Hasta 100 procesos» sin espacios de más alrededor del número");
+esperar(await m.getByText("Revisión en la Rama Judicial cada madrugada y cada tarde").first().isVisible(), "los planes dicen que revisa madrugada y tarde (no «consulta diaria»)");
 
 await nav.close();
 console.log(fallas === 0 ? "\nTODO OK" : `\n${fallas} FALLAS`);

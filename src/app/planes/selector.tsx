@@ -148,7 +148,9 @@ export function SelectorPlanes() {
             <ul className="mt-5 grid gap-2 text-sm">
               <li className="flex gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                Hasta <strong>{p.procesos.toLocaleString("es-CO")}</strong> procesos
+                <span>
+                  Hasta <strong>{p.procesos.toLocaleString("es-CO")}</strong> procesos
+                </span>
               </li>
               <li className="flex gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
