@@ -12,7 +12,7 @@ type Paso = { objetivo?: string; titulo: string; texto: string };
 
 const PASOS: Paso[] = [
   {
-    titulo: "Bienvenido a Walaw",
+    titulo: "Te damos la bienvenida a Walaw",
     texto: "En un minuto te mostramos dónde está todo. Walaw revisa tus procesos en la Rama Judicial y te avisa solo de lo nuevo.",
   },
   {
