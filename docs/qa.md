@@ -123,3 +123,20 @@ Sin errores en la consola ni desbordes. 34 suites en verde.
 
 Pruebas: +7 verificaciones en `npm run e2e:informe`, +1 en `npm run e2e:procesos`, +4 unitarias (`tests/compartir.test.ts`).
 Nota: las unitarias fallaron una vez dentro de `probar-todo.sh` y pasaron 4 veces seguidas después; no se reprodujo.
+
+## Repaso de la demo — 29-oct-2026 (noche, sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva en celular (390 px) y computador (1280 px), más páginas de error
+(404 de una ruta y de un proceso inexistente). Sin errores en la consola ni desbordes. 35 suites en verde.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | Al tocar el menú o un proceso, la pantalla **no cambiaba** hasta que el servidor respondía. En Vercel (servidor en EE. UU., base de datos en Sudamérica) cada página hace varias consultas y puede tardar 1–2 s: en la demo parece que el toque no funcionó y el abogado vuelve a tocar | Mientras la página llega: **barra delgada arriba** y el **ícono del menú gira** (menú del celular y del computador, listas de Procesos, Avisos, Términos, No consultados y el botón Informe). Solo al navegar dentro de la app: abrir una página desde cero queda igual |
+
+Se probó primero con `loading.tsx` (esqueleto de página), pero también cambiaba las páginas abiertas desde cero
+(mostraban primero el esqueleto) y rompía 6 verificaciones de otras suites: se descartó por `useLinkStatus` de Next.
+
+Prueba nueva: `npm run e2e:cargando` (simula un servidor que tarda 2,5 s; 36 verificaciones en celular y computador).
+
+Para después de la demo (no se cambia hoy): poner las funciones de Vercel en São Paulo (`"regions": ["gru1"]` en
+`vercel.json`) acercaría el servidor a Supabase y haría cada página más rápida, pero antes hay que confirmar que la
+Rama Judicial responde desde esa región.

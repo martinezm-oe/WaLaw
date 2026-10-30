@@ -2,6 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { CargandoEnlace } from "@/components/app/cargando-enlace";
 import { Encabezado } from "@/components/app/encabezado";
 import { Alerta } from "@/components/ui/alerta";
 import type { Proceso } from "@/lib/db/tipos";
@@ -51,6 +52,7 @@ export default async function NoConsultadosPage() {
               <li key={p.id} className="flex flex-col gap-3 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
                   <Link href={`/app/procesos/${p.id}`} className="font-medium hover:underline">
+                    <CargandoEnlace />
                     {p.alias || titulo(p.despacho) || radicadoLegible(p.radicado)}
                   </Link>
                   <p className="font-mono text-xs text-muted-foreground">{radicadoLegible(p.radicado)}</p>

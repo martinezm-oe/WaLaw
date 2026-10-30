@@ -1,6 +1,7 @@
 import { CalendarPlus } from "lucide-react";
 import Link from "next/link";
 
+import { CargandoEnlace } from "@/components/app/cargando-enlace";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { fechaCorta, radicadoLegible, titulo } from "@/lib/formato";
 import { fechaBogota } from "@/lib/suscripcion";
@@ -54,6 +55,7 @@ export async function TerminosEnCurso({ limite = 8 }: { limite?: number }) {
               return (
                 <li key={t.id}>
                   <Link href={`/app/procesos/${t.proceso.id}`} className="block hover:underline">
+                    <CargandoEnlace />
                     <p className="truncate text-sm font-medium">{t.proceso.alias || titulo(t.proceso.despacho) || radicadoLegible(t.proceso.radicado)}</p>
                   </Link>
                   <p className="truncate text-xs text-muted-foreground">{t.actuacion}</p>

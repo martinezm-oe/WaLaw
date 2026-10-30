@@ -25,6 +25,7 @@ Primera versión de Walaw para bufetes en Colombia.
 - Reportes en Excel: procesos, actuaciones por periodo e informe de registro por abogado (sin tope de filas).
 - Aplicación instalable en el celular (PWA) y revisada para pantallas de 390 px con nombres largos.
 - Centro de ayuda dentro de la app.
+- Al tocar el menú o un proceso se ve que la página está cargando (barra arriba e ícono que gira).
 
 ### Cuentas, equipo y negocio
 - Registro con 15 días de prueba, invitaciones (también por WhatsApp), roles administrador/abogado.

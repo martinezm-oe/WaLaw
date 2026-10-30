@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-29 16:30 COT — repaso de la demo: el informe PDF y el mensaje al cliente advierten si la Rama no respondió (nunca datos viejos como de hoy), fechas con año, y en el celular la lista de Procesos muestra el despacho completo. 34 suites en verde.
+> Última sesión automática: 2026-10-29 20:30 COT — repaso de la demo: al tocar el menú o un proceso ahora se ve que la app está cargando (barra arriba e ícono que gira), en vez de una pantalla quieta que parecía no responder. 35 suites en verde.
 
-> Última actualización: 2026-10-29 16:30 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
+> Última actualización: 2026-10-29 20:30 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
 ## PENDIENTES DE OSCAR
 
@@ -105,5 +105,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Informe del proceso (PDF) | hecha (29-oct) | `feature/informe-proceso` | Detalle → **Informe (imprimir o PDF)**: partes, datos, términos en curso y todas las actuaciones; sin menú ni avisos al imprimir; por defecto sin nombre interno ni notas (un enlace los incluye). `npm run e2e:informe` (11 pruebas, genera un PDF real). |
 | Notificaciones en el celular | hecha (29-oct), falta llaves de Oscar | `feature/notificaciones-celular` | Web Push: **Ajustes → Notificaciones en este aparato** (activar, prueba, desactivar; guía para iPhone y navegador bloqueado). La mañana y la tarde avisan lo nuevo en una sola notificación por persona; cada aviso se notifica una vez. Llaves VAPID generadas en el navegador desde el Panel del dueño (pendiente 13). Migración `…012`. `npm run e2e:push` (7 pruebas) + 6 unitarias + 5 SQL. |
 | Repaso de la demo (29-oct tarde) | hecha | `feature/repaso-demo-29-tarde` | Informe y mensaje al cliente advierten si la última revisión falló (antes decían "revisada" como si estuviera al día); fechas del informe con año; Procesos en celular: despacho y partes completos (2 renglones); Ayuda: cómo contarle al cliente; demo.md con Compartir, Informe y Términos. +8 e2e, +4 unitarias. 34 suites en verde. Ver `docs/qa.md`. |
-| Repaso de la demo (29-oct noche) | en curso desde 2026-10-29 19:40 COT | `feature/repaso-demo-29-noche` | Sesión automática repasando docs/demo.md. |
+| Repaso de la demo (29-oct noche) | hecha | `feature/repaso-demo-29-noche` | Al tocar el menú o un proceso la pantalla no cambiaba hasta que respondía el servidor (1–2 s en Vercel): ahora barra delgada arriba e ícono del menú que gira, solo al navegar dentro de la app. `npm run e2e:cargando` (36 verificaciones con servidor lento). 35 suites en verde. Ver `docs/qa.md`. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { CargandoEnlace } from "@/components/app/cargando-enlace";
 import { EstadoProceso } from "@/components/app/estado-proceso";
 import { SubirAlInicio } from "@/components/app/subir-al-inicio";
 import { Alerta } from "@/components/ui/alerta";
@@ -135,6 +136,7 @@ export default async function ProcesoPage({
           {p.estado_consulta !== "pendiente" && p.estado_consulta !== "no_encontrado" && (
             <Button variant="outline" asChild>
               <Link href={`/app/procesos/${p.id}/informe`}>
+                <CargandoEnlace />
                 <FileText aria-hidden /> Informe (imprimir o PDF)
               </Link>
             </Button>

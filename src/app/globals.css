@@ -96,3 +96,13 @@
   }
 }
 
+
+/* Barra de "cargando" al tocar un enlace (src/components/app/cargando-enlace.tsx) */
+@keyframes barra-cargando {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+.barra-cargando { animation: barra-cargando 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .barra-cargando { animation: none; width: 100%; opacity: 0.6; }
+}
