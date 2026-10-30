@@ -179,3 +179,20 @@ Avisos, Tu semana, Consultas, Reportes, Equipo, Ajustes, Ayuda, Planes y detalle
 | 3 | Escribir `walaw-ten.vercel.app/login` (lo que muchos escriben por costumbre) daba "página no encontrada" | `/login`, `/entrar`, `/iniciar-sesion` llevan a **Ingresar**; `/signup`, `/registrarse`, `/crear-cuenta` llevan a **Registro** |
 
 Pruebas: +3 verificaciones en `npm run e2e:procesos`, +1 en `npm run e2e:dashboard`.
+
+## Repaso de la demo — 30-oct-2026 (11:45 a. m., sesión automática)
+Recorrido de `docs/demo.md` como abogada nueva (registro → bienvenida → Pegar radicados → Inicio, Procesos, Avisos,
+Tu semana, Consultas, Reportes, Equipo, Ajustes, Ayuda, Planes, detalle con Compartir y Ver documentos) en celular (390 px)
+y computador (1280 px), más la página pública. Sin errores en la consola ni desbordes. 35 suites en verde.
+
+| # | Hallazgo | Corrección |
+|---|---|---|
+| 1 | El recorrido de bienvenida decía "Bienvenido a Walaw" también a las abogadas | "Te damos la bienvenida a Walaw" |
+| 2 | **Inicio** vacío decía "Desde esa misma noche Walaw los revisa", pero Walaw los busca apenas se registran | "Walaw los busca de inmediato en la Rama Judicial, los revisa cada madrugada y cada tarde…" |
+| 3 | **Planes**: "Hasta  100  procesos" con espacios de más alrededor del número; y decía "consulta diaria" (Walaw revisa dos veces al día) | Espaciado normal; "Revisión en la Rama Judicial cada madrugada y cada tarde" |
+| 4 | **Ajustes → Eliminar bufete** en celular: "Para confirmar, escribe" y el nombre salían en dos columnas | Se lee como una sola frase |
+
+Pruebas: +2 verificaciones en `npm run e2e:simulador`, +1 en `npm run e2e:bienvenida`, +1 en `node e2e/eliminar.mjs`.
+Nota de entorno: las pruebas del robot (`e2e:robot`, `e2e:tarde`, `e2e:lenta`, `e2e:notificaciones`) necesitan la base local
+recién reiniciada (`npx supabase db reset`) y `ROBOT_HORA_CORREOS=24:00` en `.env.local` si se corren después de las 8 a. m.;
+`e2e:push` necesita llaves VAPID de prueba en `.env.local`.

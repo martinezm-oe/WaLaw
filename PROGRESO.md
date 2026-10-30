@@ -1,7 +1,7 @@
 # PROGRESO — Walaw
-> Última sesión automática: 2026-10-30 08:20 COT — repaso de la demo: en Procesos (computador) un clic en toda la fila abre el proceso, la gráfica de Inicio ya no parte las cifras y /login lleva a Ingresar. 35 suites en verde.
+> Última sesión automática: 2026-10-30 12:15 COT — repaso de la demo: bienvenida neutra ("Te damos la bienvenida"), Inicio dice que Walaw busca los procesos de inmediato, Planes sin espacios de más y con "cada madrugada y cada tarde", y confirmación de eliminar bufete legible en el celular. 35 suites en verde.
 
-> Última actualización: 2026-10-30 08:20 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
+> Última actualización: 2026-10-30 12:15 COT. **P0 y P1 completos.** Las próximas sesiones repasan la app como en la demo (docs/demo.md) y corrigen lo que encuentren. P2 queda para después del viernes.
 
 ## PENDIENTES DE OSCAR
 
@@ -109,5 +109,5 @@ Nada de esto bloquea el trabajo de hoy, pero sí las features de los días 2 en 
 | Repaso de la demo (30-oct madrugada) | hecha | `feature/repaso-demo-30-madrugada` | Avisos: la anotación completa (antes se cortaba en un renglón); Inicio: radicado en Últimos cambios y Términos publicados (dos procesos del mismo juzgado se veían iguales); Pegar radicados: "cada madrugada y cada tarde". También se revisó el recorrido del abogado invitado. +5 verificaciones e2e. 35 suites en verde. Ver `docs/qa.md`. |
 | Repaso de la demo (30-oct mañana) | hecha | `feature/repaso-demo-30-manana` | Tu semana: radicado y hace cuánto en cada proceso; Pegar radicados explica qué hacer con los no encontrados (y la lista ya no dice solo "Proceso"); carga masiva con botón "Elegir archivo" en español; nombre largo del bufete dentro del menú lateral. +10 verificaciones e2e. 35 suites en verde. Ver `docs/qa.md`. |
 | Repaso de la demo (30-oct 8 a. m.) | hecha | `feature/repaso-demo-30-mediodia` | Procesos en computador: un clic en cualquier parte de la fila abre el proceso (antes solo el radicado); cifras de la gráfica de Inicio en un renglón ("12" se partía); `/login` y similares llevan a Ingresar (antes 404). +4 verificaciones e2e. 35 suites en verde. Ver `docs/qa.md`. |
-| Repaso de la demo (30-oct 11:45 a. m.) | en curso (30-oct 11:47 COT) | `feature/repaso-demo-30-tarde` | Último repaso antes de la demo. |
+| Repaso de la demo (30-oct 11:45 a. m.) | hecha | `feature/repaso-demo-30-tarde` | Bienvenida neutra ("Te damos la bienvenida"); Inicio vacío: Walaw busca los procesos de inmediato (antes "desde esa misma noche"); Planes: "Hasta 100 procesos" sin espacios de más y "cada madrugada y cada tarde" en vez de "consulta diaria"; Ajustes → eliminar bufete en una frase. +4 verificaciones e2e. 35 suites en verde. Ver `docs/qa.md`. |
 | Release v1.0.0 | esperando a Oscar | `release/v1.0.0` | Todo está en `develop`; borrador en `CHANGELOG.md`. El vigía diario de la Rama empieza a correr al llegar a `main`. No toco `main` hasta que Oscar diga "haz el release" (ver CLAUDE.md). Antes conviene completar los pendientes 1–7 y probar en Vercel. |
