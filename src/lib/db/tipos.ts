@@ -46,9 +46,21 @@ export type Invitacion = {
   creada_en: string;
 };
 
+export type Cliente = {
+  id: string;
+  organizacion_id: string;
+  nombre: string;
+  documento: string | null;
+  telefono: string | null;
+  email: string | null;
+  notas: string | null;
+  creado_en: string;
+};
+
 export type Proceso = {
   id: string;
   organizacion_id: string;
+  cliente_id: string | null;
   radicado: string;
   fuente: Fuente;
   alias: string | null;

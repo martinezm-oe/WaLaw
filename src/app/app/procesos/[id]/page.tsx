@@ -56,7 +56,7 @@ export default async function ProcesoPage({
   const activa = organizacionActiva(organizacion);
   const supabase = await createClient();
 
-  const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: avisos }, { data: fuentesExtra }] = await Promise.all([
+  const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: clientes }, { data: avisos }, { data: fuentesExtra }] = await Promise.all([
     supabase.from("procesos").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("actuaciones")
@@ -67,6 +67,7 @@ export default async function ProcesoPage({
       .limit(600),
     supabase.from("notas").select("*, autor:usuarios(nombre)").eq("proceso_id", id).order("creada_en", { ascending: false }),
     supabase.from("usuarios").select("id, nombre").order("nombre"),
+    supabase.from("clientes").select("id, nombre").order("nombre").limit(1000),
     supabase.from("notificaciones").select("actuacion_id").eq("proceso_id", id).eq("usuario_id", perfil.id).eq("leida", false),
     supabase.from("proceso_fuentes").select("*").eq("proceso_id", id),
   ]);
@@ -373,7 +374,7 @@ export default async function ProcesoPage({
               <CardTitle className="text-base">En el bufete</CardTitle>
             </CardHeader>
             <CardContent className="px-4">
-              <form action={guardarDatosProceso} className="grid gap-3">
+              <form action={guardarDatosProceso} className="grid gap-3 [&>*]:min-w-0">
                 <input type="hidden" name="id" value={p.id} />
                 <div className="grid gap-1.5">
                   <Label htmlFor="alias">Alias</Label>
@@ -390,6 +391,26 @@ export default async function ProcesoPage({
                     ))}
                   </select>
                   <p className="text-xs text-muted-foreground">Recibe los avisos de este proceso.</p>
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="cliente">Cliente</Label>
+                  <select id="cliente" name="cliente" defaultValue={p.cliente_id ?? ""} className="h-10 w-full min-w-0 rounded-md border bg-transparent px-3 text-sm">
+                    <option value="">Sin cliente</option>
+                    {(clientes ?? []).map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </select>
+                  {p.cliente_id ? (
+                    <Link href={`/app/clientes/${p.cliente_id}`} className="text-xs font-medium text-primary underline-offset-4 hover:underline">
+                      Ver ficha del cliente
+                    </Link>
+                  ) : (
+                    <Link href="/app/clientes?nuevo=1" className="text-xs text-muted-foreground underline-offset-4 hover:underline">
+                      Crear un cliente
+                    </Link>
+                  )}
                 </div>
                 <BotonEnviar size="sm" variant="secondary" className="justify-self-start">
                   Guardar

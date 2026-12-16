@@ -9,7 +9,7 @@ fallas=()
 correr() {
   local nombre="$1"; shift
   printf "▶ %-28s" "$nombre"
-  if salida=$("$@" 2>&1); then echo "✅"; else echo "❌"; echo "$salida" | tail -15; fallas+=("$nombre"); fi
+  if salida=$("$@" 2>&1); then echo "✅"; else echo "❌"; echo "$salida" | grep -A2 "FALLÓ" | head -20; echo "$salida" | tail -5; fallas+=("$nombre"); fi
 }
 correr "Base de datos (SQL)"   bash scripts/probar-db.sh
 correr "Unitarias (vitest)"    npx vitest run
@@ -33,6 +33,7 @@ correr "Reportes"              node e2e/reportes.mjs
 correr "Monitor de consultas"  node e2e/consultas.mjs
 correr "Términos publicados"   node e2e/terminos.mjs
 correr "Compartir con el cliente" node e2e/compartir.mjs
+correr "Clientes"              node e2e/clientes.mjs
 correr "Informe del proceso (PDF)" node e2e/informe.mjs
 correr "Notificaciones celular" node e2e/push.mjs
 correr "Cargando (servidor lento)" node e2e/cargando.mjs
