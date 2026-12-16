@@ -16,6 +16,8 @@ import { actualizarFuentesComplementarias } from "@/lib/vigilancia-fuentes";
 
 export type EstadoRegistro = { error?: string } | null;
 
+const SAMAI_NO_DISPONIBLE =
+  "La consulta automática en SAMAI todavía no está disponible. Si el proceso es de un juzgado o tribunal de la Rama Judicial (civil, laboral, familia, penal…), regístralo con la fuente Rama Judicial (CPNU).";
 const SIN_SUSCRIPCION =
   "Tu periodo de prueba terminó: Walaw no está vigilando procesos de tu bufete. Elige un plan en /planes para seguir.";
 /** Pausa mínima entre dos consultas manuales del mismo proceso (respeto con la Rama Judicial) */
@@ -32,7 +34,9 @@ export async function registrarProceso(_: EstadoRegistro, form: FormData): Promi
   if (!organizacionActiva(organizacion)) return { error: SIN_SUSCRIPCION };
   const radicado = normalizarRadicado(String(form.get("radicado") ?? ""));
   if (!radicado) return { error: "El radicado debe tener exactamente 23 dígitos." };
-  const fuente: Fuente = form.get("fuente") === "samai" ? "samai" : "cpnu";
+  // SAMAI aún no se consulta (pendiente de decisión): no se registran procesos que Walaw no podría vigilar
+  if (form.get("fuente") === "samai") return { error: SAMAI_NO_DISPONIBLE };
+  const fuente: Fuente = "cpnu";
   const alias = String(form.get("alias") ?? "").trim().slice(0, 120) || null;
   const responsable = String(form.get("responsable") ?? "") || null;
 

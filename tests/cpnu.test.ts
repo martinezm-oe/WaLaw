@@ -131,6 +131,17 @@ describe("utilidades", () => {
     expect(h1.hash).not.toBe(h2.hash);
   });
 
+  it("proceso nuevo sin actuaciones (la Rama responde 404): queda consultado, con 0 actuaciones", async () => {
+    estado.procesos[RADICADO] = { idProceso: 3274175181, despacho: "JUZGADO 056 CIVIL DEL CIRCUITO DE BOGOTÁ", actuaciones: [] };
+    for (const completa of [true, false]) {
+      const r = await conector().consultarProceso(RADICADO, { completa });
+      expect(r.estado).toBe("ok");
+      if (r.estado !== "ok") return;
+      expect(r.actuaciones).toEqual([]);
+      expect(r.datos.despacho).toBe("JUZGADO 056 CIVIL DEL CIRCUITO DE BOGOTÁ");
+    }
+  });
+
   it("historial larguísimo: carga las 600 más recientes y avisa que está incompleto", async () => {
     estado.procesos[RADICADO].actuaciones = actuacionesDeEjemplo(650);
     const r = await conector().consultarProceso(RADICADO, { completa: true });

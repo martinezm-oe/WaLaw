@@ -10,6 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { Omitido } from "./tipos";
 
+const SAMAI_NO_DISPONIBLE =
+  "La consulta automática en SAMAI todavía no está disponible. Si el proceso es de un juzgado o tribunal de la Rama Judicial (civil, laboral, familia, penal…), regístralo con la fuente Rama Judicial (CPNU).";
 const SIN_SUSCRIPCION =
   "Tu periodo de prueba terminó: Walaw no está vigilando procesos de tu bufete. Elige un plan en /planes para seguir.";
 
@@ -64,6 +66,7 @@ function leerFuente(v: unknown): Fuente {
 export async function revisarPegado(texto: string, fuenteTxt: string): Promise<Revision> {
   const { organizacion } = await obtenerSesion();
   if (!organizacionActiva(organizacion)) return { error: SIN_SUSCRIPCION, nuevos: [], omitidos: [], disponibles: 0 };
+  if (fuenteTxt === "samai") return { error: SAMAI_NO_DISPONIBLE, nuevos: [], omitidos: [], disponibles: 0 };
   const supabase = await createClient();
   const { nuevos, omitidos } = await clasificar(supabase, texto, leerFuente(fuenteTxt));
   const { disponibles } = await cupoProcesos(supabase, organizacion);
@@ -84,6 +87,7 @@ export type Registro = {
 export async function registrarPegados(texto: string, fuenteTxt: string, responsableTxt: string): Promise<Registro> {
   const { organizacion } = await obtenerSesion();
   if (!organizacionActiva(organizacion)) return { error: SIN_SUSCRIPCION, registrados: [], omitidos: [] };
+  if (fuenteTxt === "samai") return { error: SAMAI_NO_DISPONIBLE, registrados: [], omitidos: [] };
   const fuente = leerFuente(fuenteTxt);
   const supabase = await createClient();
 

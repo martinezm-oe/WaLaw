@@ -310,3 +310,11 @@ tarde, que no manda correo. Una sola notificación por persona y por revisión; 
 las genera el dueño en su navegador desde el Panel del dueño, para que la privada nunca pase por un chat. Sin
 llaves, la opción no aparece y no se envía nada.
 
+
+## D58 · Proceso nuevo sin actuaciones no es un error; SAMAI "próximamente" — 2026-12-16
+Oscar registró un proceso nuevo (2026) y Walaw lo mostraba "No consultado: la fuente respondió HTTP 404". Verificado
+desde Vercel con la Rama real: el radicado existe, pero al pedir sus actuaciones la CPNU responde 404 con "No se
+encontraron Actuaciones para el Proceso". Ahora eso cuenta como proceso consultado con 0 actuaciones (sigue vigilado y
+avisará la primera actuación); cualquier otro 404 sigue siendo error. Además, como la consulta en SAMAI aún no existe
+(pendiente 5), la opción aparece deshabilitada como "próximamente" y el servidor no registra procesos con esa fuente:
+era fácil elegirla por error para un radicado de la Rama.
