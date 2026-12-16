@@ -318,7 +318,7 @@ export default async function PanelDuenoPage() {
                       <input id={`pago-monto-${org.id}`} name="monto" type="number" min="0" step="1000" required className={cn(SELECT, "w-32")} />
                     </div>
                     <div className="grid gap-1">
-                      <label className="text-xs text-muted-foreground" htmlFor={`pago-meses-${org.id}`}>Meses</label>
+                      <label className="text-xs text-muted-foreground" htmlFor={`pago-meses-${org.id}`}>Meses pagados</label>
                       <select id={`pago-meses-${org.id}`} name="meses" className={SELECT} defaultValue="1">
                         <option value="1">1</option>
                         <option value="3">3</option>

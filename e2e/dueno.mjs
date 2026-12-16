@@ -156,9 +156,9 @@ esperar(b.estado_suscripcion === "activa" && b.suscripcion_hasta === null, "acti
 await pd.reload();
 const detalle = tarjeta.getByText("Registrar pago");
 await detalle.click();
-await tarjeta.getByLabel("Plan").last().selectOption("firma");
+await tarjeta.getByLabel("Plan").selectOption("firma");
 await tarjeta.locator("input[name=monto]").fill("749000");
-await tarjeta.locator("select[name=meses]").selectOption("6");
+await tarjeta.getByLabel("Meses pagados").selectOption("6");
 await tarjeta.locator("select[name=medio]").selectOption("nequi");
 await tarjeta.locator("input[name=referencia]").fill("NEQUI-12345");
 await tarjeta.getByRole("button", { name: "Registrar y renovar" }).click();
