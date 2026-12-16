@@ -105,14 +105,14 @@ await rest(`robot_ejecuciones?id=in.(${filasRobot.map((f) => f.id).join(",")})`,
 
 // Activar Profesional por 3 meses
 await tarjeta.getByLabel("Pagó").selectOption("profesional");
-await tarjeta.getByLabel("Meses").selectOption("3");
+await tarjeta.getByLabel("Meses", { exact: true }).selectOption("3");
 await tarjeta.getByRole("button", { name: "Activar" }).click();
 await visible(tarjeta.getByRole("button", { name: "Renovar" }));
 let b = await bufete();
 esperar(b.estado_suscripcion === "activa" && b.plan === "profesional" && b.suscripcion_hasta === masMeses(hoy(), 3), `activar 3 meses: activo hasta ${b.suscripcion_hasta}`);
 
 // Renovar 1 mes: suma desde la fecha de vencimiento, no desde hoy
-await tarjeta.getByLabel("Meses").selectOption("1");
+await tarjeta.getByLabel("Meses", { exact: true }).selectOption("1");
 await tarjeta.getByRole("button", { name: "Renovar" }).click();
 await pd.waitForTimeout(1500);
 b = await bufete();
