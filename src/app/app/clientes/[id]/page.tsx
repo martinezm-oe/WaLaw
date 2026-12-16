@@ -161,7 +161,7 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
               <CardDescription>Mensajes listos para editar. No incluyen el nombre interno ni las notas del bufete.</CardDescription>
             </CardHeader>
             <CardContent>
-              <MensajesCliente telefono={c.telefono} plantillas={plantillas} />
+              <MensajesCliente key={plantillas.map((x) => x.texto).join("|")} telefono={c.telefono} plantillas={plantillas} />
             </CardContent>
           </Card>
         </div>

@@ -9,7 +9,7 @@ fallas=()
 correr() {
   local nombre="$1"; shift
   printf "▶ %-28s" "$nombre"
-  if salida=$("$@" 2>&1); then echo "✅"; else echo "❌"; echo "$salida" | tail -15; fallas+=("$nombre"); fi
+  if salida=$("$@" 2>&1); then echo "✅"; else echo "❌"; echo "$salida" | grep -A2 "FALLÓ" | head -20; echo "$salida" | tail -5; fallas+=("$nombre"); fi
 }
 correr "Base de datos (SQL)"   bash scripts/probar-db.sh
 correr "Unitarias (vitest)"    npx vitest run
