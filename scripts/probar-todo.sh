@@ -34,6 +34,7 @@ correr "Monitor de consultas"  node e2e/consultas.mjs
 correr "Términos publicados"   node e2e/terminos.mjs
 correr "Compartir con el cliente" node e2e/compartir.mjs
 correr "Clientes"              node e2e/clientes.mjs
+correr "Agenda"                node e2e/agenda.mjs
 correr "Informe del proceso (PDF)" node e2e/informe.mjs
 correr "Notificaciones celular" node e2e/push.mjs
 correr "Cargando (servidor lento)" node e2e/cargando.mjs

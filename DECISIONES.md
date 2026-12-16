@@ -333,3 +333,11 @@ proceso es de este cliente" y así la ficha y los mensajes quedan simples. Si se
 quedan aislados por bufete con RLS, solo el admin puede borrar, y al borrar un cliente sus procesos no se pierden.
 Los portales oficiales (RUES, Procuraduría, SIMIT, consulta por nombre de la Rama) se dejan como enlaces: piden
 captcha y no se automatizan. Los mensajes al cliente nunca incluyen el alias ni las notas internas.
+
+## D61 · Agenda compartida del bufete, horas en Colombia — 2026-12-16
+Fase 2 de D59. La agenda es del bufete (todos la ven y la editan, como un tablero de audiencias); cada compromiso
+tiene un responsable y el filtro "Solo los míos". Las horas se escriben y se muestran en hora de Colombia (UTC-5,
+sin horario de verano) y se guardan en UTC. No se sincroniza en vivo con Google Calendar (requeriría permisos de
+OAuth sobre la cuenta de cada abogado): se exporta un .ics, igual que los términos. Los términos que publican los
+despachos no se copian a la agenda (siguen saliendo de las actuaciones, D-términos) para no duplicar ni inventar
+fechas; se muestran al lado. Borrar un proceso borra sus compromisos; borrar un cliente o un usuario solo los desliga.

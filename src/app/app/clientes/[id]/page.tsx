@@ -5,12 +5,15 @@ import { notFound } from "next/navigation";
 
 import { BotonConfirmar } from "@/app/app/procesos/[id]/cliente";
 import { EstadoProceso } from "@/components/app/estado-proceso";
+import { ListaAgenda, SELECT_EVENTO, type EventoConDatos } from "@/components/app/lista-agenda";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { Cliente, EstadoConsulta } from "@/lib/db/tipos";
+import { inicioDesdeFormulario } from "@/lib/agenda";
 import { PORTALES, plantillasCliente } from "@/lib/clientes";
 import { fechaCorta, radicadoLegible, resumenPartes, titulo } from "@/lib/formato";
 import { obtenerSesion } from "@/lib/sesion";
+import { fechaBogota } from "@/lib/suscripcion";
 import { createClient } from "@/lib/supabase/server";
 
 import { eliminarCliente, ligarProceso } from "../acciones";
@@ -33,10 +36,11 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const { perfil } = await obtenerSesion();
   const supabase = await createClient();
-  const [{ data: cliente }, { data: suyos }, { data: libres }] = await Promise.all([
+  const [{ data: cliente }, { data: suyos }, { data: libres }, { data: agenda }] = await Promise.all([
     supabase.from("clientes").select("*").eq("id", id).maybeSingle(),
     supabase.from("procesos").select("id, radicado, alias, despacho, partes, estado_consulta, archivado, cliente_id").eq("cliente_id", id).order("radicado"),
     supabase.from("procesos").select("id, radicado, alias, despacho").is("cliente_id", null).eq("archivado", false).order("radicado").limit(500),
+    supabase.from("eventos").select(SELECT_EVENTO).eq("cliente_id", id).gte("inicio", inicioDesdeFormulario(fechaBogota(), null)!).order("inicio").limit(20),
   ]);
   if (!cliente) notFound();
   const c = cliente as Cliente;
@@ -151,6 +155,23 @@ export default async function ClientePage({ params }: { params: Promise<{ id: st
               )}
               <Link href="/app/procesos/nuevo" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
                 Registrar un proceso nuevo
+              </Link>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Agenda</CardTitle>
+              <CardDescription>Próximas citas y audiencias de este cliente.</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3">
+              {(agenda ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nada agendado.</p>
+              ) : (
+                <ListaAgenda eventos={(agenda ?? []) as unknown as EventoConDatos[]} volver={`/app/clientes/${c.id}`} ocultar={["cliente"]} />
+              )}
+              <Link href={`/app/agenda?nuevo=1&cliente=${c.id}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                Agendar una cita
               </Link>
             </CardContent>
           </Card>

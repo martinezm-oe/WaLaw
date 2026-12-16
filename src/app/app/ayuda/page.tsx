@@ -208,6 +208,17 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Dónde anoto audiencias y citas?",
+        r: (
+          <>
+            En <Link href="/app/agenda">Agenda</Link> registras audiencias, citas con clientes y vencimientos, con fecha, hora,
+            lugar o enlace, proceso, cliente y responsable. Todo el equipo la ve, y con «Llevar a mi calendario» pasas los
+            compromisos a Google Calendar, Outlook o el iPhone. También agendas desde cada proceso y desde la ficha del cliente.
+            Al lado ves los términos que publicaron los despachos.
+          </>
+        ),
+      },
+      {
         p: "¿Cómo organizo mis procesos por cliente?",
         r: (
           <>

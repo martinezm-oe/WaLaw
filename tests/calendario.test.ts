@@ -24,7 +24,7 @@ describe("crearCalendario", () => {
 
   it("escapa comas, punto y coma y saltos de línea", () => {
     const desplegado = ics.replace(/\r\n /g, "");
-    expect(desplegado).toContain("Traslado\; recurso\\, de reposición");
+    expect(desplegado).toContain("Traslado\\; recurso\\, de reposición");
     expect(desplegado).toContain("DESCRIPTION:Línea 1\\nLínea 2");
   });
 

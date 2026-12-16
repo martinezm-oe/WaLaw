@@ -5,16 +5,19 @@ import { notFound } from "next/navigation";
 
 import { CargandoEnlace } from "@/components/app/cargando-enlace";
 import { EstadoProceso } from "@/components/app/estado-proceso";
+import { ListaAgenda, SELECT_EVENTO, type EventoConDatos } from "@/components/app/lista-agenda";
 import { SubirAlInicio } from "@/components/app/subir-al-inicio";
 import { Alerta } from "@/components/ui/alerta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { inicioDesdeFormulario } from "@/lib/agenda";
 import type { Actuacion, Nota, Proceso, ProcesoFuente } from "@/lib/db/tipos";
 import { fechaCorta, fechaHora, haceCuanto, radicadoLegible, separarPartes, titulo } from "@/lib/formato";
 import { mensajeLimite } from "@/lib/cupos";
 import { obtenerSesion, organizacionActiva } from "@/lib/sesion";
+import { fechaBogota } from "@/lib/suscripcion";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +59,7 @@ export default async function ProcesoPage({
   const activa = organizacionActiva(organizacion);
   const supabase = await createClient();
 
-  const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: clientes }, { data: avisos }, { data: fuentesExtra }] = await Promise.all([
+  const [{ data: proceso }, { data: actuaciones }, { data: notas }, { data: usuarios }, { data: clientes }, { data: agenda }, { data: avisos }, { data: fuentesExtra }] = await Promise.all([
     supabase.from("procesos").select("*").eq("id", id).maybeSingle(),
     supabase
       .from("actuaciones")
@@ -68,6 +71,7 @@ export default async function ProcesoPage({
     supabase.from("notas").select("*, autor:usuarios(nombre)").eq("proceso_id", id).order("creada_en", { ascending: false }),
     supabase.from("usuarios").select("id, nombre").order("nombre"),
     supabase.from("clientes").select("id, nombre").order("nombre").limit(1000),
+    supabase.from("eventos").select(SELECT_EVENTO).eq("proceso_id", id).gte("inicio", inicioDesdeFormulario(fechaBogota(), null)!).order("inicio").limit(20),
     supabase.from("notificaciones").select("actuacion_id").eq("proceso_id", id).eq("usuario_id", perfil.id).eq("leida", false),
     supabase.from("proceso_fuentes").select("*").eq("proceso_id", id),
   ]);
@@ -382,7 +386,7 @@ export default async function ProcesoPage({
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="responsable">Responsable</Label>
-                  <select id="responsable" name="responsable" defaultValue={p.responsable_id ?? ""} className="h-10 rounded-md border bg-transparent px-3 text-sm">
+                  <select id="responsable" name="responsable" defaultValue={p.responsable_id ?? ""} className="h-10 w-full min-w-0 rounded-md border bg-transparent px-3 text-sm">
                     <option value="">Sin responsable</option>
                     {(usuarios ?? []).map((u) => (
                       <option key={u.id} value={u.id}>
@@ -416,6 +420,25 @@ export default async function ProcesoPage({
                   Guardar
                 </BotonEnviar>
               </form>
+            </CardContent>
+          </Card>
+
+          <Card id="agenda" className="scroll-mt-4 gap-4 py-4">
+            <CardHeader className="px-4">
+              <CardTitle className="text-base">Agenda</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 px-4">
+              {(agenda ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">Sin audiencias ni citas próximas.</p>
+              ) : (
+                <ListaAgenda eventos={(agenda ?? []) as unknown as EventoConDatos[]} volver={`/app/procesos/${p.id}`} ocultar={["proceso"]} />
+              )}
+              <Link
+                href={`/app/agenda?nuevo=1&proceso=${p.id}${p.cliente_id ? `&cliente=${p.cliente_id}` : ""}`}
+                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                Agendar audiencia o cita
+              </Link>
             </CardContent>
           </Card>
 

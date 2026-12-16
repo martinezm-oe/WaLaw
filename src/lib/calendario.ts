@@ -1,4 +1,4 @@
-/** Archivos de calendario (.ics, RFC 5545) para los términos publicados por los despachos. */
+/** Archivos de calendario (.ics, RFC 5545): términos publicados por los despachos y la agenda del bufete. */
 
 export type EventoTermino = {
   uid: string; // estable: actualizar el mismo evento si se descarga otra vez
@@ -6,11 +6,15 @@ export type EventoTermino = {
   titulo: string;
   descripcion: string;
   url: string;
+  /** Si viene, es un evento con hora (ISO) que dura `duracionMin`; si no, es de día completo en `fin`. */
+  inicio?: string;
+  duracionMin?: number;
+  lugar?: string | null;
 };
 
 /** Escapa texto según RFC 5545 (barra, punto y coma, coma y saltos de línea). */
 function esc(s: string) {
-  return s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 /** Corta líneas a 75 octetos como pide el estándar (las continuaciones empiezan con un espacio). */
@@ -31,32 +35,35 @@ function plegar(linea: string) {
 }
 
 const fecha = (d: string) => d.replaceAll("-", "");
+const utc = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 const diaSiguiente = (d: string) => new Date(Date.parse(`${d}T12:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
-export function crearCalendario(eventos: EventoTermino[], ahora = new Date()) {
+export function crearCalendario(eventos: EventoTermino[], ahora = new Date(), nombre = "Walaw · Términos") {
   const marca = ahora.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const lineas = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Walaw//Terminos//ES",
+    "PRODID:-//Walaw//Agenda//ES",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
-    "X-WR-CALNAME:Walaw · Términos",
+    `X-WR-CALNAME:${nombre}`,
     ...eventos.flatMap((e) => [
       "BEGIN:VEVENT",
       `UID:${e.uid}@walaw`,
       `DTSTAMP:${marca}`,
-      `DTSTART;VALUE=DATE:${fecha(e.fin)}`,
-      `DTEND;VALUE=DATE:${fecha(diaSiguiente(e.fin))}`,
+      ...(e.inicio
+        ? [`DTSTART:${utc(new Date(e.inicio))}`, `DTEND:${utc(new Date(Date.parse(e.inicio) + (e.duracionMin ?? 60) * 60_000))}`]
+        : [`DTSTART;VALUE=DATE:${fecha(e.fin)}`, `DTEND;VALUE=DATE:${fecha(diaSiguiente(e.fin))}`]),
       `SUMMARY:${esc(e.titulo)}`,
+      ...(e.lugar ? [`LOCATION:${esc(e.lugar)}`] : []),
       `DESCRIPTION:${esc(e.descripcion)}`,
       `URL:${e.url}`,
-      "TRANSP:TRANSPARENT",
-      // Recordatorio el día anterior a las 9:00 a. m. (15 horas antes del inicio del día de vencimiento)
+      e.inicio ? "TRANSP:OPAQUE" : "TRANSP:TRANSPARENT",
+      // Día completo: recordatorio el día anterior a las 9:00 a. m. (15 horas antes). Con hora: el día antes a la misma hora.
       "BEGIN:VALARM",
       "ACTION:DISPLAY",
       `DESCRIPTION:${esc(e.titulo)}`,
-      "TRIGGER:-PT15H",
+      e.inicio ? "TRIGGER:-P1D" : "TRIGGER:-PT15H",
       "END:VALARM",
       "END:VEVENT",
     ]),

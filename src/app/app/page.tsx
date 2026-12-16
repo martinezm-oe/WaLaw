@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Encabezado } from "@/components/app/encabezado";
+import { ProximosCompromisos } from "@/components/app/lista-agenda";
 import { TerminosEnCurso } from "@/components/app/terminos-en-curso";
 import { BarrasHorizontales } from "@/components/graficas/barras-horizontales";
 import { ColumnasSemanales, type Semana } from "@/components/graficas/columnas-semanales";
@@ -249,6 +250,8 @@ export default async function InicioPage() {
             )}
           </CardContent>
         </Card>
+
+        <ProximosCompromisos />
 
         <TerminosEnCurso />
 
