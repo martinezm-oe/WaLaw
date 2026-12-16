@@ -208,6 +208,16 @@ const TEMAS: Tema[] = [
         ),
       },
       {
+        p: "¿Cómo organizo mis procesos por cliente?",
+        r: (
+          <>
+            En <Link href="/app/clientes">Clientes</Link> creas la ficha de cada cliente (cédula, teléfono, correo) y le ligas sus
+            procesos. Desde la ficha le escribes por WhatsApp con mensajes listos (por ejemplo, cómo van sus procesos) y tienes a
+            mano los portales oficiales para consultarlo. En cada proceso también puedes escoger el cliente.
+          </>
+        ),
+      },
+      {
         p: "¿Cómo descargo mi información?",
         r: (
           <>

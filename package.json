@@ -35,7 +35,8 @@
     "e2e:compartir": "node e2e/compartir.mjs",
     "e2e:informe": "node e2e/informe.mjs",
     "e2e:push": "node e2e/push.mjs",
-    "e2e:cargando": "node e2e/cargando.mjs"
+    "e2e:cargando": "node e2e/cargando.mjs",
+    "e2e:clientes": "node e2e/clientes.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",

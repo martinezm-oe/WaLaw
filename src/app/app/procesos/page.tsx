@@ -95,6 +95,9 @@ export default async function ProcesosPage({ searchParams }: { searchParams: Pro
         <Button variant="outline" asChild>
           <Link href="/app/reportes">Reportes</Link>
         </Button>
+        <Button variant="outline" asChild>
+          <Link href="/app/clientes">Clientes</Link>
+        </Button>
         {!verArchivados && (
           <Button variant="outline" asChild>
             <Link href="/app/procesos/verificar">¿Cuáles me faltan?</Link>

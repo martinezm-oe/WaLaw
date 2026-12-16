@@ -326,3 +326,10 @@ funciones en Walaw por fases (ver `docs/analisis/integracion-insolvencia-os.md`)
 punta aunque el entorno de programación no pueda levantar Docker, las pruebas completas corren también en GitHub
 Actions (`.github/workflows/e2e.yml`).
 
+## D60 · Clientes: ficha propia, un cliente por proceso — 2026-12-16
+Fase 1 de D59. Cada proceso tiene como máximo un cliente (`procesos.cliente_id`); la mayoría de bufetes piensa "este
+proceso es de este cliente" y así la ficha y los mensajes quedan simples. Si se necesitan varios clientes por proceso
+(litisconsortes) se cambia a una tabla intermedia más adelante. Los datos del cliente son datos personales (Ley 1581):
+quedan aislados por bufete con RLS, solo el admin puede borrar, y al borrar un cliente sus procesos no se pierden.
+Los portales oficiales (RUES, Procuraduría, SIMIT, consulta por nombre de la Rama) se dejan como enlaces: piden
+captcha y no se automatizan. Los mensajes al cliente nunca incluyen el alias ni las notas internas.

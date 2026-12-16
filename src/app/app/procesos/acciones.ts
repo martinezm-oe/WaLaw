@@ -224,8 +224,12 @@ export async function guardarDatosProceso(form: FormData) {
   const id = String(form.get("id"));
   const alias = String(form.get("alias") ?? "").trim().slice(0, 120) || null;
   const responsable = String(form.get("responsable") ?? "") || null;
+  const cambios: { alias: string | null; responsable_id: string | null; cliente_id?: string | null } = { alias, responsable_id: responsable };
+  // Solo se toca el cliente si el formulario lo trae (otros formularios no lo envían)
+  if (form.has("cliente")) cambios.cliente_id = String(form.get("cliente") ?? "") || null;
   const supabase = await createClient();
-  await supabase.from("procesos").update({ alias, responsable_id: responsable }).eq("id", id);
+  await supabase.from("procesos").update(cambios).eq("id", id);
+  if (cambios.cliente_id) revalidatePath(`/app/clientes/${cambios.cliente_id}`);
   revalidatePath(`/app/procesos/${id}`);
   revalidatePath("/app/procesos");
 }
