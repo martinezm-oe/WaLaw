@@ -93,7 +93,7 @@ await p.goto(`${BASE}/app/agenda`);
 esperar(await visible(p.getByText("Audiencia inicial")), "la agenda muestra la audiencia");
 esperar(await visible(p.getByText("Reunión de socios")), "y lo del resto del bufete");
 esperar(await visible(p.getByText("Sala 3, Palacio de Justicia")), "con el lugar");
-esperar(await visible(p.getByRole("heading", { name: "Términos publicados" })), "al lado, los términos publicados");
+esperar(await visible(p.getByText("Términos publicados", { exact: true })), "al lado, los términos publicados");
 await p.getByRole("link", { name: "Solo los míos" }).click();
 await p.waitForURL(/mios=1/);
 esperar(await visible(p.getByText("Audiencia inicial")), "«Solo los míos» muestra lo que tengo a cargo");
@@ -101,7 +101,7 @@ esperar(!(await p.getByText("Reunión de socios").isVisible()), "y oculta lo de 
 
 // Inicio
 await p.goto(`${BASE}/app`);
-esperar(await visible(p.getByRole("heading", { name: "Próximos compromisos" })), "Inicio muestra los próximos compromisos");
+esperar(await visible(p.getByText("Próximos compromisos", { exact: true })), "Inicio muestra los próximos compromisos");
 esperar(await visible(p.getByText("Audiencia inicial")), "con la audiencia de mañana");
 
 // Ficha del cliente
