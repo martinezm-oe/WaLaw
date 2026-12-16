@@ -57,6 +57,25 @@ export type Cliente = {
   creado_en: string;
 };
 
+export type TipoEvento = "audiencia" | "cita" | "vencimiento" | "otro";
+
+export type Evento = {
+  id: string;
+  organizacion_id: string;
+  tipo: TipoEvento;
+  titulo: string;
+  inicio: string;
+  todo_el_dia: boolean;
+  duracion_min: number;
+  lugar: string | null;
+  notas: string | null;
+  proceso_id: string | null;
+  cliente_id: string | null;
+  responsable_id: string | null;
+  creado_por: string | null;
+  creado_en: string;
+};
+
 export type Proceso = {
   id: string;
   organizacion_id: string;
