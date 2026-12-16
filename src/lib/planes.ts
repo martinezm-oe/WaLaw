@@ -54,6 +54,10 @@ export const PLANES: Plan[] = [
 export const pesos = (n: number) =>
   n.toLocaleString("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
+export function mensualDe(plan: string) {
+  return PLANES.find((p) => p.id === plan)?.mensual ?? 0;
+}
+
 export function precioAnual(p: Plan) {
   return p.mensual * MESES_PAGADOS_EN_ANUAL;
 }

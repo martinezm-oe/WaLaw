@@ -85,3 +85,28 @@ export async function marcarLlamada(form: FormData) {
     .eq("id", String(form.get("id")));
   revalidatePath("/app/dueno");
 }
+
+/**
+ * Registra un pago de una suscripción y, de una vez, activa/renueva el plan por los meses pagados
+ * (suma desde la fecha de vencimiento si aún está vigente, como activarPlan). Inspirado en el panel de cobros de Insolvencia OS.
+ */
+export async function registrarPago(form: FormData) {
+  const db = await soloDueno();
+  const id = String(form.get("id"));
+  const monto = Number(form.get("monto"));
+  const meses = Number(form.get("meses"));
+  const medio = String(form.get("medio") ?? "transferencia");
+  const plan = form.get("plan") as Plan;
+  const referencia = String(form.get("referencia") ?? "").trim().slice(0, 120) || null;
+  const MEDIOS = ["transferencia", "nequi", "daviplata", "wompi", "pse", "efectivo", "otro"];
+  if (!Number.isFinite(monto) || monto < 0 || ![1, 3, 6, 12].includes(meses) || !MEDIOS.includes(medio) || !PLANES.includes(plan)) return;
+  const actual = await leerBufete(db, id);
+  if (!actual) return;
+  const hoy = fechaBogota();
+  const base =
+    actual.estado_suscripcion === "activa" && actual.suscripcion_hasta && actual.suscripcion_hasta >= hoy ? actual.suscripcion_hasta : hoy;
+  const vence = sumarMeses(base, meses);
+  await db.from("organizaciones").update({ plan, estado_suscripcion: "activa", suscripcion_hasta: vence }).eq("id", id);
+  await db.from("pagos").insert({ organizacion_id: id, monto, meses, medio, plan, referencia, vence_hasta: vence });
+  revalidatePath("/app/dueno");
+}

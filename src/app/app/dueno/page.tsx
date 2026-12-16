@@ -12,12 +12,13 @@ import { type FilaEjecucion, type ResumenDia, resumirRobot } from "@/lib/estado-
 import { fechaCorta, fechaHora } from "@/lib/formato";
 import { HORARIOS_LLAMADA } from "@/lib/llamadas";
 import { diasDePrueba, diasDeSuscripcion, fechaBogota, obtenerSesion, organizacionActiva } from "@/lib/sesion";
+import { mensualDe, pesos } from "@/lib/planes";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 import { cn } from "@/lib/utils";
 
 import { GeneradorLlaves } from "./generador-llaves";
-import { activarPlan, activarSinVencimiento, extenderPrueba, marcarLlamada, suspender } from "./acciones";
+import { activarPlan, activarSinVencimiento, extenderPrueba, marcarLlamada, registrarPago, suspender } from "./acciones";
 
 export const metadata: Metadata = { title: "Panel del dueño" };
 export const dynamic = "force-dynamic";
@@ -151,6 +152,9 @@ export default async function PanelDuenoPage() {
     // Si la migración 011 aún no llegó, la consulta falla y la sección queda vacía
     db.from("solicitudes_llamada").select("*, organizacion:organizaciones(nombre)").order("creada_en", { ascending: false }).limit(50),
   ]);
+  const { data: pagosData } = await todasLasFilas<{ id: string; organizacion_id: string; monto: number; meses: number; medio: string; plan: string | null; referencia: string | null; vence_hasta: string | null; creado_en: string }>(
+    (desde, hasta) => db.from("pagos").select("id, organizacion_id, monto, meses, medio, plan, referencia, vence_hasta, creado_en").order("creado_en", { ascending: false }).order("id").range(desde, hasta)
+  );
   const llamadas = (llamadasData ?? []) as (SolicitudLlamada & { organizacion: { nombre: string } | null })[];
   const llamadasPendientes = llamadas.filter((l) => !l.atendida_en).length;
 
@@ -160,6 +164,16 @@ export default async function PanelDuenoPage() {
   for (const u of admins) equipoPor.set(u.organizacion_id, [...(equipoPor.get(u.organizacion_id) ?? []), u]);
   const lista = bufetes as Organizacion[];
   const activos = lista.filter((o) => organizacionActiva(o)).length;
+  const ultimoPago = new Map<string, (typeof pagosData)[number]>();
+  for (const p of pagosData) if (!ultimoPago.has(p.organizacion_id)) ultimoPago.set(p.organizacion_id, p);
+  // Ingreso mensual recurrente (MRR): suma del precio del plan de cada bufete pagado y vigente (sin contar pruebas ni cortesías sin vencimiento)
+  const mrr = lista
+    .filter((o) => o.estado_suscripcion === "activa" && o.suscripcion_hasta && o.suscripcion_hasta >= hoy)
+    .reduce((t, o) => t + mensualDe(o.plan), 0);
+  const enPrueba = lista.filter((o) => o.estado_suscripcion === "prueba" && organizacionActiva(o)).length;
+  const vencidos = lista.filter((o) => !organizacionActiva(o)).length;
+  const nombrePor = new Map(lista.map((o) => [o.id, o.nombre]));
+  const MEDIO_NOMBRE: Record<string, string> = { transferencia: "Transferencia", nequi: "Nequi", daviplata: "Daviplata", wompi: "Wompi", pse: "PSE", efectivo: "Efectivo", otro: "Otro" };
 
   return (
     <>
@@ -167,6 +181,20 @@ export default async function PanelDuenoPage() {
         titulo="Panel del dueño"
         descripcion={`${lista.length} ${lista.length === 1 ? "bufete" : "bufetes"} · ${activos} con vigilancia activa · solo tú ves esta página`}
       />
+
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          { etiqueta: "Bufetes con plan al día", valor: String(lista.filter((o) => o.estado_suscripcion === "activa" && organizacionActiva(o)).length) },
+          { etiqueta: "En prueba", valor: String(enPrueba) },
+          { etiqueta: "Vencidos o suspendidos", valor: String(vencidos) },
+          { etiqueta: "Ingreso mensual (bufetes al día)", valor: pesos(mrr) },
+        ].map((k) => (
+          <div key={k.etiqueta} className="rounded-lg border p-3">
+            <p className="text-xs text-muted-foreground">{k.etiqueta}</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums">{k.valor}</p>
+          </div>
+        ))}
+      </div>
 
       <EstadoRobot dias={resumirRobot(ejecuciones as FilaEjecucion[], hoy, horaHoy)} noConsultados={noConsultados ?? 0} />
 
@@ -266,11 +294,110 @@ export default async function PanelDuenoPage() {
                     </form>
                   )}
                 </div>
+                <details className="rounded-md border bg-muted/30 px-3 py-2">
+                  <summary className="cursor-pointer text-sm font-medium">
+                    Registrar pago
+                    {ultimoPago.get(org.id) && (
+                      <span className="ml-2 font-normal text-muted-foreground">
+                        · último: {pesos(Number(ultimoPago.get(org.id)!.monto))} el {fechaCorta(ultimoPago.get(org.id)!.creado_en)}
+                      </span>
+                    )}
+                  </summary>
+                  <form action={registrarPago} className="mt-2 flex flex-wrap items-end gap-2">
+                    <input type="hidden" name="id" value={org.id} />
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground" htmlFor={`pago-plan-${org.id}`}>Plan</label>
+                      <select id={`pago-plan-${org.id}`} name="plan" className={SELECT} defaultValue={org.plan === "prueba" ? "profesional" : org.plan}>
+                        <option value="basico">Básico</option>
+                        <option value="profesional">Profesional</option>
+                        <option value="firma">Firma</option>
+                      </select>
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground" htmlFor={`pago-monto-${org.id}`}>Monto ($)</label>
+                      <input id={`pago-monto-${org.id}`} name="monto" type="number" min="0" step="1000" required className={cn(SELECT, "w-32")} />
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground" htmlFor={`pago-meses-${org.id}`}>Meses pagados</label>
+                      <select id={`pago-meses-${org.id}`} name="meses" className={SELECT} defaultValue="1">
+                        <option value="1">1</option>
+                        <option value="3">3</option>
+                        <option value="6">6</option>
+                        <option value="12">12</option>
+                      </select>
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground" htmlFor={`pago-medio-${org.id}`}>Medio</label>
+                      <select id={`pago-medio-${org.id}`} name="medio" className={SELECT} defaultValue="transferencia">
+                        <option value="transferencia">Transferencia</option>
+                        <option value="nequi">Nequi</option>
+                        <option value="daviplata">Daviplata</option>
+                        <option value="wompi">Wompi</option>
+                        <option value="pse">PSE</option>
+                        <option value="efectivo">Efectivo</option>
+                        <option value="otro">Otro</option>
+                      </select>
+                    </div>
+                    <div className="grid gap-1">
+                      <label className="text-xs text-muted-foreground" htmlFor={`pago-ref-${org.id}`}>Referencia</label>
+                      <input id={`pago-ref-${org.id}`} name="referencia" maxLength={120} className={cn(SELECT, "w-40")} placeholder="Comprobante" />
+                    </div>
+                    <Button size="sm">Registrar y renovar</Button>
+                  </form>
+                  <p className="mt-1 text-xs text-muted-foreground">El pago extiende la vigencia por los meses indicados (suma desde el vencimiento si aún está vigente).</p>
+                </details>
               </CardContent>
             </Card>
           );
         })}
       </div>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold tracking-tight">
+          Pagos{" "}
+          <span className="text-sm font-normal text-muted-foreground">({pagosData.length})</span>
+        </h2>
+        <div className="flex gap-2">
+          <a href="/app/dueno/respaldo?tabla=bufetes" download className="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-accent">
+            Respaldo de bufetes (CSV)
+          </a>
+          <a href="/app/dueno/respaldo?tabla=pagos" download className="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-accent">
+            Respaldo de pagos (CSV)
+          </a>
+        </div>
+      </div>
+      {pagosData.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Aún no has registrado pagos. Regístralos en cada bufete, en “Registrar pago”.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-lg border">
+          <table className="w-full text-sm">
+            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="p-2 font-medium">Fecha</th>
+                <th className="p-2 font-medium">Bufete</th>
+                <th className="p-2 font-medium">Monto</th>
+                <th className="p-2 font-medium">Meses</th>
+                <th className="p-2 font-medium">Medio</th>
+                <th className="p-2 font-medium">Vigente hasta</th>
+                <th className="p-2 font-medium">Referencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pagosData.slice(0, 100).map((p) => (
+                <tr key={p.id} className="border-t">
+                  <td className="p-2 whitespace-nowrap tabular-nums">{fechaCorta(p.creado_en)}</td>
+                  <td className="p-2">{nombrePor.get(p.organizacion_id) ?? "—"}</td>
+                  <td className="p-2 whitespace-nowrap tabular-nums">{pesos(Number(p.monto))}</td>
+                  <td className="p-2 tabular-nums">{p.meses}</td>
+                  <td className="p-2">{MEDIO_NOMBRE[p.medio] ?? p.medio}</td>
+                  <td className="p-2 whitespace-nowrap tabular-nums">{p.vence_hasta ? fechaCorta(p.vence_hasta) : "—"}</td>
+                  <td className="p-2 text-muted-foreground">{p.referencia ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <h2 className="mt-10 mb-3 text-lg font-semibold tracking-tight">
         ¿Te llamamos?{" "}

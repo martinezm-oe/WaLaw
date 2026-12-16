@@ -105,14 +105,14 @@ await rest(`robot_ejecuciones?id=in.(${filasRobot.map((f) => f.id).join(",")})`,
 
 // Activar Profesional por 3 meses
 await tarjeta.getByLabel("Pagó").selectOption("profesional");
-await tarjeta.getByLabel("Meses").selectOption("3");
+await tarjeta.getByLabel("Meses", { exact: true }).selectOption("3");
 await tarjeta.getByRole("button", { name: "Activar" }).click();
 await visible(tarjeta.getByRole("button", { name: "Renovar" }));
 let b = await bufete();
 esperar(b.estado_suscripcion === "activa" && b.plan === "profesional" && b.suscripcion_hasta === masMeses(hoy(), 3), `activar 3 meses: activo hasta ${b.suscripcion_hasta}`);
 
 // Renovar 1 mes: suma desde la fecha de vencimiento, no desde hoy
-await tarjeta.getByLabel("Meses").selectOption("1");
+await tarjeta.getByLabel("Meses", { exact: true }).selectOption("1");
 await tarjeta.getByRole("button", { name: "Renovar" }).click();
 await pd.waitForTimeout(1500);
 b = await bufete();
@@ -151,6 +151,32 @@ await tarjeta.getByRole("button", { name: "Activo sin vencimiento" }).click();
 await pd.waitForTimeout(1500);
 b = await bufete();
 esperar(b.estado_suscripcion === "activa" && b.suscripcion_hasta === null, "activo sin fecha de vencimiento");
+
+// Registrar un pago: renueva y aparece en el historial y en el ingreso mensual
+await pd.reload();
+const detalle = tarjeta.getByText("Registrar pago");
+await detalle.click();
+await tarjeta.getByLabel("Plan").selectOption("firma");
+await tarjeta.locator("input[name=monto]").fill("749000");
+await tarjeta.getByLabel("Meses pagados").selectOption("6");
+await tarjeta.locator("select[name=medio]").selectOption("nequi");
+await tarjeta.locator("input[name=referencia]").fill("NEQUI-12345");
+await tarjeta.getByRole("button", { name: "Registrar y renovar" }).click();
+await pd.waitForTimeout(1500);
+b = await bufete();
+esperar(b.estado_suscripcion === "activa" && b.plan === "firma" && b.suscripcion_hasta === masMeses(hoy(), 6), `el pago renueva el plan (hasta ${b.suscripcion_hasta})`);
+const pagos = await rest(`pagos?organizacion_id=eq.${cliente.org}&select=monto,meses,medio,referencia`);
+esperar(pagos.length === 1 && Number(pagos[0].monto) === 749000 && pagos[0].medio === "nequi" && pagos[0].referencia === "NEQUI-12345", "el pago queda guardado");
+await pd.reload();
+esperar(await visible(pd.getByText("NEQUI-12345")), "el pago aparece en el historial del panel");
+esperar(await visible(pd.getByText("Ingreso mensual (bufetes al día)")), "el panel muestra el ingreso mensual (MRR)");
+
+// Un cliente no puede descargar el respaldo del dueño
+const resp = await pc.request.get(`${BASE}/app/dueno/respaldo?tabla=pagos`);
+esperar(resp.status() === 404, "un cliente no puede descargar el respaldo del dueño");
+// El dueño sí, y trae el pago
+const csv = await (await pd.request.get(`${BASE}/app/dueno/respaldo?tabla=pagos`)).text();
+esperar(csv.includes("NEQUI-12345") && csv.toLowerCase().includes("bufete"), "el dueño descarga el respaldo de pagos en CSV");
 
 await nav.close();
 for (const u of [dueno, cliente]) {

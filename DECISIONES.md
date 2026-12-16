@@ -341,3 +341,13 @@ sin horario de verano) y se guardan en UTC. No se sincroniza en vivo con Google 
 OAuth sobre la cuenta de cada abogado): se exporta un .ics, igual que los términos. Los términos que publican los
 despachos no se copian a la agenda (siguen saliendo de las actuaciones, D-términos) para no duplicar ni inventar
 fechas; se muestran al lado. Borrar un proceso borra sus compromisos; borrar un cliente o un usuario solo los desliga.
+
+## D62 · Cobros en el panel del dueño; los pagos son datos del dueño, no del bufete — 2026-12-16
+Fase 3 de D59. En vez de fusionar el panel "Superadministrador" de Insolvencia (Streamlit + Google Sheets), se
+reconstruyó lo útil sobre el panel del dueño que Walaw ya tenía: indicadores con ingreso mensual (MRR), registrar
+pago (que además renueva la vigencia, para no hacer dos pasos), historial y respaldo CSV. La tabla `pagos` tiene RLS
+activo y SIN políticas, y se le revocan todos los permisos a los usuarios: solo la llave de servicio del panel del
+dueño la lee y escribe (son datos de la plataforma, no del bufete). No se maneja "valor mensual por firma" ni "días de
+gracia" como Insolvencia: Walaw usa los precios fijos de los planes (`planes.ts`) y el estado de suscripción que ya
+existía. Las credenciales de administrador no se fabrican: cada quien entra con su propia cuenta; ser "dueño" se
+decide por el correo en `CORREOS_DUENOS`, y ser administrador del bufete por el rol del usuario.
