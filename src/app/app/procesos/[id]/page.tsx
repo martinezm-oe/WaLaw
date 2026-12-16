@@ -386,7 +386,7 @@ export default async function ProcesoPage({
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="responsable">Responsable</Label>
-                  <select id="responsable" name="responsable" defaultValue={p.responsable_id ?? ""} className="h-10 rounded-md border bg-transparent px-3 text-sm">
+                  <select id="responsable" name="responsable" defaultValue={p.responsable_id ?? ""} className="h-10 w-full min-w-0 rounded-md border bg-transparent px-3 text-sm">
                     <option value="">Sin responsable</option>
                     {(usuarios ?? []).map((u) => (
                       <option key={u.id} value={u.id}>
