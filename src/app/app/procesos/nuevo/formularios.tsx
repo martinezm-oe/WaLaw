@@ -44,7 +44,7 @@ export function FormularioProceso({ usuarios, yo }: { usuarios: Usuario[]; yo: s
           <Label htmlFor="fuente">Fuente</Label>
           <select id="fuente" name="fuente" className={SELECT} defaultValue="cpnu">
             <option value="cpnu">Rama Judicial (CPNU)</option>
-            <option value="samai">SAMAI (Consejo de Estado)</option>
+            <option value="samai" disabled>SAMAI (Consejo de Estado) — próximamente</option>
           </select>
         </div>
         <div className="grid gap-2">

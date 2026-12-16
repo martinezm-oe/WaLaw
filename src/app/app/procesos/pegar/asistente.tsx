@@ -211,7 +211,7 @@ export function AsistentePegar({
                 className={SELECT}
               >
                 <option value="cpnu">Rama Judicial (CPNU)</option>
-                <option value="samai">SAMAI (Consejo de Estado)</option>
+                <option value="samai" disabled>SAMAI (Consejo de Estado) — próximamente</option>
               </select>
             </div>
             <div className="grid gap-2">

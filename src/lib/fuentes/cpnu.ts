@@ -73,6 +73,10 @@ export class FormatoInesperado extends Error {
 function exigir(condicion: unknown, detalle: string): asserts condicion {
   if (!condicion) throw new FormatoInesperado(detalle);
 }
+/** ¿Es la respuesta de la Rama para un proceso que aún no tiene actuaciones? */
+function esSinActuaciones(err: unknown) {
+  return err instanceof ErrorFuente && err.status === 404 && /no se encontraron actuaciones/i.test(err.detalle ?? "");
+}
 const esFecha = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}/.test(s);
 
 // CPNU_BASE_URL solo se usa en desarrollo/pruebas para apuntar a un CPNU falso
@@ -148,10 +152,18 @@ export function crearConectorCpnu(http: OpcionesHttp = {}, base = process.env.CP
         for (const entrada of ordenadas.filter((e) => !e.esPrivado)) {
           const maxPaginas = opciones.completa ? MAX_PAGINAS : 1;
           for (let pagina = 1; pagina <= maxPaginas; pagina++) {
-            const r = await cliente.get<{ actuaciones?: CpnuActuacion[]; paginacion?: Paginacion }>(
-              `/Proceso/Actuaciones/${entrada.idProceso}?pagina=${pagina}`,
-              opciones.limite
-            );
+            let r: { actuaciones?: CpnuActuacion[]; paginacion?: Paginacion };
+            try {
+              r = await cliente.get<{ actuaciones?: CpnuActuacion[]; paginacion?: Paginacion }>(
+                `/Proceso/Actuaciones/${entrada.idProceso}?pagina=${pagina}`,
+                opciones.limite
+              );
+            } catch (err) {
+              // Proceso nuevo, sin actuaciones todavía: la Rama responde 404 "No se encontraron Actuaciones
+              // para el Proceso". No es una falla: el proceso existe y simplemente aún no tiene actuaciones.
+              if (pagina === 1 && esSinActuaciones(err)) break;
+              throw err;
+            }
             exigir(r && Array.isArray(r.actuaciones), "la lista de actuaciones no llegó");
             // Alguna actuación suelta puede venir incompleta, pero si NINGUNA trae nombre o fecha,
             // es que la Rama cambió esos campos

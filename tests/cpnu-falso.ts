@@ -115,6 +115,10 @@ export async function iniciarCpnuFalso(estado: EstadoFalso) {
       if (!e) return json(404, { StatusCode: 404 });
       const pagina = Number(url.searchParams.get("pagina") ?? 1);
       const todas = e[1].actuaciones;
+      // Así responde la Rama real a un proceso nuevo sin actuaciones (verificado el 16-dic-2026)
+      if (todas.length === 0) {
+        return json(404, { StatusCode: 404, Message: `No se encontraron Actuaciones para el Proceso: ${e[1].idProceso}` });
+      }
       const trozo = todas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
       if (estado.formato === "actuaciones-renombradas") return json(200, { registros: trozo });
       if (estado.formato === "lista-vacia") return json(200, { actuaciones: [], paginacion: { cantidadPaginas: 1 } });
