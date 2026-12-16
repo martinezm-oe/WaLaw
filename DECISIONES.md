@@ -318,3 +318,11 @@ encontraron Actuaciones para el Proceso". Ahora eso cuenta como proceso consulta
 avisará la primera actuación); cualquier otro 404 sigue siendo error. Además, como la consulta en SAMAI aún no existe
 (pendiente 5), la opción aparece deshabilitada como "próximamente" y el servidor no registra procesos con esa fuente:
 era fácil elegirla por error para un radicado de la Rama.
+
+## D59 · Funciones de Insolvencia OS: se reconstruyen, no se fusiona el código — 2026-12-16
+Oscar pidió incorporar lo más útil del repositorio "Insolvencia OS" (Python/Streamlit/Google Sheets). Fusionar los
+códigos dejaría dos apps a medias, sin la seguridad por bufete (RLS) ni las pruebas de Walaw. Se reconstruyen las
+funciones en Walaw por fases (ver `docs/analisis/integracion-insolvencia-os.md`). Para poder probarlas de punta a
+punta aunque el entorno de programación no pueda levantar Docker, las pruebas completas corren también en GitHub
+Actions (`.github/workflows/e2e.yml`).
+
